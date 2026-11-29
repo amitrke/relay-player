@@ -423,7 +423,10 @@
         "status": "Esa dirección respondió con un error (HTTP {status}).",
         "notAGuide": "Esa dirección no parece una guía XMLTV."
       }
-    }
+    },
+    "chooseChannel": "¿En qué canal abrirlo?",
+    "noChannelOfYours": "Ninguno de tus canales lo emite. Comprueba que la categoría de ese canal esté seleccionada en TV en directo.",
+    "stillMatching": "Aún se está relacionando con tus canales…"
   },
   "settings": {
     "about": {

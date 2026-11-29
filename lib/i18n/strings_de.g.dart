@@ -388,6 +388,9 @@ class _Translations$whatsOn$de extends Translations$whatsOn$en {
 	);
 	@override late final _Translations$whatsOn$errors$de errors = _Translations$whatsOn$errors$de._(_root);
 	@override late final _Translations$whatsOn$guide$de guide = _Translations$whatsOn$guide$de._(_root);
+	@override String get chooseChannel => 'Auf welchem Sender öffnen?';
+	@override String get noChannelOfYours => 'Keiner deiner Sender zeigt das. Prüfe, ob die Kategorie dieses Senders in Live-TV ausgewählt ist.';
+	@override String get stillMatching => 'Wird noch mit deinen Sendern abgeglichen…';
 }
 
 // Path: settings
@@ -2166,6 +2169,9 @@ extension on TranslationsDe {
 			'whatsOn.guide.errors.unreachable' => 'Diese Adresse ist nicht erreichbar. Prüfe sie und deine Verbindung.',
 			'whatsOn.guide.errors.status' => ({required Object status}) => 'Die Adresse hat mit einem Fehler geantwortet (HTTP ${status}).',
 			'whatsOn.guide.errors.notAGuide' => 'Diese Adresse sieht nicht nach einem XMLTV-Guide aus.',
+			'whatsOn.chooseChannel' => 'Auf welchem Sender öffnen?',
+			'whatsOn.noChannelOfYours' => 'Keiner deiner Sender zeigt das. Prüfe, ob die Kategorie dieses Senders in Live-TV ausgewählt ist.',
+			'whatsOn.stillMatching' => 'Wird noch mit deinen Sendern abgeglichen…',
 			'settings.about.versionLoading' => 'Version …',
 			'settings.about.version' => ({required Object version, required Object build}) => 'Version ${version} (${build})',
 			'settings.about.privacyPolicy' => 'Datenschutzerklärung',
@@ -2356,11 +2362,11 @@ extension on TranslationsDe {
 			'local.intro' => 'Spiel Videos ab, die auf diesem Gerät gespeichert sind.\nSubnext Player fragt nur nach Zugriff auf Videos, nie auf alle Dateien.',
 			'local.allowAccess' => 'Zugriff auf Videos erlauben',
 			'local.pickFolderInstead' => 'Oder stattdessen einen Ordner wählen',
+			_ => null,
+		} ?? switch (path) {
 			'local.addShare' => 'Netzwerkfreigabe hinzufügen',
 			'local.shares' => 'Netzwerkfreigaben',
 			'local.pickedFolders' => 'Ausgewählte Ordner',
-			_ => null,
-		} ?? switch (path) {
 			'local.onDevice' => 'Auf diesem Gerät',
 			'local.noVideos' => 'Keine Videos auf diesem Gerät gefunden.',
 			'local.addFolderShort' => 'Ordner hinzufügen',

@@ -2932,6 +2932,20 @@ correct answer, and an invented start time becomes a wrong notification. So:
 >   free ones first for OpenRouter. Gemini and "Other" have no default
 >   because nothing was run against them. A default can still go stale; the
 >   list is the way out.
+> - **How far the channel search reaches (2026-11-29).** Only the categories
+>   chosen in Live TV was too narrow: a real line filed "US: Comedy Central"
+>   under "USA ➾ Movie" (and holds 555 channels under "USA ➾ News"), so a
+>   guide's Comedy Central found nothing of the person's. Every category is
+>   wider than §4.1 allows (the 5 MB call). So What's on also reads the rest of
+>   the **top-level group** of each category they chose (`categoriesInChosenGroups`,
+>   by the same grouping the category picker uses): picking "USA ➾ News" reaches
+>   the other 10 "USA" categories on that line, and nothing outside USA. Nothing
+>   chosen means nothing fetched; the "Everything else" group is never followed;
+>   at most 30 extra categories, three requests at a time, one failing is
+>   skipped; hidden words still apply; held in memory for ten minutes. Live TV
+>   still lists exactly what was chosen. This is a small widening of §4.1 for
+>   one feature, and the one place the app now fetches categories the person did
+>   not tick.
 > - **Not done / unverified:** the guide path has not been run in the app on a
 >   real device, and the Settings UI for the guide and the provider list has only been
 >   checked by compiling and the existing settings tests. A guide's own terms

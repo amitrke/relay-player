@@ -274,3 +274,32 @@ List<XtreamCategory> sortedAlphabetically(
   });
   return [for (final e in indexed) e.$2];
 }
+
+/// The ids of categories that sit in the same group as one the person chose,
+/// without the chosen ones: the rest of "USA" when they picked "USA ➾ News".
+///
+/// For What's on (§21.6), which should find a channel a person's line has
+/// under a neighbouring category (a US channel filed under "USA ➾ Movie") but
+/// should not wander further than the groups they already chose from. The
+/// catch-all "Everything else" group is never followed, since it is not a
+/// theme but whatever was left, and at most [max] ids come back, so a group
+/// that is unexpectedly huge costs a bounded number of requests. Nothing
+/// chosen means nothing returned: the opt-in of §4.1 still starts the search.
+List<String> categoriesInChosenGroups(
+  List<XtreamCategory> all,
+  Set<String> chosen, {
+  int max = 30,
+}) {
+  if (chosen.isEmpty) return const [];
+  final out = <String>[];
+  for (final group in groupCategories(all)) {
+    if (group.isRemainder) continue;
+    if (!group.categories.any((c) => chosen.contains(c.id))) continue;
+    for (final c in group.categories) {
+      if (chosen.contains(c.id)) continue;
+      if (out.length >= max) return out;
+      out.add(c.id);
+    }
+  }
+  return out;
+}

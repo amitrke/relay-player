@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/ai/ai_provider.dart';
@@ -8,8 +10,11 @@ import '../../data/guide/xmltv_guide.dart';
 import '../../data/whats_on/channel_match.dart';
 import '../../data/whats_on/web_result.dart';
 import '../../data/whats_on/whats_on.dart';
+import '../../data/xtream/category_groups.dart';
+import '../../data/xtream/hidden_words.dart';
 import '../../data/xtream/xtream_account_store.dart';
 import '../../data/xtream/xtream_client.dart';
+import '../advanced_sources/hidden_words_controller.dart';
 import '../advanced_sources/xtream_controller.dart';
 import '../ai/ai_controller.dart';
 import '../../i18n/strings.g.dart';
@@ -172,6 +177,70 @@ final whatsOnProvider = FutureProvider.autoDispose
       );
     });
 
+/// The channels What's on looks through for one line: the categories the
+/// person chose in Live TV, **and the rest of the top-level groups those
+/// belong to** ([categoriesInChosenGroups]).
+///
+/// Added 2026-11-29 after a real line listed "US: Comedy Central" under
+/// "USA ➾ Movie", a category its owner had no reason to tick, so a guide's
+/// Comedy Central showed no channel of theirs. A line files channels under
+/// names that do not describe them (one called "USA ➾ News" holds 555), so
+/// only the picked categories is too narrow, and every category (the 5 MB
+/// call, §4.1) is wider than the person agreed to. The middle: wherever they
+/// picked from "USA", look through all of "USA". Nothing picked, nothing
+/// fetched; the catch-all group is never followed; at most 30 extra
+/// categories are asked for, a few at a time, and one failing is skipped.
+/// Held in memory for ten minutes, never written down.
+///
+/// This is read for matching only: Live TV itself still lists exactly what was
+/// chosen, and a channel found here plays like any other.
+final whatsOnScopeChannelsProvider = FutureProvider.autoDispose
+    .family<List<XtreamChannel>, XtreamAccount>(retry: (_, _) => null, (
+      ref,
+      account,
+    ) async {
+      final link = ref.keepAlive();
+      final timer = Timer(const Duration(minutes: 10), link.close);
+      ref.onDispose(timer.cancel);
+
+      final chosen = await ref.watch(xtreamChannelsProvider(account).future);
+      if (account.liveCategoryIds.isEmpty) return chosen;
+      try {
+        final client = await ref.watch(xtreamClientProvider(account).future);
+        final extra = categoriesInChosenGroups(
+          await client.liveCategories(),
+          account.liveCategoryIds.toSet(),
+        );
+        if (extra.isEmpty) return chosen;
+        final hidden = HiddenWords(ref.watch(hiddenWordsProvider));
+        final more = <XtreamChannel>[];
+        // A few at a time: a line may allow one connection (§4).
+        var next = 0;
+        Future<void> worker() async {
+          while (next < extra.length) {
+            final id = extra[next++];
+            try {
+              more.addAll(await client.liveStreams(id));
+            } catch (_) {
+              // One category failing costs its own channels only.
+            }
+          }
+        }
+
+        await Future.wait([for (var i = 0; i < 3; i++) worker()]);
+        final seen = {for (final c in chosen) c.streamId};
+        return [
+          ...chosen,
+          for (final c in withoutHidden(more, hidden))
+            if (seen.add(c.streamId)) c,
+        ];
+      } catch (_) {
+        // The extra reach is a convenience: without it, the chosen
+        // categories still answer.
+        return chosen;
+      }
+    });
+
 /// A channel of the person's own that carries an event's network.
 class ChannelMatch {
   const ChannelMatch(this.account, this.channel);
@@ -224,7 +293,7 @@ final whatsOnChannelsProvider = FutureProvider.autoDispose
       for (final account in ref.watch(xtreamAccountsProvider)) {
         try {
           final channels = await ref.watch(
-            xtreamChannelsProvider(account).future,
+            whatsOnScopeChannelsProvider(account).future,
           );
           all.addAll([for (final c in channels) ChannelMatch(account, c)]);
         } catch (_) {

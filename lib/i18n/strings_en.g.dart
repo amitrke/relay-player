@@ -659,6 +659,15 @@ class Translations$whatsOn$en {
 
 	late final Translations$whatsOn$errors$en errors = Translations$whatsOn$errors$en.internal(_root);
 	late final Translations$whatsOn$guide$en guide = Translations$whatsOn$guide$en.internal(_root);
+
+	/// en: 'Open on which channel?'
+	String get chooseChannel => 'Open on which channel?';
+
+	/// en: 'None of your channels carries this. Check that Live TV has this channel's category selected.'
+	String get noChannelOfYours => 'None of your channels carries this. Check that Live TV has this channel\'s category selected.';
+
+	/// en: 'Still matching this to your channels…'
+	String get stillMatching => 'Still matching this to your channels…';
 }
 
 // Path: settings
@@ -3855,6 +3864,9 @@ extension on Translations {
 			'whatsOn.guide.errors.unreachable' => 'Couldn\'t reach that address. Check it and your connection.',
 			'whatsOn.guide.errors.status' => ({required Object status}) => 'That address answered with an error (HTTP ${status}).',
 			'whatsOn.guide.errors.notAGuide' => 'That address does not look like an XMLTV guide.',
+			'whatsOn.chooseChannel' => 'Open on which channel?',
+			'whatsOn.noChannelOfYours' => 'None of your channels carries this. Check that Live TV has this channel\'s category selected.',
+			'whatsOn.stillMatching' => 'Still matching this to your channels…',
 			'settings.about.versionLoading' => 'Version …',
 			'settings.about.version' => ({required Object version, required Object build}) => 'Version ${version} (${build})',
 			'settings.about.privacyPolicy' => 'Privacy policy',
@@ -4045,11 +4057,11 @@ extension on Translations {
 			'local.intro' => 'Play videos stored on this device.\nSubnext Player only asks for video access, never full file access.',
 			'local.allowAccess' => 'Allow video access',
 			'local.pickFolderInstead' => 'Or pick a folder instead',
+			_ => null,
+		} ?? switch (path) {
 			'local.addShare' => 'Add a network share',
 			'local.shares' => 'Network shares',
 			'local.pickedFolders' => 'Folders you picked',
-			_ => null,
-		} ?? switch (path) {
 			'local.onDevice' => 'On this device',
 			'local.noVideos' => 'No videos found on this device.',
 			'local.addFolderShort' => 'Add a folder',

@@ -388,6 +388,9 @@ class _Translations$whatsOn$es extends Translations$whatsOn$en {
 	);
 	@override late final _Translations$whatsOn$errors$es errors = _Translations$whatsOn$errors$es._(_root);
 	@override late final _Translations$whatsOn$guide$es guide = _Translations$whatsOn$guide$es._(_root);
+	@override String get chooseChannel => '¿En qué canal abrirlo?';
+	@override String get noChannelOfYours => 'Ninguno de tus canales lo emite. Comprueba que la categoría de ese canal esté seleccionada en TV en directo.';
+	@override String get stillMatching => 'Aún se está relacionando con tus canales…';
 }
 
 // Path: settings
@@ -2166,6 +2169,9 @@ extension on TranslationsEs {
 			'whatsOn.guide.errors.unreachable' => 'No se pudo acceder a esa dirección. Revísala y tu conexión.',
 			'whatsOn.guide.errors.status' => ({required Object status}) => 'Esa dirección respondió con un error (HTTP ${status}).',
 			'whatsOn.guide.errors.notAGuide' => 'Esa dirección no parece una guía XMLTV.',
+			'whatsOn.chooseChannel' => '¿En qué canal abrirlo?',
+			'whatsOn.noChannelOfYours' => 'Ninguno de tus canales lo emite. Comprueba que la categoría de ese canal esté seleccionada en TV en directo.',
+			'whatsOn.stillMatching' => 'Aún se está relacionando con tus canales…',
 			'settings.about.versionLoading' => 'Versión …',
 			'settings.about.version' => ({required Object version, required Object build}) => 'Versión ${version} (${build})',
 			'settings.about.privacyPolicy' => 'Política de privacidad',
@@ -2356,11 +2362,11 @@ extension on TranslationsEs {
 			'local.intro' => 'Reproduce vídeos guardados en este dispositivo.\nSubnext Player solo pide acceso a los vídeos, nunca a todos los archivos.',
 			'local.allowAccess' => 'Permitir acceso a los vídeos',
 			'local.pickFolderInstead' => 'O elige una carpeta',
+			_ => null,
+		} ?? switch (path) {
 			'local.addShare' => 'Añadir un recurso de red',
 			'local.shares' => 'Recursos de red',
 			'local.pickedFolders' => 'Carpetas que elegiste',
-			_ => null,
-		} ?? switch (path) {
 			'local.onDevice' => 'En este dispositivo',
 			'local.noVideos' => 'No se encontraron vídeos en este dispositivo.',
 			'local.addFolderShort' => 'Añadir una carpeta',

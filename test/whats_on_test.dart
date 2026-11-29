@@ -551,7 +551,7 @@ void main() {
           aiClientProvider.overrideWithValue(client ?? ai),
           aiConsentProvider.overrideWith(() => _Consent(consent)),
           xtreamAccountsProvider.overrideWith(() => _Accounts([account])),
-          xtreamChannelsProvider(account).overrideWith((ref) async => channels),
+          whatsOnScopeChannelsProvider(account).overrideWith((ref) async => channels),
           whatsOnClockProvider.overrideWithValue(() => now),
         ],
       );

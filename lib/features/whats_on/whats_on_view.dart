@@ -171,18 +171,29 @@ class _EventCard extends ConsumerWidget {
     final loc = MaterialLocalizations.of(context);
     final found = ref.watch(whatsOnChannelsProvider(query)).value;
     final matches = found?.byKey[event.channelKey];
-    // Exactly one of the person's channels carries it: the card opens it. With
-    // several, choosing for them would be a silent guess, so they pick from
-    // the chips; with none there is nothing of theirs to open (§21: nothing
-    // here points anywhere but their own sources).
-    final only = matches != null && matches.length == 1 ? matches.single : null;
+    // A card is always something to tap (a card that does nothing reads as
+    // broken; seen on the first Windows run, 2026-11-29): one channel of
+    // theirs carries it, it opens; several, a short list to choose from, since
+    // choosing for them would be a silent guess; none, or still matching, it
+    // says so. Nothing here points anywhere but their own sources (§21).
+    void open(ChannelMatch m) => context.push(
+      '/live/${m.account.id}/${m.channel.streamId}',
+      extra: m.channel.name,
+    );
     return RelaySurface(
-      onTap: only == null
-          ? null
-          : () => context.push(
-              '/live/${only.account.id}/${only.channel.streamId}',
-              extra: only.channel.name,
-            ),
+      onTap: () async {
+        final list = matches;
+        if (list == null) {
+          _say(context, tr.whatsOn.stillMatching);
+        } else if (list.isEmpty) {
+          _say(context, tr.whatsOn.noChannelOfYours);
+        } else if (list.length == 1) {
+          open(list.single);
+        } else {
+          final pick = await _choose(context, list);
+          if (pick != null && context.mounted) open(pick);
+        }
+      },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -325,6 +336,49 @@ class _EventCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+void _say(BuildContext context, String text) =>
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(content: Text(text)),
+    );
+
+/// The channels to choose from when more than one carries an event.
+Future<ChannelMatch?> _choose(
+  BuildContext context,
+  List<ChannelMatch> matches,
+) {
+  final t = RelayTheme.of(context);
+  return showModalBottomSheet<ChannelMatch>(
+    context: context,
+    backgroundColor: t.surface,
+    builder: (context) => SafeArea(
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+            child: Text(
+              tr.whatsOn.chooseChannel,
+              style: TextStyle(
+                color: t.ink,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          for (final (i, m) in matches.indexed)
+            ListTile(
+              autofocus: i == 0,
+              leading: Icon(Icons.play_arrow_rounded, color: t.accent),
+              title: Text(m.channel.name, style: TextStyle(color: t.ink)),
+              onTap: () => Navigator.pop(context, m),
+            ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Why a lookup came back empty, from the checks' counts (test finding 3,

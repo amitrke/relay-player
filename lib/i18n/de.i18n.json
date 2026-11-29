@@ -423,7 +423,10 @@
         "status": "Die Adresse hat mit einem Fehler geantwortet (HTTP {status}).",
         "notAGuide": "Diese Adresse sieht nicht nach einem XMLTV-Guide aus."
       }
-    }
+    },
+    "chooseChannel": "Auf welchem Sender öffnen?",
+    "noChannelOfYours": "Keiner deiner Sender zeigt das. Prüfe, ob die Kategorie dieses Senders in Live-TV ausgewählt ist.",
+    "stillMatching": "Wird noch mit deinen Sendern abgeglichen…"
   },
   "settings": {
     "about": {

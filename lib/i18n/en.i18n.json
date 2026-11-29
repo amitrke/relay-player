@@ -423,7 +423,10 @@
         "status": "That address answered with an error (HTTP {status}).",
         "notAGuide": "That address does not look like an XMLTV guide."
       }
-    }
+    },
+    "chooseChannel": "Open on which channel?",
+    "noChannelOfYours": "None of your channels carries this. Check that Live TV has this channel's category selected.",
+    "stillMatching": "Still matching this to your channels…"
   },
   "settings": {
     "about": {
