@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,8 @@ import 'package:relay_player/data/xtream/xtream_account_store.dart';
 import 'package:relay_player/features/advanced_sources/hidden_words_controller.dart';
 import 'package:relay_player/features/advanced_sources/xtream_controller.dart';
 import 'package:relay_player/features/ai/ai_controller.dart';
+import 'package:relay_player/features/whats_on/guide_store.dart';
+import 'package:relay_player/i18n/strings.g.dart';
 import 'package:relay_player/features/library/library_cache_provider.dart';
 import 'package:relay_player/features/local_network/smb_controller.dart';
 import 'package:relay_player/features/metadata/tmdb_controller.dart';
@@ -101,6 +104,19 @@ void main() {
     model: 'gpt-4o-mini',
   );
 
+  const second = AiProviderConfig(
+    preset: AiPreset.openRouter,
+    baseUrl: 'https://two.example.invalid/v1',
+    model: 'free-model',
+  );
+  const third = AiProviderConfig(
+    preset: AiPreset.nvidia,
+    baseUrl: 'https://three.example.invalid/v1',
+    model: 'other-model',
+  );
+  const guideOne = 'https://guide.example.invalid/us.xml';
+  const guideTwo = 'https://guide.example.invalid/ca.xml.gz';
+
   /// Everything a person might have set up on a phone.
   Future<({ProviderContainer c, AppSettingsStore store})> fullyConfigured() async {
     final d = await device();
@@ -125,6 +141,13 @@ void main() {
     await c.read(tmdbKeyProvider.notifier).restore('tmdb-key');
     await c.read(aiSetupProvider.future);
     await c.read(aiSetupProvider.notifier).restore(openAi, 'sk-test');
+    await c.read(aiBackupsProvider.future);
+    await c.read(aiBackupsProvider.notifier).restoreAll([
+      const AiSetup(second, 'sk-two'),
+      const AiSetup(third, null),
+    ]);
+    await c.read(guideUrlsProvider.future);
+    await c.read(guideUrlsProvider.notifier).restore([guideOne, guideTwo]);
     await c.read(trackerTokenStoreProvider).save({
       TrackerKind.simkl: const TrackerToken(access: 'simkl-tok', userName: 'me'),
       // Not in the receiving build: dropped there, not an error.
@@ -188,12 +211,98 @@ void main() {
     final ai = (await tv.c.read(aiSetupProvider.future))!;
     expect(ai.config.model, 'gpt-4o-mini');
     expect(ai.apiKey, 'sk-test');
+    // The rest of the list arrives, in the sender's order, keys with it.
+    final backups = await tv.c.read(aiBackupsProvider.future);
+    expect([for (final b in backups) b.config.model], [
+      'free-model',
+      'other-model',
+    ]);
+    expect([for (final b in backups) b.apiKey], ['sk-two', null]);
+    expect(await tv.c.read(guideUrlsProvider.future), [guideOne, guideTwo]);
 
     final trackers = await tv.c.read(trackerTokenStoreProvider).load();
     expect(trackers.keys, [TrackerKind.simkl]);
     expect(trackers[TrackerKind.simkl]?.access, 'simkl-tok');
 
     expect(result.notes, isNotEmpty);
+  });
+
+  test('a provider on the sending device is left out, the others still go',
+      () async {
+    final phone = await fullyConfigured();
+    await phone.c.read(aiBackupsProvider.notifier).restoreAll([
+      const AiSetup(second, 'sk-two'),
+      AiSetup(
+        const AiProviderConfig(
+          preset: AiPreset.custom,
+          baseUrl: 'http://localhost:11434/v1',
+          model: 'local',
+        ),
+        null,
+      ),
+    ]);
+    final collected = await phone.c.read(transferServiceProvider).collect();
+    expect([for (final a in collected.bundle.ai!.all) a.config['model']], [
+      'gpt-4o-mini',
+      'free-model',
+    ]);
+    expect(collected.notes, contains(tr.transfer.notes.aiLocal));
+  });
+
+  test('guides join the ones already on the receiver, none removed or doubled',
+      () async {
+    final phone = await fullyConfigured();
+    final bundle = await wire(phone.c);
+    final tv = await device();
+    await tv.c.read(guideUrlsProvider.future);
+    await tv.c.read(guideUrlsProvider.notifier).restore([
+      'https://tv-only.example.invalid/x.xml',
+      guideTwo,
+    ]);
+    await tv.c.read(transferServiceProvider).apply(bundle.only({TransferItem.guides}));
+    expect(await tv.c.read(guideUrlsProvider.future), [
+      'https://tv-only.example.invalid/x.xml',
+      guideTwo,
+      guideOne,
+    ]);
+    // Declined items stay home: nothing else arrived.
+    expect(await tv.c.read(aiSetupProvider.future), isNull);
+  });
+
+  test('a bundle from an app without guides, or with bad ones, is still read',
+      () {
+    TransferBundle read(Map<String, Object?> extra) => TransferBundle.decode(
+      utf8.encode(
+        jsonEncode({
+          'format': TransferBundle.format,
+          'version': TransferBundle.version,
+          'createdAt': '2026-11-29T00:00:00Z',
+          ...extra,
+        }),
+      ),
+    );
+    expect(read({}).guides, isEmpty);
+    expect(read({}).items, isNot(contains(TransferItem.guides)));
+    final odd = read({
+      'guides': [
+        guideOne,
+        guideOne, // repeat
+        'file:///etc/passwd',
+        'not a url',
+        42,
+        for (var i = 0; i < 6; i++) 'https://g$i.example.invalid/a.xml',
+      ],
+    });
+    expect(odd.guides.first, guideOne);
+    expect(odd.guides, hasLength(TransferBundle.maxGuides));
+    expect(odd.guides.every((u) => u.startsWith('https://')), isTrue);
+    // An older sender: 'ai' with no 'more' is one provider.
+    final old = read({
+      'ai': {
+        'config': {'preset': 'openAi'},
+      },
+    });
+    expect(old.ai?.more, isEmpty);
   });
 
   test('what each device must decide for itself does not travel', () async {

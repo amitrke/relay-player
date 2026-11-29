@@ -1000,7 +1000,7 @@
       "tmdb": "Clave de TMDB",
       "tmdbSub": "Tu propia clave para los filtros de género, valoración e idioma.",
       "ai": "Proveedor de IA",
-      "aiSub": "El proveedor, su modelo y tu clave.",
+      "aiSub": "Los proveedores de IA que añadiste, con sus modelos y claves, en el orden en que se prueban.",
       "settings": {
         "one": "{n} ajuste",
         "other": "{n} ajustes"
@@ -1017,6 +1017,12 @@
       "newer": "Ese paquete es de una versión más reciente de la app. Actualiza este dispositivo e inténtalo de nuevo.",
       "trackers": "Seguimiento de lo visto",
       "trackersSub": "Tus inicios de sesión en Trakt, Simkl, AniList y MyAnimeList. Aceptarlos aquí es aceptar enviar también lo que veas en este dispositivo.",
+      "guides": "Guías de TV",
+      "guidesSub": "Las direcciones de guía que añadiste para «Qué hay». Una dirección puede incluir un acceso, así que solo va a un dispositivo que apruebes.",
+      "guideCount": {
+        "one": "{n} guía",
+        "other": "{n} guías"
+      },
       "services": {
         "one": "{n} servicio",
         "other": "{n} servicios"

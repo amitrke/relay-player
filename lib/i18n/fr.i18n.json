@@ -1000,7 +1000,7 @@
       "tmdb": "Clé TMDB",
       "tmdbSub": "Votre propre clé pour les filtres de genre, de note et de langue.",
       "ai": "Fournisseur d'IA",
-      "aiSub": "Le fournisseur, son modèle et votre clé.",
+      "aiSub": "Les fournisseurs d'IA ajoutés, avec leurs modèles et clés, dans l'ordre où ils sont essayés.",
       "settings": {
         "one": "{n} réglage",
         "other": "{n} réglages"
@@ -1017,6 +1017,12 @@
       "newer": "Ce paquet vient d'une version plus récente de l'appli. Mettez à jour cet appareil et réessayez.",
       "trackers": "Suivi des visionnages",
       "trackersSub": "Vos connexions Trakt, Simkl, AniList et MyAnimeList. Les accepter ici, c'est accepter d'envoyer aussi ce que vous regardez sur cet appareil.",
+      "guides": "Guides TV",
+      "guidesSub": "Les adresses de guide ajoutées pour « Au programme ». Une adresse peut contenir un identifiant, elle n'est donc envoyée qu'à un appareil que vous approuvez.",
+      "guideCount": {
+        "one": "{n} guide",
+        "other": "{n} guides"
+      },
       "services": {
         "one": "{n} service",
         "other": "{n} services"

@@ -43,7 +43,12 @@ TransferBundle _bundle() => TransferBundle(
     ),
   ],
   tmdbKey: 'tmdb-key',
-  ai: const TransferredAi({'preset': 'openAi'}, 'sk-test'),
+  ai: const TransferredAi(
+    {'preset': 'openAi'},
+    'sk-test',
+    more: [TransferredAi({'preset': 'nvidia'}, 'sk-two')],
+  ),
+  guides: const ['https://guide.example.invalid/us.xml'],
   trackers: const {
     'simkl': {'access': 'simkl-tok', 'user': 'me'},
   },
@@ -206,6 +211,8 @@ void main() {
       expect(back.smb.single.password, 'pw');
       expect(back.tmdbKey, 'tmdb-key');
       expect(back.ai!.key, 'sk-test');
+      expect(back.ai!.more.single.key, 'sk-two');
+      expect(back.guides, ['https://guide.example.invalid/us.xml']);
       expect(back.trackers['simkl']?['access'], 'simkl-tok');
       expect(back.preferences['plex.libraryMapping'], {'server|1': 'movies'});
       expect(back.preferences['subtitles.on'], true);

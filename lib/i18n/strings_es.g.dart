@@ -1713,7 +1713,7 @@ class _Translations$transfer$item$es extends Translations$transfer$item$en {
 	@override String get tmdb => 'Clave de TMDB';
 	@override String get tmdbSub => 'Tu propia clave para los filtros de género, valoración e idioma.';
 	@override String get ai => 'Proveedor de IA';
-	@override String get aiSub => 'El proveedor, su modelo y tu clave.';
+	@override String get aiSub => 'Los proveedores de IA que añadiste, con sus modelos y claves, en el orden en que se prueban.';
 	@override String settings({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} ajuste',
 		other: '${n} ajustes',
@@ -1730,6 +1730,12 @@ class _Translations$transfer$item$es extends Translations$transfer$item$en {
 	@override String get newer => 'Ese paquete es de una versión más reciente de la app. Actualiza este dispositivo e inténtalo de nuevo.';
 	@override String get trackers => 'Seguimiento de lo visto';
 	@override String get trackersSub => 'Tus inicios de sesión en Trakt, Simkl, AniList y MyAnimeList. Aceptarlos aquí es aceptar enviar también lo que veas en este dispositivo.';
+	@override String get guides => 'Guías de TV';
+	@override String get guidesSub => 'Las direcciones de guía que añadiste para «Qué hay». Una dirección puede incluir un acceso, así que solo va a un dispositivo que apruebes.';
+	@override String guideCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: '${n} guía',
+		other: '${n} guías',
+	);
 	@override String services({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} servicio',
 		other: '${n} servicios',
@@ -2642,7 +2648,7 @@ extension on TranslationsEs {
 			'transfer.item.tmdb' => 'Clave de TMDB',
 			'transfer.item.tmdbSub' => 'Tu propia clave para los filtros de género, valoración e idioma.',
 			'transfer.item.ai' => 'Proveedor de IA',
-			'transfer.item.aiSub' => 'El proveedor, su modelo y tu clave.',
+			'transfer.item.aiSub' => 'Los proveedores de IA que añadiste, con sus modelos y claves, en el orden en que se prueban.',
 			'transfer.item.settings' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} ajuste', other: '${n} ajustes', ), 
 			'transfer.item.accounts' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} cuenta', other: '${n} cuentas', ), 
 			'transfer.item.shares' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} recurso', other: '${n} recursos', ), 
@@ -2650,6 +2656,9 @@ extension on TranslationsEs {
 			'transfer.item.newer' => 'Ese paquete es de una versión más reciente de la app. Actualiza este dispositivo e inténtalo de nuevo.',
 			'transfer.item.trackers' => 'Seguimiento de lo visto',
 			'transfer.item.trackersSub' => 'Tus inicios de sesión en Trakt, Simkl, AniList y MyAnimeList. Aceptarlos aquí es aceptar enviar también lo que veas en este dispositivo.',
+			'transfer.item.guides' => 'Guías de TV',
+			'transfer.item.guidesSub' => 'Las direcciones de guía que añadiste para «Qué hay». Una dirección puede incluir un acceso, así que solo va a un dispositivo que apruebes.',
+			'transfer.item.guideCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} guía', other: '${n} guías', ), 
 			'transfer.item.services' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} servicio', other: '${n} servicios', ), 
 			'transfer.client.declined' => 'El otro dispositivo no aceptó los ajustes.',
 			'transfer.client.wrongCode' => 'El código no era correcto. Compruébalo con la otra pantalla.',

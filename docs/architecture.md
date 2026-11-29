@@ -2362,7 +2362,8 @@ Not defended against: someone who can see the receiving screen (the code is on i
 | SMB shares with passwords | **Plex.** A Plex token is bound to the client identifier that requested it (`PlexSessionStore`), so a copied token cannot be assumed to work, and sharing one identifier across devices would make them one device to Plex. Linking Plex on a TV is already a code on the screen and nothing to type. **Not tested against a real server**, so this is a decision from the stored design rather than a measured failure |
 | The user's TMDB key | **Theme** (not persisted yet, so there is nothing to copy), **caches**, **watch history and favourites** (§16.3) |
 | Tracker sign-ins (Trakt, Simkl, AniList, MyAnimeList; §19.4), only those the receiving build has credentials for | |
-| The AI provider and key, unless it points at `localhost` | An AI provider at `localhost` or `127.x`: on a TV that would be the TV. Left out, and the sender says so |
+| The AI providers and keys, the whole list in the order they are tried (§21.6), except any that point at `localhost`. They arrive as the list: the main provider is replaced as before and the ones after it with it | An AI provider at `localhost` or `127.x`: on a TV that would be the TV. Left out, the others still go, and the sender says so |
+| The TV guide addresses added for What's on (§21.6), as their own item the receiver can decline. They join the receiver's own, none removed, up to the cap of four | **Downloaded guide files**: a cache of tens of megabytes the receiver fetches again |
 
 Same-id items are **replaced**, everything else on the receiver is **kept** (the Plex placement map is merged entry by entry, so a server only the receiver is linked to keeps its choices; a first version replaced the whole map, found and fixed the same day): copying a phone to a TV that already has one line does not delete the line. There is no "make the receiver identical" mode, because it would delete what the person cannot see being deleted.
 
@@ -2922,8 +2923,14 @@ correct answer, and an invented start time becomes a wrong notification. So:
 >   Removing the first promotes the next and forgets the removed one's
 >   consent. One consent dialog and one switch per feature cover every
 >   provider in the list, and the dialog names them all. All three AI features
->   use the list. Only the first is in §17's transfer bundle; the rest stay on
->   the device they were typed on.
+>   use the list. **Transfer (2026-11-29):** the whole list travels in §17's
+>   bundle, in order, and so do the guide addresses, as their own item. Both
+>   were first left out (only the first provider; guide addresses because they
+>   "can hold a login"). Reversed the same day: the bundle already carries IPTV
+>   logins and API keys, so neither is more exposed there, and a device that
+>   received the settings had no fallback and no guide until both were typed in
+>   again, on a TV. The format version stays 1: the new fields are additive and
+>   an older app ignores them.
 > - **Models are picked, not typed.** The add form has a drop-down you can also
 >   type into. NVIDIA and OpenRouter come with a default that was actually
 >   run (`nvidia/nemotron-3-ultra-550b-a55b` in the 2026-11-29 eval;

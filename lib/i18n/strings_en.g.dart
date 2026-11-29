@@ -3305,8 +3305,8 @@ class Translations$transfer$item$en {
 	/// en: 'AI provider'
 	String get ai => 'AI provider';
 
-	/// en: 'The provider, its model and your key.'
-	String get aiSub => 'The provider, its model and your key.';
+	/// en: 'The AI providers you added, with their models and keys, in the order they are tried.'
+	String get aiSub => 'The AI providers you added, with their models and keys, in the order they are tried.';
 
 	/// en: '(one) {{n} setting} (other) {{n} settings}'
 	String settings({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -3337,6 +3337,18 @@ class Translations$transfer$item$en {
 
 	/// en: 'Your Trakt, Simkl, AniList and MyAnimeList sign-ins. Accepting them here is agreeing to send what you watch on this device too.'
 	String get trackersSub => 'Your Trakt, Simkl, AniList and MyAnimeList sign-ins. Accepting them here is agreeing to send what you watch on this device too.';
+
+	/// en: 'TV guides'
+	String get guides => 'TV guides';
+
+	/// en: 'The guide addresses you added for What's on. An address can carry a login, so it goes only to a device you approve.'
+	String get guidesSub => 'The guide addresses you added for What\'s on. An address can carry a login, so it goes only to a device you approve.';
+
+	/// en: '(one) {{n} guide} (other) {{n} guides}'
+	String guideCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} guide',
+		other: '${n} guides',
+	);
 
 	/// en: '(one) {{n} service} (other) {{n} services}'
 	String services({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -4337,7 +4349,7 @@ extension on Translations {
 			'transfer.item.tmdb' => 'TMDB key',
 			'transfer.item.tmdbSub' => 'Your own key for genre, rating and language filters.',
 			'transfer.item.ai' => 'AI provider',
-			'transfer.item.aiSub' => 'The provider, its model and your key.',
+			'transfer.item.aiSub' => 'The AI providers you added, with their models and keys, in the order they are tried.',
 			'transfer.item.settings' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} setting', other: '${n} settings', ), 
 			'transfer.item.accounts' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} account', other: '${n} accounts', ), 
 			'transfer.item.shares' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} share', other: '${n} shares', ), 
@@ -4345,6 +4357,9 @@ extension on Translations {
 			'transfer.item.newer' => 'That bundle is from a newer version of the app. Update this device and try again.',
 			'transfer.item.trackers' => 'Watch tracking',
 			'transfer.item.trackersSub' => 'Your Trakt, Simkl, AniList and MyAnimeList sign-ins. Accepting them here is agreeing to send what you watch on this device too.',
+			'transfer.item.guides' => 'TV guides',
+			'transfer.item.guidesSub' => 'The guide addresses you added for What\'s on. An address can carry a login, so it goes only to a device you approve.',
+			'transfer.item.guideCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} guide', other: '${n} guides', ), 
 			'transfer.item.services' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} service', other: '${n} services', ), 
 			'transfer.client.declined' => 'The other device did not accept the settings.',
 			'transfer.client.wrongCode' => 'The code was not right. Check it against the other screen.',

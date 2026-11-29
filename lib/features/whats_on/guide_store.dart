@@ -23,8 +23,11 @@ const guideMaxAge = Duration(hours: 6);
 ///
 /// **In secure storage, not the settings box.** A guide address can carry a
 /// username and password (an Xtream panel serves `xmltv.php?username=...`), so
-/// it is a secret like any other key (§3). Not in §17's transfer bundle, for
-/// the same reason the Brave key never was.
+/// it is a secret like any other key (§3). It does travel in §17's transfer
+/// bundle, as its own item the receiver can decline: the bundle already carries
+/// IPTV logins and API keys, so a guide address is no more exposed there, and
+/// retyping one on a TV is the cost of leaving it out. (Left out at first, with
+/// the reason "it can hold a login"; reversed 2026-11-29 for that cost.)
 ///
 /// The app ships no guide address and suggests none: the person brings their
 /// own, which is what keeps the app from looking like it curates sources
@@ -124,6 +127,19 @@ class GuideUrlsController extends AsyncNotifier<List<String>> {
       throw WhatsOnException(tr.whatsOn.guide.errors.notAGuide);
     }
     await _write([...current, trimmed]);
+  }
+
+  /// Stores addresses that arrived from another device (§17), without fetching
+  /// them: they were checked where they were added. Added after the ones here,
+  /// sender's order kept, no repeats, up to [maxGuides]; nothing already here
+  /// is removed, since a TV may have a guide the phone has never seen.
+  Future<void> restore(List<String> urls) async {
+    final merged = [...await future];
+    for (final u in urls) {
+      if (merged.length >= maxGuides) break;
+      if (!merged.contains(u)) merged.add(u);
+    }
+    await _write(merged);
   }
 
   Future<void> removeAt(int index) async {

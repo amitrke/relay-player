@@ -1000,7 +1000,7 @@
       "tmdb": "TMDB key",
       "tmdbSub": "Your own key for genre, rating and language filters.",
       "ai": "AI provider",
-      "aiSub": "The provider, its model and your key.",
+      "aiSub": "The AI providers you added, with their models and keys, in the order they are tried.",
       "settings": {
         "one": "{n} setting",
         "other": "{n} settings"
@@ -1017,6 +1017,12 @@
       "newer": "That bundle is from a newer version of the app. Update this device and try again.",
       "trackers": "Watch tracking",
       "trackersSub": "Your Trakt, Simkl, AniList and MyAnimeList sign-ins. Accepting them here is agreeing to send what you watch on this device too.",
+      "guides": "TV guides",
+      "guidesSub": "The guide addresses you added for What's on. An address can carry a login, so it goes only to a device you approve.",
+      "guideCount": {
+        "one": "{n} guide",
+        "other": "{n} guides"
+      },
       "services": {
         "one": "{n} service",
         "other": "{n} services"

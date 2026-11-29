@@ -1713,7 +1713,7 @@ class _Translations$transfer$item$fr extends Translations$transfer$item$en {
 	@override String get tmdb => 'Clé TMDB';
 	@override String get tmdbSub => 'Votre propre clé pour les filtres de genre, de note et de langue.';
 	@override String get ai => 'Fournisseur d\'IA';
-	@override String get aiSub => 'Le fournisseur, son modèle et votre clé.';
+	@override String get aiSub => 'Les fournisseurs d\'IA ajoutés, avec leurs modèles et clés, dans l\'ordre où ils sont essayés.';
 	@override String settings({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
 		one: '${n} réglage',
 		other: '${n} réglages',
@@ -1730,6 +1730,12 @@ class _Translations$transfer$item$fr extends Translations$transfer$item$en {
 	@override String get newer => 'Ce paquet vient d\'une version plus récente de l\'appli. Mettez à jour cet appareil et réessayez.';
 	@override String get trackers => 'Suivi des visionnages';
 	@override String get trackersSub => 'Vos connexions Trakt, Simkl, AniList et MyAnimeList. Les accepter ici, c\'est accepter d\'envoyer aussi ce que vous regardez sur cet appareil.';
+	@override String get guides => 'Guides TV';
+	@override String get guidesSub => 'Les adresses de guide ajoutées pour « Au programme ». Une adresse peut contenir un identifiant, elle n\'est donc envoyée qu\'à un appareil que vous approuvez.';
+	@override String guideCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} guide',
+		other: '${n} guides',
+	);
 	@override String services({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
 		one: '${n} service',
 		other: '${n} services',
@@ -2642,7 +2648,7 @@ extension on TranslationsFr {
 			'transfer.item.tmdb' => 'Clé TMDB',
 			'transfer.item.tmdbSub' => 'Votre propre clé pour les filtres de genre, de note et de langue.',
 			'transfer.item.ai' => 'Fournisseur d\'IA',
-			'transfer.item.aiSub' => 'Le fournisseur, son modèle et votre clé.',
+			'transfer.item.aiSub' => 'Les fournisseurs d\'IA ajoutés, avec leurs modèles et clés, dans l\'ordre où ils sont essayés.',
 			'transfer.item.settings' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} réglage', other: '${n} réglages', ), 
 			'transfer.item.accounts' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} compte', other: '${n} comptes', ), 
 			'transfer.item.shares' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} partage', other: '${n} partages', ), 
@@ -2650,6 +2656,9 @@ extension on TranslationsFr {
 			'transfer.item.newer' => 'Ce paquet vient d\'une version plus récente de l\'appli. Mettez à jour cet appareil et réessayez.',
 			'transfer.item.trackers' => 'Suivi des visionnages',
 			'transfer.item.trackersSub' => 'Vos connexions Trakt, Simkl, AniList et MyAnimeList. Les accepter ici, c\'est accepter d\'envoyer aussi ce que vous regardez sur cet appareil.',
+			'transfer.item.guides' => 'Guides TV',
+			'transfer.item.guidesSub' => 'Les adresses de guide ajoutées pour « Au programme ». Une adresse peut contenir un identifiant, elle n\'est donc envoyée qu\'à un appareil que vous approuvez.',
+			'transfer.item.guideCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} guide', other: '${n} guides', ), 
 			'transfer.item.services' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} service', other: '${n} services', ), 
 			'transfer.client.declined' => 'L\'autre appareil n\'a pas accepté les réglages.',
 			'transfer.client.wrongCode' => 'Le code n\'était pas bon. Comparez-le avec l\'autre écran.',

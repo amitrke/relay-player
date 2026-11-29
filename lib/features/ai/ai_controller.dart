@@ -138,9 +138,10 @@ class AiSetupController extends AsyncNotifier<AiSetup?> {
 /// be set. Free and rate-limited models fail often enough that a lookup should
 /// try the next one before it gives up (fallback_client.dart). Each one is
 /// tried with a one-word request before it is saved, like the main provider,
-/// and keeps its key in secure storage under its position. They are **not** in
-/// §17's transfer bundle: a backup is a convenience, not something worth
-/// widening the bundle's format for, and the main provider travels as before.
+/// and keeps its key in secure storage under its position. They travel in
+/// §17's bundle with the main provider, in order (changed 2026-11-29: they were
+/// left out at first, which left a device that received the settings with no
+/// fallback until the others were typed in again).
 final aiBackupsProvider =
     AsyncNotifierProvider<AiBackupsController, List<AiSetup>>(
       AiBackupsController.new,
@@ -245,6 +246,10 @@ class AiBackupsController extends AsyncNotifier<List<AiSetup>> {
   }
 
   Future<void> clear() => _write(const []);
+
+  /// Replaces the providers after the first with ones that arrived from another
+  /// device (§17), untried like [AiSetupController.restore] and with no consent.
+  Future<void> restoreAll(List<AiSetup> next) => _write(next);
 
   /// Rewrites the list and every key by position, so a removal in the middle
   /// leaves no key under a stale number.
