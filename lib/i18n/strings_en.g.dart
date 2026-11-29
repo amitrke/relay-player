@@ -537,6 +537,9 @@ class Translations$ai$en {
 	/// en: 'Model ids are listed at openrouter.ai/models. Free ones end in ":free".'
 	String get hintOpenRouter => 'Model ids are listed at openrouter.ai/models. Free ones end in ":free".';
 
+	/// en: 'Get a key from Google AI Studio and type the name of a model from its list. With Gemini, What's on searches Google itself and needs no Brave key.'
+	String get hintGemini => 'Get a key from Google AI Studio and type the name of a model from its list. With Gemini, What\'s on searches Google itself and needs no Brave key.';
+
 	/// en: 'Use your computer's address on this network, for example http://192.168.1.20:11434/v1. Nothing leaves your network.'
 	String get hintOllama => 'Use your computer\'s address on this network, for example http://192.168.1.20:11434/v1. Nothing leaves your network.';
 
@@ -613,6 +616,8 @@ class Translations$whatsOn$en {
 	/// en: 'Pages came up for "{query}", but none gave a time and a network for an upcoming airing.'
 	String noTimes({required Object query}) => 'Pages came up for "${query}", but none gave a time and a network for an upcoming airing.';
 
+	late final Translations$whatsOn$why$en why = Translations$whatsOn$why$en.internal(_root);
+
 	/// en: 'Found online at {time}. Times come from the pages linked; check one before relying on it.'
 	String lookedUp({required Object time}) => 'Found online at ${time}. Times come from the pages linked; check one before relying on it.';
 
@@ -631,8 +636,14 @@ class Translations$whatsOn$en {
 	/// en: 'Search by Brave'
 	String get poweredBy => 'Search by Brave';
 
+	/// en: 'Searched with Google'
+	String get groundedBy => 'Searched with Google';
+
 	/// en: 'started {n} min ago'
 	String startedAgo({required Object n}) => 'started ${n} min ago';
+
+	/// en: 'started {n} min ago, may be over'
+	String mayBeOver({required Object n}) => 'started ${n} min ago, may be over';
 
 	/// en: 'in {n} min'
 	String inMinutes({required Object n}) => 'in ${n} min';
@@ -1801,8 +1812,8 @@ class Translations$ai$feature$en {
 	/// en: 'What's on'
 	String get whatsOn => 'What\'s on';
 
-	/// en: 'Your search text, which goes first to Brave Search to find web pages; then your search text with those pages' titles and summaries. Nothing about your channels or sources.'
-	String get whatsOnSends => 'Your search text, which goes first to Brave Search to find web pages; then your search text with those pages\' titles and summaries. Nothing about your channels or sources.';
+	/// en: 'Your search text, which is searched on the web: by Google within the same request when Gemini is your provider, otherwise first by Brave Search, whose results then go with your search text to the provider. Nothing about your channels or sources.'
+	String get whatsOnSends => 'Your search text, which is searched on the web: by Google within the same request when Gemini is your provider, otherwise first by Brave Search, whose results then go with your search text to the provider. Nothing about your channels or sources.';
 }
 
 // Path: ai.errors
@@ -1937,6 +1948,42 @@ class Translations$search$filters$en {
 	String get any => 'Any';
 }
 
+// Path: whatsOn.why
+class Translations$whatsOn$why$en {
+	Translations$whatsOn$why$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'The AI's reply could not be read.'
+	String get unreadable => 'The AI\'s reply could not be read.';
+
+	/// en: 'The AI found no upcoming airing with a time and a network on those pages.'
+	String get noneListed => 'The AI found no upcoming airing with a time and a network on those pages.';
+
+	/// en: 'The AI listed {n}, and the checks left them out: {reasons}.'
+	String dropped({required Object n, required Object reasons}) => 'The AI listed ${n}, and the checks left them out: ${reasons}.';
+
+	/// en: '{n} with no network'
+	String missing({required Object n}) => '${n} with no network';
+
+	/// en: '{n} with no time zone'
+	String noZone({required Object n}) => '${n} with no time zone';
+
+	/// en: '{n} with an impossible time'
+	String badTime({required Object n}) => '${n} with an impossible time';
+
+	/// en: '{n} not from a page the search found'
+	String noSource({required Object n}) => '${n} not from a page the search found';
+
+	/// en: '{n} already over or long started'
+	String over({required Object n}) => '${n} already over or long started';
+
+	/// en: '{n} more than a month away'
+	String tooFar({required Object n}) => '${n} more than a month away';
+}
+
 // Path: whatsOn.errors
 class Translations$whatsOn$errors$en {
 	Translations$whatsOn$errors$en.internal(this._root);
@@ -2007,6 +2054,9 @@ class Translations$whatsOn$settings$en {
 
 	/// en: 'Remove'
 	String get remove => 'Remove';
+
+	/// en: 'Your AI provider is Google Gemini, so What's on searches Google itself and this key is not used.'
+	String get gemini => 'Your AI provider is Google Gemini, so What\'s on searches Google itself and this key is not used.';
 }
 
 // Path: settings.about
@@ -3664,6 +3714,7 @@ extension on Translations {
 			'ai.search.partsFailed' => ({required Object failed, required Object parts}) => '${failed} of ${parts} parts could not be searched, so some of your library was not looked at. The provider may be limiting requests',
 			'ai.presetOther' => 'Other',
 			'ai.hintOpenRouter' => 'Model ids are listed at openrouter.ai/models. Free ones end in ":free".',
+			'ai.hintGemini' => 'Get a key from Google AI Studio and type the name of a model from its list. With Gemini, What\'s on searches Google itself and needs no Brave key.',
 			'ai.hintOllama' => 'Use your computer\'s address on this network, for example http://192.168.1.20:11434/v1. Nothing leaves your network.',
 			'ai.hintCustom' => 'Any service that speaks the OpenAI chat format.',
 			'ai.feature.naturalSearch' => 'Natural-language search',
@@ -3673,7 +3724,7 @@ extension on Translations {
 			'ai.feature.recommendationsSends' => 'The films you watched recently, and the titles and years of what you have not watched yet in your library.',
 			'ai.feature.recommendationsTiming' => 'Picks are prepared in the background shortly after the app opens, but only when what you watched has changed or they are over a day old, so it is not a request on every launch.',
 			'ai.feature.whatsOn' => 'What\'s on',
-			'ai.feature.whatsOnSends' => 'Your search text, which goes first to Brave Search to find web pages; then your search text with those pages\' titles and summaries. Nothing about your channels or sources.',
+			'ai.feature.whatsOnSends' => 'Your search text, which is searched on the web: by Google within the same request when Gemini is your provider, otherwise first by Brave Search, whose results then go with your search text to the provider. Nothing about your channels or sources.',
 			'ai.errors.ranOutThinking' => 'The model ran out of reply space while thinking and never gave an answer. A model that does not "think" first will work better.',
 			'ai.errors.empty' => 'The model sent back an empty answer.',
 			'ai.errors.rejectedKey' => ({required Object suffix}) => 'The provider rejected that key${suffix}.',
@@ -3728,13 +3779,24 @@ extension on Translations {
 			'whatsOn.searching' => 'Searching the web…',
 			'whatsOn.nothingFound' => ({required Object query}) => 'Nothing came up online for "${query}".',
 			'whatsOn.noTimes' => ({required Object query}) => 'Pages came up for "${query}", but none gave a time and a network for an upcoming airing.',
+			'whatsOn.why.unreadable' => 'The AI\'s reply could not be read.',
+			'whatsOn.why.noneListed' => 'The AI found no upcoming airing with a time and a network on those pages.',
+			'whatsOn.why.dropped' => ({required Object n, required Object reasons}) => 'The AI listed ${n}, and the checks left them out: ${reasons}.',
+			'whatsOn.why.missing' => ({required Object n}) => '${n} with no network',
+			'whatsOn.why.noZone' => ({required Object n}) => '${n} with no time zone',
+			'whatsOn.why.badTime' => ({required Object n}) => '${n} with an impossible time',
+			'whatsOn.why.noSource' => ({required Object n}) => '${n} not from a page the search found',
+			'whatsOn.why.over' => ({required Object n}) => '${n} already over or long started',
+			'whatsOn.why.tooFar' => ({required Object n}) => '${n} more than a month away',
 			'whatsOn.lookedUp' => ({required Object time}) => 'Found online at ${time}. Times come from the pages linked; check one before relying on it.',
 			'whatsOn.checkLocal' => 'This is the national time. Your local station may air it at a different time, so check your local listings.',
 			'whatsOn.foundOn' => ({required Object site}) => 'Found on ${site}',
 			'whatsOn.onYourChannels' => 'ON YOUR CHANNELS',
 			'whatsOn.noBrowser' => 'Couldn\'t open a browser for that page.',
 			'whatsOn.poweredBy' => 'Search by Brave',
+			'whatsOn.groundedBy' => 'Searched with Google',
 			'whatsOn.startedAgo' => ({required Object n}) => 'started ${n} min ago',
+			'whatsOn.mayBeOver' => ({required Object n}) => 'started ${n} min ago, may be over',
 			'whatsOn.inMinutes' => ({required Object n}) => 'in ${n} min',
 			'whatsOn.inHours' => ({required Object n}) => 'in ${n} h',
 			'whatsOn.inDays' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'in ${n} day', other: 'in ${n} days', ), 
@@ -3756,6 +3818,7 @@ extension on Translations {
 			'whatsOn.settings.checking' => 'Checking…',
 			'whatsOn.settings.saved' => 'Brave Search key saved.',
 			'whatsOn.settings.remove' => 'Remove',
+			'whatsOn.settings.gemini' => 'Your AI provider is Google Gemini, so What\'s on searches Google itself and this key is not used.',
 			'settings.about.versionLoading' => 'Version …',
 			'settings.about.version' => ({required Object version, required Object build}) => 'Version ${version} (${build})',
 			'settings.about.privacyPolicy' => 'Privacy policy',
@@ -3950,6 +4013,8 @@ extension on Translations {
 			'local.forgetFolder' => 'Forget this folder',
 			'local.folder' => 'Folder',
 			'local.safUnreadable' => ({required Object error}) => 'This folder is no longer readable. Android may have dropped the permission, so remove it and pick it again.\n\n${error}',
+			_ => null,
+		} ?? switch (path) {
 			'local.safEmpty' => 'No videos or subfolders here.',
 			'smb.connectFailed' => ({required Object error}) => 'Could not connect: ${error}',
 			'smb.title' => 'Add a network share',
@@ -3963,8 +4028,6 @@ extension on Translations {
 			'smb.connectAndAdd' => 'Connect and add',
 			'smb.gone' => 'That share is no longer configured.',
 			'smb.unreachable' => ({required Object error}) => 'Could not reach this share. The server may be asleep or off the network.\n\n${error}',
-			_ => null,
-		} ?? switch (path) {
 			'smb.empty' => 'No videos or folders here.',
 			'xtream.lineGone' => 'That subscription is no longer set up.',
 			'xtream.catalogue.live' => 'Live TV',

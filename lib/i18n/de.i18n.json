@@ -297,6 +297,7 @@
     },
     "presetOther": "Andere",
     "hintOpenRouter": "Modell-IDs stehen unter openrouter.ai/models. Kostenlose enden auf \":free\".",
+    "hintGemini": "Hol dir einen Schlüssel in Google AI Studio und gib den Namen eines Modells aus der Liste dort ein. Mit Gemini sucht Was läuft selbst bei Google und braucht keinen Brave-Schlüssel.",
     "hintOllama": "Verwende die Adresse deines Computers in diesem Netzwerk, zum Beispiel http://192.168.1.20:11434/v1. Nichts verlässt dein Netzwerk.",
     "hintCustom": "Jeder Dienst, der das Chat-Format von OpenAI spricht.",
     "feature": {
@@ -307,7 +308,7 @@
       "recommendationsSends": "Die Filme, die du zuletzt gesehen hast, sowie Titel und Jahre dessen, was du in deiner Mediathek noch nicht gesehen hast.",
       "recommendationsTiming": "Vorschläge werden kurz nach dem Öffnen der App im Hintergrund vorbereitet, aber nur, wenn sich geändert hat, was du gesehen hast, oder sie älter als einen Tag sind, also nicht bei jedem Start.",
       "whatsOn": "Was läuft",
-      "whatsOnSends": "Dein Suchtext, der zuerst an Brave Search geht, um Webseiten zu finden; dann dein Suchtext mit den Titeln und Zusammenfassungen dieser Seiten. Nichts über deine Sender oder Quellen."
+      "whatsOnSends": "Dein Suchtext, der im Web gesucht wird: bei Gemini von Google in derselben Anfrage, sonst zuerst von Brave Search, dessen Ergebnisse dann mit deinem Suchtext an den Anbieter gehen. Nichts über deine Sender oder Quellen."
     },
     "errors": {
       "ranOutThinking": "Dem Modell ist beim Nachdenken der Platz für die Antwort ausgegangen, und es hat nie geantwortet. Ein Modell, das nicht erst „nachdenkt“, funktioniert besser.",
@@ -371,13 +372,26 @@
     "searching": "Suche im Web…",
     "nothingFound": "Online wurde zu „{query}“ nichts gefunden.",
     "noTimes": "Zu „{query}“ gab es Seiten, aber keine nannte Zeit und Sender für eine kommende Ausstrahlung.",
+    "why": {
+      "unreadable": "Die Antwort der KI war nicht lesbar.",
+      "noneListed": "Die KI fand auf diesen Seiten keine kommende Ausstrahlung mit Zeit und Sender.",
+      "dropped": "Die KI nannte {n}, und die Prüfungen ließen sie weg: {reasons}.",
+      "missing": "{n} ohne Sender",
+      "noZone": "{n} ohne Zeitzone",
+      "badTime": "{n} mit unmöglicher Zeit",
+      "noSource": "{n} nicht von einer gefundenen Seite",
+      "over": "{n} schon vorbei oder lange begonnen",
+      "tooFar": "{n} mehr als einen Monat entfernt"
+    },
     "lookedUp": "Online gefunden um {time}. Die Zeiten stammen von den verlinkten Seiten; prüfe sie, bevor du dich darauf verlässt.",
     "checkLocal": "Das ist die landesweite Zeit. Dein lokaler Sender zeigt es vielleicht zu einer anderen Zeit, schau ins lokale Programm.",
     "foundOn": "Gefunden auf {site}",
     "onYourChannels": "AUF DEINEN SENDERN",
     "noBrowser": "Für diese Seite konnte kein Browser geöffnet werden.",
     "poweredBy": "Suche von Brave",
+    "groundedBy": "Mit Google gesucht",
     "startedAgo": "hat vor {n} Min. begonnen",
+    "mayBeOver": "hat vor {n} Min. begonnen, vielleicht vorbei",
     "inMinutes": "in {n} Min.",
     "inHours": "in {n} Std.",
     "inDays": {
@@ -404,7 +418,8 @@
       "save": "Prüfen und speichern",
       "checking": "Prüfe…",
       "saved": "Brave-Search-Schlüssel gespeichert.",
-      "remove": "Entfernen"
+      "remove": "Entfernen",
+      "gemini": "Dein KI-Anbieter ist Google Gemini, daher sucht Was läuft selbst bei Google und dieser Schlüssel wird nicht verwendet."
     }
   },
   "settings": {

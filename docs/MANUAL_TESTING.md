@@ -210,6 +210,14 @@ schedule, bad input, timezone changes, channel matching, and a proxy check
 that no channel name leaves the device). Record results there, naming no
 IPTV provider (CLAUDE.md §1).
 
+**First pass, 2026-11-28:** `docs/WHATS_ON_TEST_RESULTS.md` (Brave with a
+free OpenRouter model: 4 empty, 1 wrong). Its findings 1, 3 to 10 and 12 are
+fixed (architecture.md §21.6). Still to run: the same queries with **Google
+Gemini** as the provider, which now searches Google itself and needs no
+Brave key; check that each result's "Found on" site is one Gemini's
+searches really returned, and whether the empty-result reasons point at a
+check or at the model.
+
 ## 6a. iOS simulator, first run, 2026-09-23
 
 iPhone 18 Pro simulator, iOS 27.0, Xcode 27.0, arm64 debug build. The first

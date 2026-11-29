@@ -9,14 +9,27 @@
 ///
 /// Channel names on IPTV lines carry decoration a network name does not: a
 /// country prefix ("CA:", "US |", "UK - "), a quality tag ("HD", "FHD",
-/// "4K"), brackets, and stray symbols. Those are stripped from both sides,
-/// then a channel matches when its words *start with* the network's words:
-/// "Sportsnet One" matches "CA: Sportsnet One HD" and "Sportsnet One East",
-/// and does not match "Sportsnet 360". Exact matches are listed first.
+/// "4K"), brackets, accents, hyphens and stray symbols. Those are taken off
+/// both sides, then the names are compared with their spaces closed up, so
+/// "ESPN 2", "ESPN2" and "ESPN-2" are one name. A channel matches exactly
+/// when what is left is the same, and partly when the channel's name starts
+/// with the network's at a word boundary: "Sportsnet One" matches "CA:
+/// Sportsnet One HD" exactly, "TSN" matches "TSN 3" partly, and "NBC" does
+/// not match "NBCSN" at all.
+///
+/// **Exact matches win (2026-11-28).** Until then partial matches were
+/// listed after exact ones, so "ABC" offered "ABC News 24" and "ABC Family"
+/// beside "ABC", and a tap could start a different network (test finding 8).
+/// Now partial matches are offered only when nothing matches exactly.
 ///
 /// A network the page gives as several ("ESPN/ESPN+", "TNT, truTV") is split
 /// and each part tried. Several matches are all offered, never one picked
 /// silently (#50's test list).
+///
+/// Fixed 2026-11-28 from the first test pass (WHATS_ON_TEST_RESULTS.md):
+/// a hyphenated name lost its first word to the country-prefix rule ("TSN-3"
+/// became "3"), accents were not folded ("Télé-Québec" never met
+/// "Tele-Quebec"), and spacing mattered ("ESPN 2" missed "ESPN2").
 library;
 
 /// Words dropped from both sides: picture quality and feed labels that say
@@ -44,14 +57,32 @@ const _noise = {
   '60fps',
 };
 
+/// Accented letters common in channel names, to their plain forms.
+const _fold = {
+  'à': 'a', 'á': 'a', 'â': 'a', 'ä': 'a', 'ã': 'a', 'å': 'a', //
+  'ç': 'c',
+  'è': 'e', 'é': 'e', 'ê': 'e', 'ë': 'e',
+  'ì': 'i', 'í': 'i', 'î': 'i', 'ï': 'i',
+  'ñ': 'n',
+  'ò': 'o', 'ó': 'o', 'ô': 'o', 'ö': 'o', 'õ': 'o', 'ø': 'o',
+  'ù': 'u', 'ú': 'u', 'û': 'u', 'ü': 'u',
+  'ý': 'y', 'ÿ': 'y',
+  'ß': 'ss', 'æ': 'ae', 'œ': 'oe',
+};
+
+/// A leading country or language tag: two or three letters, then a colon,
+/// a bar or an arrow, or a dash with a space on each side. "CA:", "US |",
+/// "UK - ", "IN » ". Not a bare hyphen, which is part of names like
+/// "TSN-3" (test finding 5).
+final _prefix = RegExp(r'^\s*[a-z]{2,3}\s*(?:[:|»>]+|\s[-–]\s)\s*');
+
 /// A channel or network name reduced to its meaningful words.
 List<String> nameWords(String name) {
   var s = name.toLowerCase();
+  s = s.split('').map((c) => _fold[c] ?? c).join();
   // Bracketed asides: "(Canada)", "[FHD]", "{backup}".
   s = s.replaceAll(RegExp(r'[\(\[\{][^\)\]\}]*[\)\]\}]'), ' ');
-  // A leading country or language tag: up to four letters or digits, then a
-  // separator. "CA:", "US |", "UK - ", "IN » ".
-  s = s.replaceFirst(RegExp(r'^\s*[a-z0-9]{1,4}\s*[:|»>\-–]+\s*'), '');
+  s = s.replaceFirst(_prefix, '');
   s = s.replaceAll('&', ' and ').replaceAll('+', ' plus ');
   s = s.replaceAll(RegExp(r'[^a-z0-9]+'), ' ');
   return [
@@ -66,8 +97,9 @@ List<String> splitNetworks(String network) => [
     if (part.trim().isNotEmpty) part.trim(),
 ];
 
-/// The channels in [channels] that carry [network], exact matches first, at
-/// most [limit]. [nameOf] reads a channel's name.
+/// The channels in [channels] that carry [network], at most [limit]: the
+/// exact matches if there are any, else the partial ones. [nameOf] reads a
+/// channel's name.
 List<T> matchChannels<T>(
   String network,
   List<T> channels,
@@ -76,38 +108,34 @@ List<T> matchChannels<T>(
 }) {
   final wanted = [
     for (final n in splitNetworks(network))
-      if (nameWords(n) case final w when w.isNotEmpty) w,
+      if (nameWords(n).join() case final w when w.isNotEmpty) w,
   ];
   if (wanted.isEmpty) return const [];
   final exact = <T>[];
-  final starts = <T>[];
+  final partial = <T>[];
   for (final c in channels) {
     final words = nameWords(nameOf(c));
     if (words.isEmpty) continue;
-    var hit = 0; // 0 none, 1 starts with, 2 exact
-    for (final w in wanted) {
-      if (_sameWords(words, w)) {
-        hit = 2;
-        break;
-      }
-      if (_startsWith(words, w)) hit = 1;
-    }
-    if (hit == 2) {
+    final joined = words.join();
+    if (wanted.contains(joined)) {
       exact.add(c);
-    } else if (hit == 1) {
-      starts.add(c);
+    } else if (wanted.any((w) => _startsAtWord(words, joined, w))) {
+      partial.add(c);
     }
   }
-  return [...exact, ...starts].take(limit).toList();
+  return (exact.isNotEmpty ? exact : partial).take(limit).toList();
 }
 
-bool _sameWords(List<String> a, List<String> b) =>
-    a.length == b.length && _startsWith(a, b);
-
-bool _startsWith(List<String> words, List<String> prefix) {
-  if (prefix.length > words.length) return false;
-  for (var i = 0; i < prefix.length; i++) {
-    if (words[i] != prefix[i]) return false;
+/// Whether [joined] (the channel's [words] run together) starts with
+/// [prefix] and the prefix ends where one of the words does, so "tsn"
+/// matches "tsn 3" and "nbc" does not match "nbcsn".
+bool _startsAtWord(List<String> words, String joined, String prefix) {
+  if (!joined.startsWith(prefix)) return false;
+  var length = 0;
+  for (final w in words) {
+    length += w.length;
+    if (length == prefix.length) return true;
+    if (length > prefix.length) return false;
   }
-  return true;
+  return false;
 }

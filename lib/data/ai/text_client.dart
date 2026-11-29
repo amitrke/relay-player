@@ -108,11 +108,13 @@ class OpenAiCompatibleClient implements TextGenerationClient {
       }
       return content;
     } on DioException catch (e) {
-      throw AiException(_explain(e));
+      throw AiException(explain(e));
     }
   }
 
-  static String _explain(DioException e) {
+  /// A failed request in words fit to show. Shared with the Gemini client
+  /// (gemini_grounded.dart), whose errors come in the same shape.
+  static String explain(DioException e) {
     final status = e.response?.statusCode;
     final detail = _detail(e.response?.data);
     final suffix = detail == null ? '' : ' ($detail)';

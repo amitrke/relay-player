@@ -2911,6 +2911,50 @@ AI features, Web search) and an AI provider are set up.
   names, are the open questions; #50 has the manual test list
   (MANUAL_TESTING.md §6d).
 
+> **First test pass, 2026-11-28** (`docs/WHATS_ON_TEST_RESULTS.md`): on
+> Windows with Brave and OpenRouter's `openrouter/free`, 4 of 5 lookups were
+> empty and the fifth was wrong: a game that had ended, shown as "started
+> 219 min ago" from a page that gave its final score. Every code check
+> passed it, which is the lesson: the checks cannot see that a page says a
+> game is over.
+>
+> **Fixed the same day:** the "still on" window is 3 h, not 4, and past
+> 90 min a result says "may be over"; the model is asked to mark (and
+> prefer to leave out) anything its page shows as finished, and a marked
+> one is dropped. Times are parsed strictly (no hour 24, no offset past
+> +14:00 or -12:00, minutes of an offset 00, 30 or 45), since Dart's
+> parser rolls those over. The time sent to the model is a bare offset with
+> no zone name, which the consent text did not cover. An empty result now
+> says which checks emptied it, or that the reply could not be read, or that
+> the model listed nothing. Channel matching folds accents, ignores spacing
+> ("ESPN 2" = "ESPN2"), keeps hyphenated names whole ("TSN-3" is not a
+> country prefix), and offers partial matches only when nothing matches
+> exactly, so "ABC" no longer offers "ABC News". Brave links must be
+> `http://` or `https://`. Pinned in `whats_on_test.dart`, including a
+> daylight-saving case. **Not fixed:** a time a cited page does not
+> actually state (finding 2) can still pass on the Brave path; the Gemini
+> path below is the better answer to it.
+>
+> **Gemini with Google Search grounding, 2026-11-28.** With Google Gemini as
+> the AI provider (a new preset, reached through Google's OpenAI-compatible
+> endpoint for everything else), What's on calls Gemini's own
+> `generateContent` with the `google_search` tool and needs no Brave key.
+> The answer comes back with `groundingMetadata`: the pages Google's search
+> returned and which stretch of the answer each supports. An item's source
+> is the page a supported stretch holding its start time or event name
+> cites; failing that, the site the model named, only if Google's search
+> returned it. The same checks follow. Google's links go through a Google
+> redirect, so the site shown is Google's own name for it. The searches
+> Gemini ran are listed as links to Google under the results, with
+> "Searched with Google" in place of "Search by Brave". **Unchecked:**
+> pricing (third-party summaries: a monthly free allowance, then billed per
+> search, and a 1,500-a-day cap on the Developer API) and whether Google's
+> terms require its own rendered "Search Suggestions" with grounded
+> answers, which this does not show; read Google's terms before a release.
+> Whether `groundingSupports` cover JSON output well enough for the first
+> rule to fire, or whether the site fallback carries it, is also unseen.
+> Pinned by `whats_on_gemini_test.dart`; not run against Gemini.
+
 ## 22. Transcoding: a quality choice for server playback (proposed 2026-11-01, not built)
 
 Today every play from a personal server is **direct play of the original

@@ -58,7 +58,9 @@ class _WebSearchSectionState extends ConsumerState<WebSearchSection> {
   Widget build(BuildContext context) {
     final t = RelayTheme.of(context);
     final key = ref.watch(braveKeyProvider).value;
-    final hasAi = ref.watch(aiSetupProvider).value != null;
+    final setup = ref.watch(aiSetupProvider).value;
+    final hasAi = setup != null;
+    final isGemini = setup?.config.isGemini ?? false;
     final dim = TextStyle(color: t.inkDim, fontSize: 13, height: 1.55);
 
     return Column(
@@ -77,6 +79,12 @@ class _WebSearchSectionState extends ConsumerState<WebSearchSection> {
         if (!hasAi) ...[
           const SizedBox(height: 6),
           Text(tr.whatsOn.settings.needsAi, style: dim),
+        ],
+        // With Gemini, What's on searches Google itself (gemini_grounded.dart)
+        // and a Brave key is neither needed nor used.
+        if (isGemini) ...[
+          const SizedBox(height: 6),
+          Text(tr.whatsOn.settings.gemini, style: dim),
         ],
         const SizedBox(height: 12),
         if (key != null)

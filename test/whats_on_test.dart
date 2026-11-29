@@ -112,8 +112,115 @@ void main() {
           hasLength(1),
           reason: 'started an hour ago, still on',
         );
+        // Finding 1: 3 h 39 min after the start is now too long ago...
+        expect(
+          parseWhatsOn(
+            answer([item(start: '2026-11-29T08:21:00Z')]),
+            results,
+            now,
+          ),
+          isEmpty,
+        );
+        // ...and a model that saw a final score says so.
+        expect(
+          parseWhatsOn(
+            answer([
+              {...item(start: '2026-11-29T11:00:00Z'), 'finished': true},
+            ]),
+            results,
+            now,
+          ),
+          isEmpty,
+        );
       },
     );
+
+    test('impossible times are dropped (finding 4)', () {
+      for (final bad in [
+        '2026-11-29T19:00:00+25:00',
+        '2026-11-29T19:00:00+14:30',
+        '2026-11-29T19:00:00-13:00',
+        '2026-11-29T24:00:00-05:00',
+        '2026-11-29T19:60:00-05:00',
+        '2026-02-30T19:00:00-05:00',
+        '2026-11-29T19:00:00+05:20',
+      ]) {
+        expect(parseStrictTime(bad), isNull, reason: bad);
+      }
+      // The controls: real offsets, including half and three-quarter hours.
+      expect(
+        parseStrictTime('2026-11-29T19:00:00+05:30'),
+        DateTime.utc(2026, 11, 29, 13, 30),
+      );
+      expect(
+        parseStrictTime('2026-11-29T19:00:00+05:45'),
+        DateTime.utc(2026, 11, 29, 13, 15),
+      );
+      expect(
+        parseStrictTime('2026-11-29T19:00:00+14:00'),
+        DateTime.utc(2026, 11, 29, 5),
+      );
+    });
+
+    test('across a daylight-saving change, the offset given is the one used '
+        '(finding 10)', () {
+      // US clocks went back at 02:00 on 2026-11-01, so 01:30 happened twice:
+      // once at -04:00 and an hour later at -05:00. The two must not be
+      // read as the same instant.
+      final before = parseStrictTime('2026-11-01T01:30:00-04:00')!;
+      final after = parseStrictTime('2026-11-01T01:30:00-05:00')!;
+      expect(before, DateTime.utc(2026, 11, 1, 5, 30));
+      expect(after.difference(before), const Duration(hours: 1));
+      // And a summer evening game is four hours off UTC, a winter one five.
+      expect(
+        parseStrictTime('2026-10-01T19:00:00-04:00'),
+        DateTime.utc(2026, 10, 1, 23),
+      );
+      expect(
+        parseStrictTime('2026-12-01T19:00:00-05:00'),
+        DateTime.utc(2026, 12, 2, 0),
+      );
+    });
+
+    test('an empty result says which checks emptied it (finding 3)', () {
+      final check = checkWhatsOnNumbered(
+        answer([
+          item(start: '2026-11-29T19:00:00'),
+          item(source: 9),
+          item(start: '2026-11-29T05:00:00Z'),
+        ]),
+        results,
+        now,
+      );
+      expect(check.events, isEmpty);
+      expect(check.listed, 3);
+      expect(check.dropped, {
+        WhatsOnDrop.noZone: 1,
+        WhatsOnDrop.noSource: 1,
+        WhatsOnDrop.over: 1,
+      });
+      final why = emptyReason(check)!;
+      expect(why, contains(tr.whatsOn.why.noZone(n: 1)));
+      expect(why, contains(tr.whatsOn.why.noSource(n: 1)));
+      expect(
+        emptyReason(checkWhatsOnNumbered('nonsense', results, now)),
+        tr.whatsOn.why.unreadable,
+      );
+      expect(
+        emptyReason(checkWhatsOnNumbered('[]', results, now)),
+        tr.whatsOn.why.noneListed,
+      );
+      expect(emptyReason(null), isNull);
+    });
+
+    test('the time sent to the model carries no zone name (finding 9)', () {
+      final message = whatsOnUserMessage('x', results, now);
+      final line = message.split('\n').first;
+      expect(
+        line,
+        matches(RegExp(r'^Now: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}[+-]\d{2}:\d{2}$')),
+      );
+    });
 
     test('no network or no event name is dropped', () {
       expect(parseWhatsOn(answer([item(network: ' ')]), results, now), isEmpty);
@@ -179,6 +286,10 @@ void main() {
       relativeStart(now.subtract(const Duration(minutes: 40)), now),
       tr.whatsOn.startedAgo(n: 40),
     );
+    expect(
+      relativeStart(now.subtract(const Duration(minutes: 120)), now),
+      tr.whatsOn.mayBeOver(n: 120),
+    );
   });
 
   test('Brave results: marks stripped, non-web addresses left out', () {
@@ -193,6 +304,7 @@ void main() {
           },
           {'title': 'No address'},
           {'title': 'Odd', 'url': 'javascript:alert(1)'},
+          {'title': 'Not web', 'url': 'httpx://a.example'},
         ],
       },
     });
@@ -219,16 +331,43 @@ void main() {
     List<String> match(String network) =>
         matchChannels(network, channels, (c) => c);
 
-    test(
-      'prefixes, quality tags and case are ignored; exact matches first',
-      () {
-        expect(match('Sportsnet One'), [
-          'CA: Sportsnet One HD',
-          'CA: Sportsnet ONE FHD',
-          'Sportsnet One East',
-        ]);
-      },
-    );
+    test('prefixes, quality tags and case are ignored; exact matches only when '
+        'there are any', () {
+      expect(match('Sportsnet One'), [
+        'CA: Sportsnet One HD',
+        'CA: Sportsnet ONE FHD',
+      ]);
+    });
+
+    test('partial matches are offered when nothing matches exactly', () {
+      expect(match('Sportsnet'), [
+        'CA: Sportsnet One HD',
+        'CA: Sportsnet ONE FHD',
+        'Sportsnet One East',
+        'CA | Sportsnet 360',
+      ]);
+    });
+
+    test('the first test pass\'s misses now match (findings 5 to 8)', () {
+      List<String> m(String network, List<String> names) =>
+          matchChannels(network, names, (c) => c);
+      // Hyphens are part of the name, not a country prefix.
+      expect(m('TSN', ['TSN-3']), ['TSN-3']);
+      expect(m('beIN Sports', ['BEIN-SPORTS-1']), ['BEIN-SPORTS-1']);
+      // Spacing does not matter.
+      expect(m('ESPN 2', ['ESPN2', 'ESPN-2']), ['ESPN2', 'ESPN-2']);
+      expect(m('ESPN2', ['ESPN 2 HD']), ['ESPN 2 HD']);
+      expect(m('Sportsnet 360', ['Sportsnet360']), ['Sportsnet360']);
+      // Accents are folded.
+      expect(m('Télé-Québec', ['Tele-Quebec', 'TELE QUEBEC HD']), [
+        'Tele-Quebec',
+        'TELE QUEBEC HD',
+      ]);
+      // Exact beats partial: ABC no longer offers other networks.
+      expect(m('ABC', ['ABC', 'ABC News 24', 'ABC Family']), ['ABC']);
+      // A real country prefix still goes.
+      expect(m('RDS', ['CA: RDS', 'FR | RDS', 'UK - RDS']), hasLength(3));
+    });
 
     test('a different network that shares a word does not match (control)', () {
       expect(match('Sportsnet One'), isNot(contains('CA | Sportsnet 360')));
@@ -236,12 +375,12 @@ void main() {
       expect(match('Food Network'), isEmpty);
     });
 
-    test('NBC matches NBC first and NBC Sports after it', () {
-      expect(match('NBC'), ['US - NBC (East)', 'NBC Sports Bay']);
+    test('NBC matches NBC, and not NBC Sports beside it', () {
+      expect(match('NBC'), ['US - NBC (East)']);
     });
 
     test('a list of networks is split and each tried', () {
-      expect(match('ESPN 2 / ESPN+'), ['ESPN 2', 'ESPN+ Events']);
+      expect(match('ESPN 2 / NBC'), ['US - NBC (East)', 'ESPN 2']);
     });
 
     test('nothing to match on gives nothing', () {

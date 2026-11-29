@@ -9,10 +9,20 @@ class WebResult {
     required this.url,
     required this.snippet,
     this.age,
+    this.site,
   });
 
   final String title;
   final String url;
+
+  /// The site to name on screen, when [url] does not say it: Google's
+  /// grounding links go through a Google redirect, and its own name for the
+  /// site is the chunk's title (gemini_grounded.dart). Null means use the
+  /// host of [url].
+  final String? site;
+
+  /// What the screen calls the page's site.
+  String get siteName => site ?? Uri.tryParse(url)?.host ?? url;
 
   /// Brave's description of the page, with its `<strong>` marks removed.
   final String snippet;
@@ -108,7 +118,9 @@ List<WebResult> parseBraveResults(Map<String, dynamic>? data) {
       if (r is Map &&
           r['title'] is String &&
           r['url'] is String &&
-          (r['url'] as String).startsWith('http'))
+          // http:// or https:// only, not anything that starts with
+          // "http" (test finding 12, 2026-11-28).
+          RegExp(r'^https?://').hasMatch(r['url'] as String))
         WebResult(
           title: _plain(r['title'] as String),
           url: r['url'] as String,

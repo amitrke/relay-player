@@ -17,6 +17,13 @@ enum AiPreset {
     '',
   ),
   openAi('https://api.openai.com/v1', 'gpt-4o-mini'),
+
+  /// Google's OpenAI-compatible endpoint, which serves everything but What's
+  /// on; What's on talks to Gemini's own API to use Google Search grounding
+  /// (gemini_grounded.dart). No model filled in, for OpenRouter's reason:
+  /// Google renames and retires models often enough that a written-down id
+  /// would go stale.
+  gemini('https://generativelanguage.googleapis.com/v1beta/openai', ''),
   ollama('http://localhost:11434/v1', 'llama3.1'),
   custom('', '');
 
@@ -30,6 +37,7 @@ enum AiPreset {
   String get label => switch (this) {
     openRouter => 'OpenRouter',
     openAi => 'OpenAI',
+    gemini => 'Google Gemini',
     ollama => 'Ollama',
     custom => tr.ai.presetOther,
   };
@@ -38,6 +46,7 @@ enum AiPreset {
   String? get hint => switch (this) {
     openRouter => tr.ai.hintOpenRouter,
     openAi => null,
+    gemini => tr.ai.hintGemini,
     ollama => tr.ai.hintOllama,
     custom => tr.ai.hintCustom,
   };
@@ -66,6 +75,10 @@ class AiProviderConfig {
   final String model;
 
   String get host => Uri.tryParse(baseUrl)?.host ?? '';
+
+  /// Google's Gemini API, whichever preset was picked to reach it: What's on
+  /// then searches with Google Search grounding instead of Brave (#50).
+  bool get isGemini => host == 'generativelanguage.googleapis.com';
 
   /// Whether requests stay on this device or this network.
   ///

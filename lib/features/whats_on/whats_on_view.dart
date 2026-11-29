@@ -48,9 +48,12 @@ class WhatsOnView extends ConsumerWidget {
         if (result.events.isEmpty) {
           return LibraryEmptyState(
             icon: Icons.event_busy_outlined,
-            message: result.searched == 0
-                ? tr.whatsOn.nothingFound(query: query)
-                : tr.whatsOn.noTimes(query: query),
+            message: [
+              result.searched == 0
+                  ? tr.whatsOn.nothingFound(query: query)
+                  : tr.whatsOn.noTimes(query: query),
+              ?emptyReason(result.check),
+            ].join('\n\n'),
           );
         }
         final now = ref.read(whatsOnClockProvider)();
@@ -67,16 +70,81 @@ class WhatsOnView extends ConsumerWidget {
               const SizedBox(height: 10),
             ],
             const SizedBox(height: 6),
-            // Brave's terms ask for attribution (brave_search.dart).
-            Text(
-              tr.whatsOn.poweredBy,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: t.inkDim, fontSize: 11.5),
-            ),
+            ..._attribution(context, result),
           ],
         );
       },
     );
+  }
+}
+
+/// Who searched, under the results.
+///
+/// Brave's terms ask for attribution (brave_search.dart). For a grounded
+/// Gemini answer, the searches Gemini ran are listed as links to Google,
+/// standing in for the "Search Suggestions" Google is said to require with
+/// grounded answers; **whether this meets Google's display terms is
+/// unchecked** (gemini_grounded.dart).
+List<Widget> _attribution(BuildContext context, WhatsOnResult result) {
+  final t = RelayTheme.of(context);
+  final dim = TextStyle(color: t.inkDim, fontSize: 11.5);
+  if (result.engine == WhatsOnEngine.brave) {
+    return [
+      Text(tr.whatsOn.poweredBy, textAlign: TextAlign.center, style: dim),
+    ];
+  }
+  return [
+    Text(tr.whatsOn.groundedBy, textAlign: TextAlign.center, style: dim),
+    if (result.queries.isNotEmpty) ...[
+      const SizedBox(height: 8),
+      Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final q in result.queries)
+            RelayTappable(
+              borderRadius: 16,
+              onTap: () => _openUrl(
+                context,
+                Uri.https('www.google.com', '/search', {'q': q}).toString(),
+              ),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: t.line),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.search, size: 14, color: t.inkDim),
+                    const SizedBox(width: 4),
+                    Text(q, style: TextStyle(color: t.ink, fontSize: 12)),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    ],
+  ];
+}
+
+Future<void> _openUrl(BuildContext context, String url) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  var opened = false;
+  try {
+    opened = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+  } catch (_) {}
+  if (!opened) {
+    messenger?.showSnackBar(SnackBar(content: Text(tr.whatsOn.noBrowser)));
   }
 }
 
@@ -130,7 +198,7 @@ class _EventCard extends ConsumerWidget {
           const SizedBox(height: 8),
           RelayTappable(
             borderRadius: 8,
-            onTap: () => _open(context, event.source.url),
+            onTap: () => _openUrl(context, event.source.url),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
               child: Row(
@@ -139,11 +207,7 @@ class _EventCard extends ConsumerWidget {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      tr.whatsOn.foundOn(
-                        site:
-                            Uri.tryParse(event.source.url)?.host ??
-                            event.source.url,
-                      ),
+                      tr.whatsOn.foundOn(site: event.source.siteName),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -219,20 +283,29 @@ class _EventCard extends ConsumerWidget {
       ),
     );
   }
+}
 
-  Future<void> _open(BuildContext context, String url) async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    var opened = false;
-    try {
-      opened = await launchUrl(
-        Uri.parse(url),
-        mode: LaunchMode.externalApplication,
-      );
-    } catch (_) {}
-    if (!opened) {
-      messenger?.showSnackBar(SnackBar(content: Text(tr.whatsOn.noBrowser)));
-    }
-  }
+/// Why a lookup came back empty, from the checks' counts (test finding 3,
+/// 2026-11-28): the model's reply could not be read, it listed nothing, or
+/// it listed airings that the checks left out, and which checks. Null when
+/// there was nothing to ask the model about.
+String? emptyReason(WhatsOnCheck? check) {
+  if (check == null) return null;
+  if (!check.readable) return tr.whatsOn.why.unreadable;
+  if (check.listed == 0) return tr.whatsOn.why.noneListed;
+  final w = tr.whatsOn.why;
+  final parts = [
+    for (final e in check.dropped.entries)
+      switch (e.key) {
+        WhatsOnDrop.missing => w.missing(n: e.value),
+        WhatsOnDrop.noZone => w.noZone(n: e.value),
+        WhatsOnDrop.badTime => w.badTime(n: e.value),
+        WhatsOnDrop.noSource => w.noSource(n: e.value),
+        WhatsOnDrop.over => w.over(n: e.value),
+        WhatsOnDrop.tooFar => w.tooFar(n: e.value),
+      },
+  ];
+  return w.dropped(n: check.listed, reasons: parts.join(', '));
 }
 
 String _clock(BuildContext context, DateTime local) =>
@@ -246,7 +319,12 @@ String _clock(BuildContext context, DateTime local) =>
 String relativeStart(DateTime start, DateTime now) {
   final d = start.toUtc().difference(now.toUtc());
   if (d.isNegative) {
-    return tr.whatsOn.startedAgo(n: (-d.inMinutes).clamp(1, 1 << 30));
+    final n = (-d.inMinutes).clamp(1, 1 << 30);
+    // Long enough ago that it may be over (test finding 1): say so rather
+    // than imply it is on.
+    return -d > whatsOnMayBeOver
+        ? tr.whatsOn.mayBeOver(n: n)
+        : tr.whatsOn.startedAgo(n: n);
   }
   if (d.inMinutes < 60) {
     return tr.whatsOn.inMinutes(n: d.inMinutes.clamp(1, 59));

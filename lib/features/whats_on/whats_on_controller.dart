@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../data/ai/ai_provider.dart';
+import '../../data/ai/gemini_grounded.dart';
 import '../../data/ai/text_client.dart';
 import '../../data/search/brave_search.dart';
 import '../../data/whats_on/channel_match.dart';
@@ -57,13 +58,25 @@ class BraveKeyController extends AsyncNotifier<String?> {
   }
 }
 
-/// Whether What's on can be offered: a Brave key and an AI provider. Both,
-/// because Brave only finds pages and the model reads them (#50).
-final whatsOnAvailableProvider = Provider<bool>(
-  (ref) =>
-      ref.watch(braveKeyProvider).value != null &&
-      ref.watch(aiSetupProvider).value != null,
-);
+/// Whether What's on can be offered: an AI provider, and a way to search.
+/// Gemini searches Google itself (gemini_grounded.dart); any other provider
+/// needs a Brave key, because Brave only finds pages and the model reads
+/// them (#50).
+final whatsOnAvailableProvider = Provider<bool>((ref) {
+  final setup = ref.watch(aiSetupProvider).value;
+  if (setup == null) return false;
+  return setup.config.isGemini || ref.watch(braveKeyProvider).value != null;
+});
+
+/// How a grounded Gemini client is made. Overridden in tests.
+final geminiGroundedFactoryProvider =
+    Provider<GeminiGroundedClient Function(String key, String model)>(
+      (ref) =>
+          (key, model) => GeminiGroundedClient(apiKey: key, model: model),
+    );
+
+/// Which search a lookup used, for the attribution under the results.
+enum WhatsOnEngine { brave, google }
 
 /// The time a lookup reads as now. A provider so tests can fix it.
 final whatsOnClockProvider = Provider<DateTime Function()>(
@@ -74,32 +87,49 @@ final whatsOnClockProvider = Provider<DateTime Function()>(
 /// and games move (#50), so the screen says when.
 class WhatsOnResult {
   const WhatsOnResult({
-    required this.events,
     required this.at,
     required this.searched,
+    required this.engine,
+    this.check,
+    this.queries = const [],
   });
 
-  final List<WhatsOnEvent> events;
+  final WhatsOnEngine engine;
+
+  /// The searches a grounded model ran, shown as links to Google.
+  final List<String> queries;
+
+  List<WhatsOnEvent> get events => check?.events ?? const [];
   final DateTime at;
 
   /// How many pages the search returned, so "nothing found" can say whether
   /// the search found nothing or the pages had no times.
   final int searched;
+
+  /// What the checks made of the model's answer; null when there was nothing
+  /// to ask it about. Kept so an empty result can say which check emptied
+  /// it (test finding 3, 2026-11-28): four empty lookups in the first test
+  /// could not be told apart.
+  final WhatsOnCheck? check;
 }
 
-/// One lookup: [query] to Brave, the results to the AI provider, the answer
-/// checked (whats_on.dart).
+/// One lookup, checked (whats_on.dart).
 ///
-/// Auto-disposed and never written anywhere, since Brave's terms do not
-/// allow results to be kept (brave_search.dart). No automatic retry: each
-/// try is a paid search and a paid model call, as for AI search. Checks
-/// consent itself, so no caller reaches either service around the dialog.
+/// With Gemini as the AI provider, Gemini searches Google itself and cites
+/// the pages it used (gemini_grounded.dart); a Brave key is not needed and
+/// not used. With any other provider, [query] goes to Brave and the numbered
+/// results to the provider.
+///
+/// Auto-disposed and never written anywhere: Brave's terms do not allow
+/// results to be kept (brave_search.dart), and a schedule goes stale anyway.
+/// No automatic retry: each try is a paid search and a paid model call, as
+/// for AI search. Checks consent itself, so no caller reaches either service
+/// around the dialog.
 final whatsOnProvider = FutureProvider.autoDispose
     .family<WhatsOnResult, String>(retry: (_, _) => null, (ref, query) async {
-      final key = ref.watch(braveKeyProvider).value;
       final setup = ref.watch(aiSetupProvider).value;
       final client = ref.watch(aiClientProvider);
-      if (key == null || setup == null || client == null) {
+      if (setup == null || client == null) {
         throw WebSearchException(tr.whatsOn.errors.notSetUp);
       }
       if (!ref
@@ -108,11 +138,41 @@ final whatsOnProvider = FutureProvider.autoDispose
         throw WebSearchException(tr.whatsOn.errors.notAllowed);
       }
       final now = ref.read(whatsOnClockProvider)();
+
+      if (setup.config.isGemini) {
+        final key = setup.apiKey;
+        if (key == null) throw WebSearchException(tr.whatsOn.errors.notSetUp);
+        final GroundedAnswer answer;
+        try {
+          answer = await ref
+              .read(geminiGroundedFactoryProvider)(key, setup.config.model)
+              .ask(
+                system: whatsOnGroundedSystemPrompt,
+                user: whatsOnGroundedUserMessage(query, now),
+              );
+        } on AiException catch (e) {
+          throw WebSearchException(e.message);
+        }
+        return WhatsOnResult(
+          at: now,
+          engine: WhatsOnEngine.google,
+          searched: answer.chunks.length,
+          queries: answer.queries,
+          check: checkWhatsOn(
+            answer.text,
+            now,
+            (item) => groundedSourceOf(item, answer),
+          ),
+        );
+      }
+
+      final key = ref.watch(braveKeyProvider).value;
+      if (key == null) throw WebSearchException(tr.whatsOn.errors.notSetUp);
       final results = await ref
           .read(webSearchClientFactoryProvider)(key)
           .search(query);
       if (results.isEmpty) {
-        return WhatsOnResult(events: const [], at: now, searched: 0);
+        return WhatsOnResult(at: now, searched: 0, engine: WhatsOnEngine.brave);
       }
       final String answer;
       try {
@@ -125,9 +185,10 @@ final whatsOnProvider = FutureProvider.autoDispose
         throw WebSearchException(e.message);
       }
       return WhatsOnResult(
-        events: parseWhatsOn(answer, results, now),
         at: now,
         searched: results.length,
+        engine: WhatsOnEngine.brave,
+        check: checkWhatsOnNumbered(answer, results, now),
       );
     });
 
