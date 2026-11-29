@@ -5,14 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:relay_player/data/ai/ai_provider.dart';
 import 'package:relay_player/data/ai/gemini_grounded.dart';
 import 'package:relay_player/data/ai/text_client.dart';
-import 'package:relay_player/data/search/brave_search.dart';
+import 'package:relay_player/data/whats_on/web_result.dart';
 import 'package:relay_player/data/whats_on/whats_on.dart';
 import 'package:relay_player/features/ai/ai_controller.dart';
+import 'package:relay_player/features/whats_on/guide_store.dart';
 import 'package:relay_player/features/whats_on/whats_on_controller.dart';
 
 /// What's on through Gemini with Google Search grounding (#50,
 /// gemini_grounded.dart): reading the grounding Google returns, tying each
-/// item to a page Google's search actually found, and using no Brave key.
+/// item to a page Google's search actually found, and needing no guide.
 void main() {
   final now = DateTime.utc(2026, 11, 29, 12);
 
@@ -168,11 +169,9 @@ void main() {
   });
 
   group('the lookup with Gemini', () {
-    late _Search brave;
     late _Gemini gemini;
 
     ProviderContainer container() {
-      brave = _Search();
       gemini = _Gemini(
         GroundedAnswer(
           text: itemJson,
@@ -197,8 +196,7 @@ void main() {
                   .toIso8601String(),
             }),
           ),
-          braveKeyProvider.overrideWith(_NoKey.new),
-          webSearchClientFactoryProvider.overrideWithValue((_) => brave),
+          guideUrlsProvider.overrideWith(_NoGuides.new),
           geminiGroundedFactoryProvider.overrideWithValue((_, _) => gemini),
           whatsOnClockProvider.overrideWithValue(() => now),
         ],
@@ -207,24 +205,23 @@ void main() {
       return c;
     }
 
-    test(
-      'is offered with no Brave key, and searches Google, not Brave',
-      () async {
-        final c = container();
-        await c.read(aiSetupProvider.future);
-        await c.read(braveKeyProvider.future);
-        expect(c.read(whatsOnAvailableProvider), isTrue);
+    test('is offered with no guide, and searches Google', () async {
+      final c = container();
+      await c.read(aiSetupProvider.future);
+      await c.read(guideUrlsProvider.future);
+      expect(c.read(whatsOnAvailableProvider), isTrue);
 
-        final r = await c.read(whatsOnProvider('Maple Leafs next game').future);
-        expect(r.engine, WhatsOnEngine.google);
-        expect(r.events.single.title, 'Flyers at Maple Leafs');
-        expect(r.queries, ['Maple Leafs next game']);
-        expect(brave.queries, isEmpty);
-        expect(gemini.lastUser, contains('Looking for: Maple Leafs next game'));
-        // Only the time and the query: nothing about channels or sources.
-        expect(gemini.lastUser!.split('\n'), hasLength(2));
-      },
-    );
+      final r = await (() {
+        c.listen(whatsOnProvider('Maple Leafs next game'), (_, _) {});
+        return c.read(whatsOnProvider('Maple Leafs next game').future);
+      })();
+      expect(r.engine, WhatsOnEngine.google);
+      expect(r.events.single.title, 'Flyers at Maple Leafs');
+      expect(r.queries, ['Maple Leafs next game']);
+      expect(gemini.lastUser, contains('Looking for: Maple Leafs next game'));
+      // Only the time and the query: nothing about channels or sources.
+      expect(gemini.lastUser!.split('\n'), hasLength(2));
+    });
   });
 }
 
@@ -246,18 +243,9 @@ class _Consent extends AiConsentController {
   Map<String, String> build() => _granted;
 }
 
-class _NoKey extends BraveKeyController {
+class _NoGuides extends GuideUrlsController {
   @override
-  Future<String?> build() async => null;
-}
-
-class _Search implements WebSearchClient {
-  final queries = <String>[];
-  @override
-  Future<List<WebResult>> search(String query, {int count = 8}) async {
-    queries.add(query);
-    return const [];
-  }
+  Future<List<String>> build() async => const [];
 }
 
 class _NoChat implements TextGenerationClient {

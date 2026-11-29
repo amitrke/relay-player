@@ -425,7 +425,9 @@ the app owns the consequence:
 > Q6): `get_simple_data_table` and `get_short_epg` are empty for every sampled
 > channel, with or without an id, and the XMLTV export still has no programmes.
 > So on a panel like this, guide data can only come from outside it. Proposed
-> design, not built:
+> design. **Built 2026-11-29 for What's on only** (§21.6): guide URLs the person
+> adds, searched on the device. Not built: the EPG grid screen, automatic
+> matching as suggestions, `Account.epgUrl` as a list. Original proposal:
 >
 > - **Guide URLs the person adds**, several per account in priority order
 >   (`Account.epgUrl` becomes a list). Plain XMLTV, parsed like the panel's own.
@@ -2871,10 +2873,68 @@ correct answer, and an invented start time becomes a wrong notification. So:
 
 ### 21.6 What's on: the first slice, built 2026-11-28 (#50)
 
+> **Reworked 2026-11-29: the guide replaces Brave.** The Brave Search path
+> described in the rest of this section is **removed** from the app (client,
+> key, Settings section, strings, tests). Reasons: on a free model it listed
+> nothing for 10 of 12 queries (`tool/whats_on_eval.py`, 2026-11-29, against
+> the first pass's 4 of 5 empty), and it needed a paid key and a card. What
+> stands in its place, measured with `tool/whats_on_channels_eval.py`:
+>
+> - **Source of times: an XMLTV guide the person adds** (Settings, AI
+>   features, TV guide; several allowed, in order). The search runs on the
+>   device, streaming and in an isolate (§5): whole words only, radio
+>   channels and "no game" placeholders left out, airings that have ended
+>   dropped, one show at one time listed once. **No model reads a time**: an
+>   XMLTV start carries its own offset, so §21.3's "finding, never timing"
+>   holds. Measured on a desktop: a 58 MB gzip national guide (12,594
+>   channels, 1.1 M programmes) scans in about 16 s per query. **Not
+>   measured on a phone or a Fire TV stick**, where it will be slower; that
+>   is the number to take there. The app ships no guide address and
+>   suggests none (§8.3); the file is cached for 6 h in the app's support
+>   folder, and the address, which may hold credentials, is in secure
+>   storage and not in §17's bundle.
+> - **A model is used only to pick channels.** For each guide channel, the
+>   on-device matcher builds a shortlist of up to 15 of the person's Live TV
+>   channels and a model chooses among them by number
+>   (`whatsOnChannelSystemPrompt`). In the eval a free model found every
+>   known national match (11 of 11) and the local stations the name rules
+>   missed entirely; the name rules found 9 of 11 national channels and none
+>   of the local ones. **The one miss was over-matching** (a guide's "NFL
+>   Network" got all fifteen "NFL nn" candidates), hence the single-best and
+>   sibling rules in the prompt and a cap of 3 picks per channel. The eval's
+>   channel list is a stand-in (a second guide's channel names plus
+>   synthetic national entries), so these are not numbers for a real
+>   provider list. If every provider fails or none is allowed, the on-device
+>   result stands; a model that answers "none" does not erase a name match.
+> - **§21.6's first rule is reversed, on purpose.** The channel list used to
+>   never leave the device. Now, with a provider set up and What's on allowed
+>   for it, the guide's channel names and up to 15 of the person's channel
+>   names per guide channel are sent (`AiFeature.whatsOnSends` says so). The
+>   whole list is never sent. With no provider, or consent refused, matching
+>   is names only and nothing is sent anywhere.
+> - **Consent no longer asks for a local provider**: nothing reaches a third
+>   party, so §9.3's exemption applies. With Gemini and no guide, the old
+>   grounded path still runs and still asks (the search text goes to Google).
+> - **More than one AI provider (§9, 2026-11-29).** Backup providers (Settings,
+>   AI features) are tried in order when the main one fails with an
+>   `AiException` (rate limit, timeout, empty reply, no credit). Providers are
+>   asked one at a time, never together. One consent dialog names every
+>   provider in the list and grants all of them; a backup without consent for
+>   a feature is skipped. All three AI features use the chain. Backups are
+>   **not** in §17's transfer bundle.
+> - **Not done / unverified:** the guide path has not been run in the app on a
+>   real device, and the Settings UI for guide and backups has only been
+>   checked by compiling and the existing settings tests. A guide's own terms
+>   of use for automated fetching were not read.
+>
+> Everything below is the **first slice as built on 2026-11-28**, kept for the
+> record; where it names Brave it no longer describes the app.
+
 Built out of the order above, at the person's request: the one-off "when is X
 on?" lookup from §21.3, before any following or reminders. Search has a
 *What's on* chip beside *Ask AI* once **both** a Brave Search key (Settings,
-AI features, Web search) and an AI provider are set up.
+AI features, Web search) and an AI provider are set up. *(Superseded
+2026-11-29, see the note at the top of this section.)*
 
 - **Flow.** The query alone goes to Brave (`brave_search.dart`). Its results,
   numbered, go with the query and the time now to the AI provider, which must

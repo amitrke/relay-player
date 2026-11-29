@@ -297,7 +297,7 @@
     },
     "presetOther": "Andere",
     "hintOpenRouter": "Modell-IDs stehen unter openrouter.ai/models. Kostenlose enden auf \":free\".",
-    "hintGemini": "Hol dir einen Schlüssel in Google AI Studio und gib den Namen eines Modells aus der Liste dort ein. Mit Gemini sucht Was läuft selbst bei Google und braucht keinen Brave-Schlüssel.",
+    "hintGemini": "Hol dir einen Schlüssel in Google AI Studio und gib den Namen eines Modells aus der Liste ein. Mit Gemini kann Was läuft selbst bei Google suchen, wenn kein TV-Guide hinzugefügt ist.",
     "hintOllama": "Verwende die Adresse deines Computers in diesem Netzwerk, zum Beispiel http://192.168.1.20:11434/v1. Nichts verlässt dein Netzwerk.",
     "hintCustom": "Jeder Dienst, der das Chat-Format von OpenAI spricht.",
     "feature": {
@@ -308,7 +308,7 @@
       "recommendationsSends": "Die Filme, die du zuletzt gesehen hast, sowie Titel und Jahre dessen, was du in deiner Mediathek noch nicht gesehen hast.",
       "recommendationsTiming": "Vorschläge werden kurz nach dem Öffnen der App im Hintergrund vorbereitet, aber nur, wenn sich geändert hat, was du gesehen hast, oder sie älter als einen Tag sind, also nicht bei jedem Start.",
       "whatsOn": "Was läuft",
-      "whatsOnSends": "Dein Suchtext, der im Web gesucht wird: bei Gemini von Google in derselben Anfrage, sonst zuerst von Brave Search, dessen Ergebnisse dann mit deinem Suchtext an den Anbieter gehen. Nichts über deine Sender oder Quellen."
+      "whatsOnSends": "Die Namen der Sender in deinem TV-Guide und deiner eigenen Sender, die dazu passen könnten, damit gewählt werden kann, welche von deinen sie ausstrahlen. Mit Gemini und ohne Guide auch dein Suchtext, den Google durchsucht. Sonst nichts über deine Sender oder Quellen."
     },
     "errors": {
       "ranOutThinking": "Dem Modell ist beim Nachdenken der Platz für die Antwort ausgegangen, und es hat nie geantwortet. Ein Modell, das nicht erst „nachdenkt“, funktioniert besser.",
@@ -328,7 +328,9 @@
       "searchOff": "Die Suche in natürlicher Sprache ist für diesen Anbieter ausgeschaltet.",
       "searchFailed": "Die Suche ist fehlgeschlagen.",
       "noSignal": "Schau zuerst einen Film, damit es etwas gibt, worauf Vorschläge aufbauen können.",
-      "noPicks": "Das Modell hat diesmal nichts ausgewählt."
+      "noPicks": "Das Modell hat diesmal nichts ausgewählt.",
+      "tooManyBackups": "Du kannst höchstens {n} Ersatzanbieter haben.",
+      "alreadyAdded": "Dieser Anbieter mit diesem Modell ist schon eingerichtet."
     },
     "consentTitle": "Daten an {provider} senden?",
     "consentBody": "{feature} sendet Folgendes an {provider}: {sends}",
@@ -369,8 +371,8 @@
   },
   "whatsOn": {
     "chip": "Was läuft",
-    "searching": "Suche im Web…",
-    "nothingFound": "Online wurde zu „{query}“ nichts gefunden.",
+    "searching": "Wird gesucht…",
+    "nothingFound": "Zu \"{query}\" wurde nichts gefunden.",
     "noTimes": "Zu „{query}“ gab es Seiten, aber keine nannte Zeit und Sender für eine kommende Ausstrahlung.",
     "why": {
       "unreadable": "Die Antwort der KI war nicht lesbar.",
@@ -388,7 +390,6 @@
     "foundOn": "Gefunden auf {site}",
     "onYourChannels": "AUF DEINEN SENDERN",
     "noBrowser": "Für diese Seite konnte kein Browser geöffnet werden.",
-    "poweredBy": "Suche von Brave",
     "groundedBy": "Mit Google gesucht",
     "startedAgo": "hat vor {n} Min. begonnen",
     "mayBeOver": "hat vor {n} Min. begonnen, vielleicht vorbei",
@@ -399,27 +400,29 @@
       "other": "in {n} Tagen"
     },
     "errors": {
-      "badKey": "Brave hat diesen Schlüssel abgelehnt. Prüfe ihn unter Einstellungen, KI-Funktionen.",
-      "noCredit": "Dein Brave-Search-Tarif hat kein Guthaben mehr.",
-      "rateLimited": "Brave begrenzt gerade Anfragen. Versuch es in einer Minute erneut.",
-      "searchDown": "Brave Search hat Probleme. Versuch es später erneut.",
-      "timeout": "Brave Search hat zu lange gebraucht.",
-      "unreachable": "Brave Search ist nicht erreichbar. Prüfe deine Verbindung.",
-      "noKey": "Gib zuerst einen Schlüssel ein.",
-      "notSetUp": "Was läuft braucht einen Brave-Search-Schlüssel und einen KI-Anbieter unter Einstellungen, KI-Funktionen.",
+      "notSetUp": "Was läuft braucht eine TV-Guide-Adresse oder Google Gemini als KI-Anbieter unter Einstellungen, KI-Funktionen.",
       "notAllowed": "Was läuft ist unter Einstellungen, KI-Funktionen ausgeschaltet."
     },
-    "settings": {
-      "title": "Websuche für Was läuft",
-      "intro": "Was läuft findet heraus, wann ein Spiel oder eine Sendung läuft und auf welchem Sender. Es sucht im Web mit deinem eigenen Brave-Search-API-Schlüssel, dann liest dein KI-Anbieter die gefundenen Seiten.",
-      "needsAi": "Dazu braucht es auch einen KI-Anbieter, oben eingerichtet.",
-      "keyLabel": "Brave-Search-API-Schlüssel",
-      "cost": "Brave berechnet pro Suche, mit monatlichem Guthaben, und verlangt für einen Schlüssel eine Karte. Jede Was-läuft-Abfrage ist eine Suche, und die Prüfung des Schlüssels hier auch.",
-      "save": "Prüfen und speichern",
-      "checking": "Prüfe…",
-      "saved": "Brave-Search-Schlüssel gespeichert.",
+    "guide": {
+      "title": "TV-Guide für Was läuft",
+      "intro": "Was läuft liest kommende Sendungen aus einem XMLTV-Guide, den du hinzufügst (eine .xml- oder .xml.gz-Adresse). Die App liefert keinen mit. Die Zeiten stammen aus dem Guide, die Suche läuft auf diesem Gerät.",
+      "addressLabel": "Guide-Adresse",
+      "size": "Ein landesweiter Guide kann zig Megabyte groß sein. Er wird hier geladen und alle paar Stunden aktualisiert, also nutze WLAN.",
+      "add": "Prüfen und hinzufügen",
+      "checking": "Wird geprüft…",
       "remove": "Entfernen",
-      "gemini": "Dein KI-Anbieter ist Google Gemini, daher sucht Was läuft selbst bei Google und dieser Schlüssel wird nicht verwendet."
+      "credit": "Aus deinem TV-Guide",
+      "fromYourGuide": "Aus deinem TV-Guide",
+      "lookedUp": "Um {time} aus deinem TV-Guide gelesen. Guides ändern sich; prüfe eine Zeit, bevor du dich darauf verlässt.",
+      "onYourChannelsAi": "AUF DEINEN SENDERN (VON KI GEWÄHLT)",
+      "errors": {
+        "badAddress": "Das ist keine Webadresse.",
+        "alreadyAdded": "Dieser Guide ist schon hinzugefügt.",
+        "tooMany": "Du kannst höchstens {n} Guides hinzufügen.",
+        "unreachable": "Diese Adresse ist nicht erreichbar. Prüfe sie und deine Verbindung.",
+        "status": "Die Adresse hat mit einem Fehler geantwortet (HTTP {status}).",
+        "notAGuide": "Diese Adresse sieht nicht nach einem XMLTV-Guide aus."
+      }
     }
   },
   "settings": {
@@ -489,12 +492,18 @@
       "keySaved": "Schlüssel gespeichert",
       "remove": "Anbieter entfernen",
       "maySend": "Was gesendet werden darf",
-      "localNoConsent": "Dieser Anbieter ist in deinem eigenen Netzwerk, daher erreicht nichts einen Dritten und es ist keine Zustimmung nötig. Ausnahme ist Was läuft: Es sendet deine Suche immer an Brave.",
+      "localNoConsent": "Dieser Anbieter liegt in deinem eigenen Netzwerk, daher erreicht nichts Dritte und es ist keine Einwilligung nötig.",
       "sendsTo": "Sendet an {provider}: {sends}",
       "allowedOn": "Erlaubt am {date}",
       "notAllowed": "Noch nicht erlaubt. Du wirst beim ersten Mal gefragt.",
       "switchOff": "Ausschalten",
-      "allow": "Erlauben"
+      "allow": "Erlauben",
+      "backups": {
+        "title": "Ersatzanbieter",
+        "intro": "Antwortet dein Hauptanbieter nicht, etwa wegen Begrenzung oder Langsamkeit, wird der nächste hier der Reihe nach versucht. Eine Funktion zu erlauben gilt für alle Anbieter der Liste, und der Dialog nennt sie alle.",
+        "remove": "Entfernen",
+        "add": "Ersatzanbieter hinzufügen"
+      }
     },
     "appearance": {
       "palette": {

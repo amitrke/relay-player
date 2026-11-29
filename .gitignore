@@ -93,3 +93,6 @@ app.*.map.json
 /fastlane/README.md
 /fastlane/test_output/
 /vendor/bundle/
+
+# What's on eval harness output (tool/whats_on_eval.py): raw model answers
+tool/whats_on_eval_out/

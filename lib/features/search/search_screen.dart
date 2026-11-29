@@ -232,7 +232,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final hasAi = ref.watch(aiSetupProvider).value != null;
     final askedAi = ref.watch(_askAiProvider);
     final aiOn = hasAi && query.trim().isNotEmpty && askedAi == query.trim();
-    // What's on (#50): needs a Brave key as well as the AI provider.
+    // What's on (#50): a guide the person added, or Gemini as the provider.
     final hasWhatsOn = ref.watch(whatsOnAvailableProvider);
     final whatsOnOn =
         hasWhatsOn &&
@@ -342,15 +342,24 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           label: tr.whatsOn.chip,
                           onTap: () async {
                             if (whatsOnOn) {
-                              ref.read(_whatsOnQueryProvider.notifier).set(null);
+                              ref
+                                  .read(_whatsOnQueryProvider.notifier)
+                                  .set(null);
                               return;
                             }
-                            final go = await ensureAiConsent(
-                              context,
-                              ref,
-                              AiFeature.whatsOn,
-                            );
-                            if (go && mounted) {
+                            // The guide is read on the device, so a lookup runs
+                            // whether or not an AI provider is set up or
+                            // allowed: without one, channels are matched by
+                            // name alone. Only the grounded Gemini path needs
+                            // the consent, and checks it itself.
+                            if (ref.read(aiSetupProvider).value != null) {
+                              await ensureAiConsent(
+                                context,
+                                ref,
+                                AiFeature.whatsOn,
+                              );
+                            }
+                            if (mounted) {
                               ref
                                   .read(_whatsOnQueryProvider.notifier)
                                   .set(query.trim());

@@ -1,28 +1,41 @@
 import 'dart:convert';
 
-import '../search/brave_search.dart';
+import '../guide/xmltv_guide.dart';
+import 'web_result.dart';
 
 /// What's on (#50, architecture.md §21.6): "Canada NHL" or "USA Meet the
 /// Press" in, events with a start time, a network and a source out.
 ///
-/// The model only *reads*: it is handed the search results and asked to pull
-/// out what they say, in a fixed shape. Everything that would let a wrong
-/// answer through is then checked here, in code, and a result that fails a
-/// check is dropped, not shown with a caveat. §21.3's rule is that a model's
-/// answer cannot be told apart from a correct one, so the checks are about
-/// what *can* be checked:
+/// **Two sources, and they are held to different rules.**
+///
+/// *A guide the person added* (§5) is the main one since 2026-11-29. Its
+/// times are read by code ([WhatsOnEvent.fromGuide]), never by a model: an
+/// XMLTV start carries its offset, so §21.3's rule that a model is for
+/// finding and not for timing holds. A model is used afterwards, only to say
+/// which of the person's own channels carry a guide channel
+/// ([whatsOnChannelSystemPrompt]).
+///
+/// *Gemini with Google Search grounding* is the fallback when no guide has
+/// been added. There a model reads what its search found, in a fixed shape,
+/// and everything that would let a wrong answer through is checked here, in
+/// code, and a result that fails a check is dropped, not shown with a caveat.
+/// §21.3's rule is that a model's answer cannot be told apart from a correct
+/// one, so the checks are about what *can* be checked:
 ///
 /// - **A start time must carry its offset.** "7 PM" with no zone is the
 ///   wrong-by-an-hour bug waiting to happen, so it is not a result.
-/// - **The source must be one of the results the model was given**, by its
-///   number. A model that invents a page cannot point at one.
+/// - **The source must be a page the search returned.** A model that invents
+///   a page cannot point at one.
 /// - **Past events go**, beyond a few hours (a game that started an hour ago
 ///   is still on), and so does anything more than a month out, which for a
 ///   weekly show or a game is a misreading.
 ///
 /// What cannot be checked is said on screen instead: every result is labelled
-/// as found online, with its source, and one the model marks as a national
-/// slot says to check local listings (§21.2).
+/// with where it came from, and one marked as a national slot says to check
+/// local listings (§21.2).
+///
+/// The Brave Search path that stood here until 2026-11-29 is gone: on a free
+/// model it listed nothing for 10 of 12 queries (WHATS_ON_TEST_RESULTS.md).
 
 /// One event the lookup found.
 class WhatsOnEvent {
@@ -32,7 +45,27 @@ class WhatsOnEvent {
     required this.network,
     required this.source,
     this.nationalTime = false,
+    this.fromGuide = false,
   });
+
+  /// An airing from the person's own guide. [network] is the guide's channel
+  /// name with a country prefix taken off ("US - NBC WHIZ" shows as "NBC
+  /// WHIZ"), and the original name is kept as [source]'s title so channels
+  /// can be matched on it.
+  factory WhatsOnEvent.fromGuide(GuideAiring a) => WhatsOnEvent(
+    title: a.title,
+    start: a.start,
+    network: displayChannelName(a.channelName),
+    source: WebResult(title: a.channelName, url: '', snippet: a.description),
+    fromGuide: true,
+  );
+
+  /// Read from the person's guide, not found online.
+  final bool fromGuide;
+
+  /// What channels are matched on: the guide's own name for a guide airing,
+  /// the network as a page wrote it otherwise.
+  String get channelKey => fromGuide ? source.title : network;
 
   final String title;
 
@@ -48,10 +81,8 @@ class WhatsOnEvent {
   final bool nationalTime;
 }
 
-/// The rules every answer is held to, whichever search fed the model. The
-/// Brave path asks for a result number as the source
-/// ([whatsOnSystemPrompt]); a model that searches for itself cites its own
-/// pages (gemini_grounded.dart).
+/// The rules a grounded answer is held to. A model that searches for itself
+/// cites its own pages (gemini_grounded.dart).
 const whatsOnRules = '''
 Reply with a JSON array and nothing else. Each item:
 {"event": string, "start": string, "network": string, "national": boolean, "finished": boolean, SOURCE}
@@ -60,13 +91,6 @@ Reply with a JSON array and nothing else. Each item:
 - "national": true when the time is a national slot that local stations may air at a different local time.
 - "finished": true when the page shows it has already ended, for example a final score or a result. Prefer leaving finished events out.
 Only use what the sources say. Never guess a time. When asked about a team or a show, give its next airings, not past ones. List at most 8 events, soonest first. If nothing qualifies, reply [].''';
-
-/// The system prompt for the Brave path: the results are numbered, and the
-/// source is the number, which is what makes it checkable.
-final whatsOnSystemPrompt =
-    'You read web search results and list upcoming TV airings they describe.\n'
-    '${whatsOnRules.replaceFirst('SOURCE', '"source": number')}\n'
-    '- "source": the number of the result the time came from.';
 
 /// The system prompt for a model that searches for itself (Gemini with
 /// Google Search grounding, gemini_grounded.dart). The source is the page's
@@ -82,26 +106,84 @@ final whatsOnGroundedSystemPrompt =
 String whatsOnGroundedUserMessage(String query, DateTime now) =>
     'Now: ${isoWithOffset(now)}\nLooking for: $query';
 
-/// The user message: the time now, so "tonight" and "Sunday" can be placed,
-/// the query, and the numbered results.
+/// A guide channel name as shown: the country or feed prefix a guide puts
+/// first ("US - ", "PEACOCKTV - ") taken off. The full name is still what
+/// channels are matched on.
+String displayChannelName(String name) =>
+    name.replaceFirst(RegExp(r'^\s*[A-Za-z0-9]{2,12}\s+-\s+'), '').trim();
+
+/// The system prompt for matching a guide's channels to the person's own.
 ///
-/// The time is sent as a bare offset, not with the zone's name: the offset
-/// is all the model needs, and the name says more about where the person is
-/// than the consent text promises (test finding 9, 2026-11-28).
-String whatsOnUserMessage(String query, List<WebResult> results, DateTime now) {
-  final b = StringBuffer()
-    ..writeln('Now: ${isoWithOffset(now)}')
-    ..writeln('Looking for: $query')
-    ..writeln()
-    ..writeln('Results:');
-  for (final (i, r) in results.indexed) {
-    b
-      ..writeln('${i + 1}. ${r.title}')
-      ..writeln('   ${r.snippet}')
-      ..writeln('   ${r.url}${r.age == null ? '' : ' (${r.age})'}');
+/// Written from the 2026-11-29 eval (tool/whats_on_channels_eval.py): a free
+/// model found every known match, but once answered a guide's "NFL Network"
+/// with all fifteen candidates, "NFL 01" to "NFL 13" among them. The
+/// single-best rule and the sibling rule are there for that, and
+/// [parseChannelPicks] caps what is accepted anyway.
+const whatsOnChannelSystemPrompt =
+    'You match TV channels by name. For each numbered guide channel you get '
+    'a numbered list of candidate channels from the person\'s own list. Say '
+    'which candidates are the SAME channel as the guide channel: the same '
+    'network and, for a local station, the same city or call sign. A '
+    'candidate that is only the same network in a different city is NOT a '
+    'match, and neither is a numbered sibling (ESPN2 for ESPN, NFL 01 for '
+    'NFL Network). Give the single best candidate, unless several are plainly '
+    'the same channel in different picture qualities. Most guide channels '
+    'have zero or one match.\n'
+    'Reply with only a JSON object mapping each guide channel number (as a '
+    'string) to an array of candidate numbers, for example '
+    '{"1": [3], "2": []}.';
+
+/// Guide channels and, under each, the candidates drawn from the person's own
+/// channels. Only names: nothing else about the channels is sent.
+String whatsOnChannelUserMessage(
+  List<(String guide, List<String> candidates)> items,
+) {
+  final b = StringBuffer();
+  for (final (i, item) in items.indexed) {
+    b.writeln('Guide channel ${i + 1}: ${item.$1}');
+    for (final (j, c) in item.$2.indexed) {
+      b.writeln('  ${j + 1}. $c');
+    }
+    b.writeln();
   }
   return b.toString();
 }
+
+/// Most channels accepted for one guide channel, however many the model
+/// lists.
+const whatsOnMaxPicks = 3;
+
+/// The model's [answer] as, for each guide channel in turn, the zero-based
+/// candidate indexes it picked. [candidateCounts] is how many candidates each
+/// guide channel was offered.
+///
+/// Numbers outside the list the model was given are dropped, not trusted: a
+/// model cannot add a channel by naming one, only choose among those offered.
+/// More than [whatsOnMaxPicks] picks for one channel is the model matching a
+/// whole family instead of one channel, so only the first few are kept. An
+/// unreadable answer is null, so a caller can tell it from "nothing matched".
+List<List<int>>? parseChannelPicks(String answer, List<int> candidateCounts) {
+  final start = answer.indexOf('{');
+  final end = answer.lastIndexOf('}');
+  if (start < 0 || end <= start) return null;
+  final Object? decoded;
+  try {
+    decoded = jsonDecode(answer.substring(start, end + 1));
+  } on FormatException {
+    return null;
+  }
+  if (decoded is! Map) return null;
+  return [
+    for (final (i, count) in candidateCounts.indexed)
+      [
+        if (decoded['${i + 1}'] case final List picks)
+          for (final p in picks)
+            if (p is int && p >= 1 && p <= count) p - 1,
+      ].take(whatsOnMaxPicks).toList(),
+  ];
+}
+
+/// The user message for a grounded lookup is [whatsOnGroundedUserMessage].
 
 /// How far back an event may have started and still be listed.
 ///
@@ -159,29 +241,6 @@ class WhatsOnCheck {
   /// Whether the answer held a JSON array at all.
   final bool readable;
 }
-
-/// The model's [answer] for the Brave path, checked against [results] and
-/// [now]. See [checkWhatsOn].
-List<WhatsOnEvent> parseWhatsOn(
-  String answer,
-  List<WebResult> results,
-  DateTime now,
-) => checkWhatsOnNumbered(answer, results, now).events;
-
-/// [checkWhatsOn] with the source read as a result number.
-WhatsOnCheck checkWhatsOnNumbered(
-  String answer,
-  List<WebResult> results,
-  DateTime now,
-) => checkWhatsOn(answer, now, (item) {
-  final n = switch (item['source']) {
-    final int n => n,
-    final num n => n.toInt(),
-    final String s => int.tryParse(s),
-    _ => null,
-  };
-  return n == null || n < 1 || n > results.length ? null : results[n - 1];
-});
 
 /// Every item of [answer] put through the checks (see the file doc), with
 /// [sourceOf] finding the page an item's time came from, or null when it

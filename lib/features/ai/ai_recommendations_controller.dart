@@ -130,7 +130,7 @@ class AiRecommendationsController extends AsyncNotifier<AiRecsState> {
   }
 
   Future<void> _generate(AiSetup setup, {required Set<String> exclude}) async {
-    final client = ref.read(aiClientProvider);
+    final client = ref.read(aiFeatureClientProvider(AiFeature.recommendations));
     final before = state.value ?? const AiRecsState(enabled: true);
     if (client == null) return;
     state = AsyncData(before.copyWith(refreshing: true, clearError: true));

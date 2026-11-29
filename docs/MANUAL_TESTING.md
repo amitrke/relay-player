@@ -203,7 +203,20 @@ device, an emulator or against a real panel.
 
 ## 6d. What's on, built 2026-11-28 (#50): tests only
 
-architecture.md §21.6. Not yet run against Brave Search or a real AI
+**Reworked 2026-11-29: the guide replaces Brave** (architecture.md §21.6,
+top note). The Brave lines below are history. Still to run **on a device**,
+none of it done: add a guide in Settings, AI features, TV guide and look up a
+show and a team (does the time match the network's own schedule; does a local
+station's time differ from the guide's national one); how long a lookup takes
+with a national guide on a phone and on a **Fire TV stick** (a 58 MB gzip took
+about 16 s on a desktop); the first download on mobile data and on Wi-Fi;
+removing the guide deletes the cached file; a wrong address and an HTML page
+are refused in words; with a provider set up, the consent names every
+provider in the chain, and a refused consent still gives name-matched
+channels; backup providers: stop the main one (bad key) and check the next
+answers and that the same dialog covered it.
+
+architecture.md §21.6. Not yet run against a real AI
 provider. The full checklist is in issue #50 (setup and gating, consent,
 sports and show lookups checked against the league's or network's own
 schedule, bad input, timezone changes, channel matching, and a proxy check

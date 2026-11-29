@@ -61,12 +61,16 @@ class WhatsOnView extends ConsumerWidget {
           padding: RelayLayout.pagePadding(f).copyWith(top: 4, bottom: 28),
           children: [
             Text(
-              tr.whatsOn.lookedUp(time: _clock(context, result.at.toLocal())),
+              (result.engine == WhatsOnEngine.guide
+                  ? tr.whatsOn.guide.lookedUp
+                  : tr.whatsOn.lookedUp)(
+                time: _clock(context, result.at.toLocal()),
+              ),
               style: TextStyle(color: t.inkDim, fontSize: 12.5),
             ),
             const SizedBox(height: 10),
             for (final e in result.events) ...[
-              _EventCard(event: e, now: now),
+              _EventCard(event: e, now: now, query: query),
               const SizedBox(height: 10),
             ],
             const SizedBox(height: 6),
@@ -78,19 +82,19 @@ class WhatsOnView extends ConsumerWidget {
   }
 }
 
-/// Who searched, under the results.
+/// Where the results came from, under them.
 ///
-/// Brave's terms ask for attribution (brave_search.dart). For a grounded
-/// Gemini answer, the searches Gemini ran are listed as links to Google,
-/// standing in for the "Search Suggestions" Google is said to require with
-/// grounded answers; **whether this meets Google's display terms is
-/// unchecked** (gemini_grounded.dart).
+/// For a guide the person added, that is all it says. For a grounded Gemini
+/// answer, the searches Gemini ran are listed as links to Google, standing in
+/// for the "Search Suggestions" Google is said to require with grounded
+/// answers; **whether this meets Google's display terms is unchecked**
+/// (gemini_grounded.dart).
 List<Widget> _attribution(BuildContext context, WhatsOnResult result) {
   final t = RelayTheme.of(context);
   final dim = TextStyle(color: t.inkDim, fontSize: 11.5);
-  if (result.engine == WhatsOnEngine.brave) {
+  if (result.engine == WhatsOnEngine.guide) {
     return [
-      Text(tr.whatsOn.poweredBy, textAlign: TextAlign.center, style: dim),
+      Text(tr.whatsOn.guide.credit, textAlign: TextAlign.center, style: dim),
     ];
   }
   return [
@@ -149,10 +153,15 @@ Future<void> _openUrl(BuildContext context, String url) async {
 }
 
 class _EventCard extends ConsumerWidget {
-  const _EventCard({required this.event, required this.now});
+  const _EventCard({
+    required this.event,
+    required this.now,
+    required this.query,
+  });
 
   final WhatsOnEvent event;
   final DateTime now;
+  final String query;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -160,7 +169,8 @@ class _EventCard extends ConsumerWidget {
     final f = RelayLayout.of(context);
     final local = event.start.toLocal();
     final loc = MaterialLocalizations.of(context);
-    final matches = ref.watch(whatsOnChannelsProvider(event.network)).value;
+    final found = ref.watch(whatsOnChannelsProvider(query)).value;
+    final matches = found?.byKey[event.channelKey];
     return RelaySurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -196,36 +206,57 @@ class _EventCard extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: 8),
-          RelayTappable(
-            borderRadius: 8,
-            onTap: () => _openUrl(context, event.source.url),
-            child: Padding(
+          if (event.fromGuide)
+            Padding(
               padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
               child: Row(
                 children: [
-                  Icon(Icons.public, size: 15, color: t.inkDim),
+                  Icon(Icons.list_alt_outlined, size: 15, color: t.inkDim),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      tr.whatsOn.foundOn(site: event.source.siteName),
+                      tr.whatsOn.guide.fromYourGuide,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: t.inkDim,
-                        fontSize: 12.5,
-                        decoration: TextDecoration.underline,
-                        decorationColor: t.line,
-                      ),
+                      style: TextStyle(color: t.inkDim, fontSize: 12.5),
                     ),
                   ),
                 ],
               ),
+            )
+          else
+            RelayTappable(
+              borderRadius: 8,
+              onTap: () => _openUrl(context, event.source.url),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+                child: Row(
+                  children: [
+                    Icon(Icons.public, size: 15, color: t.inkDim),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        tr.whatsOn.foundOn(site: event.source.siteName),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: t.inkDim,
+                          fontSize: 12.5,
+                          decoration: TextDecoration.underline,
+                          decorationColor: t.line,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ),
           if (matches != null && matches.isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(
-              tr.whatsOn.onYourChannels,
+              found?.usedAi == true
+                  ? tr.whatsOn.guide.onYourChannelsAi
+                  : tr.whatsOn.onYourChannels,
               style: TextStyle(
                 color: t.inkDim,
                 fontSize: 11.5,

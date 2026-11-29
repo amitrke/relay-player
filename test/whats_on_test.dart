@@ -1,10 +1,16 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:relay_player/data/ai/ai_provider.dart';
 import 'package:relay_player/data/ai/text_client.dart';
-import 'package:relay_player/data/search/brave_search.dart';
+import 'package:relay_player/data/guide/xmltv_guide.dart';
+import 'package:relay_player/data/whats_on/web_result.dart';
+import 'package:relay_player/data/xtream/xtream_account_store.dart';
+import 'package:relay_player/data/xtream/xtream_client.dart';
+import 'package:relay_player/features/advanced_sources/xtream_controller.dart';
+import 'package:relay_player/features/whats_on/guide_store.dart';
 import 'package:relay_player/data/whats_on/channel_match.dart';
 import 'package:relay_player/data/whats_on/whats_on.dart';
 import 'package:relay_player/features/ai/ai_controller.dart';
@@ -12,9 +18,34 @@ import 'package:relay_player/features/whats_on/whats_on_controller.dart';
 import 'package:relay_player/features/whats_on/whats_on_view.dart';
 import 'package:relay_player/i18n/strings.g.dart';
 
-/// What's on (#50): the checks that stand between a model's reading of a web
-/// page and a time on screen, the on-device channel matching, and what is
+/// What's on (#50): the checks that stand between a grounded model's reading
+/// of a page and a time on screen, the guide path (times read by code, never
+/// by a model), the channel matching with and without a model, and what is
 /// sent where. Channel names are made up (CLAUDE.md §1).
+///
+/// The checks are exercised through a numbered-source mapping defined here:
+/// the Brave path that used it in the app is gone (2026-11-29), but the rules
+/// in [checkWhatsOn] are the same ones the grounded path runs.
+WhatsOnCheck checkWhatsOnNumbered(
+  String answer,
+  List<WebResult> results,
+  DateTime now,
+) => checkWhatsOn(answer, now, (item) {
+  final n = switch (item['source']) {
+    final int n => n,
+    final num n => n.toInt(),
+    final String s => int.tryParse(s),
+    _ => null,
+  };
+  return n == null || n < 1 || n > results.length ? null : results[n - 1];
+});
+
+List<WhatsOnEvent> parseWhatsOn(
+  String answer,
+  List<WebResult> results,
+  DateTime now,
+) => checkWhatsOnNumbered(answer, results, now).events;
+
 void main() {
   final now = DateTime.utc(2026, 11, 29, 12); // 07:00 in UTC-5
   final results = [
@@ -214,7 +245,7 @@ void main() {
     });
 
     test('the time sent to the model carries no zone name (finding 9)', () {
-      final message = whatsOnUserMessage('x', results, now);
+      final message = whatsOnGroundedUserMessage('x', now);
       final line = message.split('\n').first;
       expect(
         line,
@@ -292,29 +323,6 @@ void main() {
     );
   });
 
-  test('Brave results: marks stripped, non-web addresses left out', () {
-    final parsed = parseBraveResults({
-      'web': {
-        'results': [
-          {
-            'title': '<strong>NHL</strong> schedule',
-            'url': 'https://a.example',
-            'description': 'Tonight &amp; tomorrow',
-            'age': '2 days ago',
-          },
-          {'title': 'No address'},
-          {'title': 'Odd', 'url': 'javascript:alert(1)'},
-          {'title': 'Not web', 'url': 'httpx://a.example'},
-        ],
-      },
-    });
-    expect(parsed, hasLength(1));
-    expect(parsed.single.title, 'NHL schedule');
-    expect(parsed.single.snippet, 'Tonight & tomorrow');
-    expect(parseBraveResults(null), isEmpty);
-    expect(parseBraveResults({'web': 'nope'}), isEmpty);
-  });
-
   group('matchChannels', () {
     const channels = [
       'CA: Sportsnet One HD',
@@ -389,55 +397,161 @@ void main() {
     });
   });
 
-  test('offered only with both a Brave key and an AI provider', () async {
-    Future<bool> available(List overrides) async {
-      final c = ProviderContainer(overrides: [...overrides]);
+  group('shortlist and picks', () {
+    test(
+      'a guide name finds a differently written channel (the eval case)',
+      () {
+        const list = [
+          'WHIZ-DT',
+          'WHIZ-TV Zanesville',
+          'KNBN-DT',
+          'NBC Universo',
+          'Sports One FHD',
+        ];
+        final s = shortlistChannels(
+          'US - NBC WHIZ Zanesville OH',
+          list,
+          (c) => c,
+        );
+        expect(s.first, anyOf('WHIZ-TV Zanesville', 'WHIZ-DT'));
+        expect(s, contains('WHIZ-DT'));
+        // A channel that shares nothing is not offered (control).
+        expect(s, isNot(contains('Sports One FHD')));
+      },
+    );
+
+    test('at most the limit, and nothing for a name with no words', () {
+      final many = [for (var i = 0; i < 40; i++) 'NFL $i'];
+      expect(shortlistChannels('NFL Network', many, (c) => c), hasLength(15));
+      expect(shortlistChannels('HD', many, (c) => c), isEmpty);
+    });
+
+    test('picks are indexes into what was offered, and only those', () {
+      final picks = parseChannelPicks('{"1": [2], "2": [], "3": [9, 0, 1]}', [
+        3,
+        3,
+        3,
+      ]);
+      expect(picks, [
+        [1],
+        <int>[],
+        [0],
+      ]);
+    });
+
+    test('a family is cut down, and nonsense is told from "none"', () {
+      final family = parseChannelPicks('{"1": [1,2,3,4,5,6]}', [10])!.single;
+      expect(family, hasLength(whatsOnMaxPicks));
+      expect(parseChannelPicks('no idea', [3]), isNull);
+      expect(parseChannelPicks('{"1": []}', [3]), [<int>[]]);
+      expect(parseChannelPicks('Sure!\n```json\n{"1": [1]}\n```', [3]), [
+        [0],
+      ]);
+    });
+
+    test('the channel message holds names only', () {
+      final m = whatsOnChannelUserMessage([
+        ('US - NBC WHIZ', ['WHIZ-DT', 'WHIZ-TV']),
+      ]);
+      expect(m, contains('Guide channel 1: US - NBC WHIZ'));
+      expect(m, contains('1. WHIZ-DT'));
+      expect(m, isNot(contains('http')));
+    });
+
+    test('the guide channel is shown without its country prefix', () {
+      expect(
+        displayChannelName('US - NBC WHIZ Zanesville OH'),
+        'NBC WHIZ Zanesville OH',
+      );
+      expect(displayChannelName('PEACOCKTV - NBC NEWS NOW'), 'NBC NEWS NOW');
+      expect(displayChannelName('ESPN'), 'ESPN');
+    });
+  });
+
+  group('availability', () {
+    Future<bool> available({
+      required List<String> guides,
+      required AiProviderConfig? config,
+    }) async {
+      final c = ProviderContainer(
+        overrides: [
+          guideUrlsProvider.overrideWith(() => _Guides(guides)),
+          aiSetupProvider.overrideWith(
+            () => config == null ? _NoSetup() : _Setup(config),
+          ),
+        ],
+      );
       addTearDown(c.dispose);
+      await c.read(guideUrlsProvider.future);
       await c.read(aiSetupProvider.future);
-      await c.read(braveKeyProvider.future);
       return c.read(whatsOnAvailableProvider);
     }
 
-    expect(
-      await available([
-        braveKeyProvider.overrideWith(_Key.new),
-        aiSetupProvider.overrideWith(() => _Setup(_local)),
-      ]),
-      isTrue,
-    );
-    expect(
-      await available([
-        braveKeyProvider.overrideWith(_NoKey.new),
-        aiSetupProvider.overrideWith(() => _Setup(_local)),
-      ]),
-      isFalse,
-    );
-    expect(
-      await available([
-        braveKeyProvider.overrideWith(_Key.new),
-        aiSetupProvider.overrideWith(_NoSetup.new),
-      ]),
-      isFalse,
-    );
+    test('a guide is enough, with or without an AI provider', () async {
+      expect(
+        await available(guides: ['https://g.example/a.xml'], config: null),
+        isTrue,
+      );
+      expect(
+        await available(guides: ['https://g.example/a.xml'], config: _local),
+        isTrue,
+      );
+    });
+
+    test('with no guide, only Gemini offers it', () async {
+      expect(await available(guides: [], config: null), isFalse);
+      expect(await available(guides: [], config: _local), isFalse);
+      expect(await available(guides: [], config: _gemini), isTrue);
+    });
   });
 
-  group('the lookup', () {
-    late _Search search;
+  group('the lookup, from a guide', () {
     late _Ai ai;
+    final airing = GuideAiring(
+      title: 'Meet the Press',
+      description: 'Sunday politics.',
+      channelId: 'a.us',
+      channelName: 'US - NBC Alpha TX',
+      start: DateTime.utc(2026, 11, 29, 17),
+      stop: DateTime.utc(2026, 11, 29, 18),
+    );
+    const account = XtreamAccount(
+      id: 'acc',
+      name: 'Line',
+      host: 'http://panel.invalid',
+      username: 'u',
+      liveCategoryIds: ['1'],
+    );
+    const channels = [
+      XtreamChannel(streamId: '1', name: 'ALPHA-DT', categoryId: '1'),
+      XtreamChannel(streamId: '2', name: 'US| NBC Alpha HD', categoryId: '1'),
+      XtreamChannel(streamId: '3', name: 'Other', categoryId: '1'),
+      XtreamChannel(streamId: '4', name: 'NBC Alpha TX', categoryId: '1'),
+    ];
 
     ProviderContainer container({
-      AiProviderConfig config = _local,
+      TextGenerationClient? client,
+      AiProviderConfig? config = _local,
       Map<String, String> consent = const {},
     }) {
-      search = _Search(results);
-      ai = _Ai(answer([item()]));
+      ai = client is _Ai ? client : _Ai('{"1": [1]}');
       final c = ProviderContainer(
         overrides: [
-          aiSetupProvider.overrideWith(() => _Setup(config)),
-          aiClientProvider.overrideWithValue(ai),
+          guideUrlsProvider.overrideWith(
+            () => _Guides(['https://g.example/a.xml']),
+          ),
+          guideFilesProvider.overrideWith((ref) async => [File('unused')]),
+          guideSearchProvider.overrideWithValue((paths, words, at) async {
+            lastWords = words;
+            return [airing];
+          }),
+          aiSetupProvider.overrideWith(
+            () => config == null ? _NoSetup() : _Setup(config),
+          ),
+          aiClientProvider.overrideWithValue(client ?? ai),
           aiConsentProvider.overrideWith(() => _Consent(consent)),
-          braveKeyProvider.overrideWith(_Key.new),
-          webSearchClientFactoryProvider.overrideWithValue((_) => search),
+          xtreamAccountsProvider.overrideWith(() => _Accounts([account])),
+          xtreamChannelsProvider(account).overrideWith((ref) async => channels),
           whatsOnClockProvider.overrideWithValue(() => now),
         ],
       );
@@ -445,56 +559,151 @@ void main() {
       return c;
     }
 
-    Future<void> ready(ProviderContainer c) async {
-      await c.read(aiSetupProvider.future);
-      await c.read(braveKeyProvider.future);
-    }
-
-    test('a local AI provider does not excuse the consent: Brave is a third '
-        'party', () async {
+    test('times come from the guide and no AI is asked to read them', () async {
       final c = container();
-      await ready(c);
-      expect(
-        c.read(aiConsentProvider.notifier).allows(AiFeature.whatsOn, _local),
-        isFalse,
-      );
-      // The control: the same local provider needs none for library search.
-      expect(
-        c
-            .read(aiConsentProvider.notifier)
-            .allows(AiFeature.naturalSearch, _local),
-        isTrue,
-      );
-      await expectLater(
-        c.read(whatsOnProvider('Canada NHL').future),
-        throwsA(isA<WebSearchException>()),
-      );
-      expect(search.queries, isEmpty, reason: 'nothing sent without consent');
-      expect(ai.calls, 0);
+      final r = await lookup(c, 'Meet the Press');
+      final e = r.events.single;
+      expect(e.fromGuide, isTrue);
+      expect(e.title, 'Meet the Press');
+      expect(e.start, DateTime.utc(2026, 11, 29, 17));
+      expect(e.network, 'NBC Alpha TX'); // prefix off for display
+      expect(e.channelKey, 'US - NBC Alpha TX'); // full name for matching
+      expect(r.engine, WhatsOnEngine.guide);
+      expect(ai.calls, 0, reason: 'a lookup alone asks no model');
+      expect(lastWords, ['meet', 'press']);
     });
 
-    test('with consent: only the query goes to the search, and the answer '
-        'is checked', () async {
-      final c = container(
-        consent: {
-          AiConsentController.keyFor(AiFeature.whatsOn, _local): now
-              .toIso8601String(),
-        },
-      );
-      await ready(c);
-      final r = await c.read(whatsOnProvider('Canada NHL').future);
-      expect(search.queries, ['Canada NHL']);
-      expect(r.events.single.source.url, 'https://site1.example/schedule');
-      expect(ai.lastUser, contains('Looking for: Canada NHL'));
-      expect(ai.lastUser, contains('https://site2.example/schedule'));
+    test(
+      'a local provider needs no consent, so it picks the channels',
+      () async {
+        final c = container(); // local provider, no consent given
+        // Local providers need no consent for other features, but What's on
+        // now sends channel names, and a local provider is exempt (nothing
+        // leaves the network): so with a local provider it IS asked.
+        final found = await channelsFor(c, 'Meet the Press');
+        expect(ai.calls, 1);
+        expect(found.usedAi, isTrue);
+        // The model chose one of the channels it was offered.
+        final chosen = found.byKey['US - NBC Alpha TX']!;
+        expect(chosen, hasLength(1));
+        expect(ai.lastUser, contains(chosen.single.channel.name));
+      },
+    );
+
+    test('a hosted provider without consent is not sent the names', () async {
+      final c = container(config: _hosted);
+      final found = await channelsFor(c, 'Meet the Press');
+      expect(ai.calls, 0);
+      expect(found.usedAi, isFalse);
+      // The name rules still answer.
+      expect(found.byKey['US - NBC Alpha TX'], isNotNull);
     });
+
+    test(
+      'with consent, the model sees guide and candidate names only',
+      () async {
+        final c = container(
+          config: _hosted,
+          consent: {
+            AiConsentController.keyFor(AiFeature.whatsOn, _hosted): now
+                .toIso8601String(),
+          },
+        );
+        await channelsFor(c, 'Meet the Press');
+        expect(ai.calls, 1);
+        expect(ai.lastUser, contains('Guide channel 1: US - NBC Alpha TX'));
+        expect(ai.lastUser, contains('ALPHA-DT'));
+        expect(ai.lastUser, isNot(contains('panel.invalid')));
+        expect(ai.lastUser, isNot(contains('Meet the Press')));
+      },
+    );
+
+    test(
+      'a model that fails leaves the name rules\' answer, not an error',
+      () async {
+        final c = container(client: _FailingAi());
+        final found = await channelsFor(c, 'Meet the Press');
+        expect(found.usedAi, isFalse);
+        expect(found.byKey['US - NBC Alpha TX'], isNotNull);
+      },
+    );
+
+    test('a model that says "none" does not erase a name match', () async {
+      final c = container(client: _Ai('{"1": []}'));
+      final found = await channelsFor(c, 'Meet the Press');
+      expect(found.byKey['US - NBC Alpha TX'], isNotEmpty);
+    });
+
+    test(
+      'Gemini with no guide still needs consent before anything is sent',
+      () async {
+        final c = ProviderContainer(
+          overrides: [
+            guideUrlsProvider.overrideWith(() => _Guides(const [])),
+            aiSetupProvider.overrideWith(() => _Setup(_gemini)),
+            aiClientProvider.overrideWithValue(_Ai('')),
+            aiConsentProvider.overrideWith(() => _Consent(const {})),
+            whatsOnClockProvider.overrideWithValue(() => now),
+          ],
+        );
+        addTearDown(c.dispose);
+        await expectLater(
+          lookup(c, 'Canada NHL'),
+          throwsA(isA<WhatsOnException>()),
+        );
+      },
+    );
   });
 }
 
-class _NoKey extends BraveKeyController {
-  @override
-  Future<String?> build() async => null;
+List<String>? lastWords;
+
+/// Reads a lookup while holding it open: an auto-disposed provider with no
+/// listener is dropped before its awaited guide search finishes.
+Future<WhatsOnResult> lookup(ProviderContainer c, String query) {
+  c.listen(whatsOnProvider(query), (_, _) {});
+  return c.read(whatsOnProvider(query).future);
 }
+
+Future<WhatsOnChannels> channelsFor(ProviderContainer c, String query) {
+  c.listen(whatsOnChannelsProvider(query), (_, _) {});
+  return c.read(whatsOnChannelsProvider(query).future);
+}
+
+class _Guides extends GuideUrlsController {
+  _Guides(this._urls);
+  final List<String> _urls;
+  @override
+  Future<List<String>> build() async => _urls;
+}
+
+class _Accounts extends XtreamAccountsController {
+  _Accounts(this._accounts);
+  final List<XtreamAccount> _accounts;
+  @override
+  List<XtreamAccount> build() => _accounts;
+}
+
+class _FailingAi implements TextGenerationClient {
+  @override
+  Future<String> complete({
+    required String system,
+    required String user,
+    int maxTokens = 600,
+  }) async => throw const AiException('down');
+}
+
+const _hosted = AiProviderConfig(
+  preset: AiPreset.openRouter,
+  baseUrl: 'https://openrouter.ai/api/v1',
+  model: 'm',
+);
+
+const _gemini = AiProviderConfig(
+  preset: AiPreset.gemini,
+  baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+  model: 'm',
+);
 
 class _NoSetup extends AiSetupController {
   @override
@@ -519,22 +728,6 @@ class _Consent extends AiConsentController {
   final Map<String, String> _granted;
   @override
   Map<String, String> build() => _granted;
-}
-
-class _Key extends BraveKeyController {
-  @override
-  Future<String?> build() async => 'test-key';
-}
-
-class _Search implements WebSearchClient {
-  _Search(this.results);
-  final List<WebResult> results;
-  final queries = <String>[];
-  @override
-  Future<List<WebResult>> search(String query, {int count = 8}) async {
-    queries.add(query);
-    return results;
-  }
 }
 
 class _Ai implements TextGenerationClient {

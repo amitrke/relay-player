@@ -330,7 +330,7 @@ class _Translations$ai$es extends Translations$ai$en {
 	@override late final _Translations$ai$search$es search = _Translations$ai$search$es._(_root);
 	@override String get presetOther => 'Otro';
 	@override String get hintOpenRouter => 'Los identificadores de modelo están en openrouter.ai/models. Los gratuitos terminan en ":free".';
-	@override String get hintGemini => 'Consigue una clave en Google AI Studio y escribe el nombre de un modelo de su lista. Con Gemini, Qué dan busca en Google por sí mismo y no necesita clave de Brave.';
+	@override String get hintGemini => 'Consigue una clave en Google AI Studio y escribe el nombre de un modelo de su lista. Con Gemini, Qué dan puede buscar en Google si no se añade una guía de TV.';
 	@override String get hintOllama => 'Usa la dirección de tu ordenador en esta red, por ejemplo http://192.168.1.20:11434/v1. Nada sale de tu red.';
 	@override String get hintCustom => 'Cualquier servicio que use el formato de chat de OpenAI.';
 	@override late final _Translations$ai$feature$es feature = _Translations$ai$feature$es._(_root);
@@ -367,8 +367,8 @@ class _Translations$whatsOn$es extends Translations$whatsOn$en {
 
 	// Translations
 	@override String get chip => 'Qué dan';
-	@override String get searching => 'Buscando en la web…';
-	@override String nothingFound({required Object query}) => 'No apareció nada en línea para "${query}".';
+	@override String get searching => 'Buscando…';
+	@override String nothingFound({required Object query}) => 'No apareció nada para "${query}".';
 	@override String noTimes({required Object query}) => 'Aparecieron páginas para "${query}", pero ninguna daba una hora y una cadena para una emisión próxima.';
 	@override late final _Translations$whatsOn$why$es why = _Translations$whatsOn$why$es._(_root);
 	@override String lookedUp({required Object time}) => 'Encontrado en línea a las ${time}. Las horas vienen de las páginas enlazadas; compruébalas antes de fiarte.';
@@ -376,7 +376,6 @@ class _Translations$whatsOn$es extends Translations$whatsOn$en {
 	@override String foundOn({required Object site}) => 'Encontrado en ${site}';
 	@override String get onYourChannels => 'EN TUS CANALES';
 	@override String get noBrowser => 'No se pudo abrir un navegador para esa página.';
-	@override String get poweredBy => 'Búsqueda de Brave';
 	@override String get groundedBy => 'Buscado con Google';
 	@override String startedAgo({required Object n}) => 'empezó hace ${n} min';
 	@override String mayBeOver({required Object n}) => 'empezó hace ${n} min, puede que haya terminado';
@@ -387,7 +386,7 @@ class _Translations$whatsOn$es extends Translations$whatsOn$en {
 		other: 'en ${n} días',
 	);
 	@override late final _Translations$whatsOn$errors$es errors = _Translations$whatsOn$errors$es._(_root);
-	@override late final _Translations$whatsOn$settings$es settings = _Translations$whatsOn$settings$es._(_root);
+	@override late final _Translations$whatsOn$guide$es guide = _Translations$whatsOn$guide$es._(_root);
 }
 
 // Path: settings
@@ -994,7 +993,7 @@ class _Translations$ai$feature$es extends Translations$ai$feature$en {
 	@override String get recommendationsSends => 'Las películas que has visto recientemente, y los títulos y años de lo que aún no has visto en tu biblioteca.';
 	@override String get recommendationsTiming => 'Las sugerencias se preparan en segundo plano poco después de abrir la app, pero solo cuando ha cambiado lo que has visto o tienen más de un día, así que no hay una solicitud en cada inicio.';
 	@override String get whatsOn => 'Qué dan';
-	@override String get whatsOnSends => 'Tu texto de búsqueda, que se busca en la web: con Gemini, Google lo hace en la misma petición; si no, primero Brave Search, cuyos resultados van después con tu texto al proveedor. Nada sobre tus canales ni tus fuentes.';
+	@override String get whatsOnSends => 'Los nombres de los canales de tu guía de TV y de tus propios canales que podrían coincidir, para elegir cuáles de los tuyos los emiten. Con Gemini y sin guía añadida, también tu texto de búsqueda, que Google busca. Nada más sobre tus canales o fuentes.';
 }
 
 // Path: ai.errors
@@ -1022,6 +1021,8 @@ class _Translations$ai$errors$es extends Translations$ai$errors$en {
 	@override String get searchFailed => 'La búsqueda falló.';
 	@override String get noSignal => 'Mira antes una película, para que haya algo en lo que basar las sugerencias.';
 	@override String get noPicks => 'Esta vez el modelo no eligió nada.';
+	@override String tooManyBackups({required Object n}) => 'Puedes tener como máximo ${n} proveedores de respaldo.';
+	@override String get alreadyAdded => 'Ese proveedor y modelo ya están configurados.';
 }
 
 // Path: search.filters
@@ -1078,34 +1079,29 @@ class _Translations$whatsOn$errors$es extends Translations$whatsOn$errors$en {
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get badKey => 'Brave rechazó esa clave. Revísala en Ajustes, Funciones de IA.';
-	@override String get noCredit => 'Tu plan de Brave Search se ha quedado sin crédito.';
-	@override String get rateLimited => 'Brave está limitando las peticiones. Inténtalo de nuevo en un minuto.';
-	@override String get searchDown => 'Brave Search tiene problemas. Inténtalo más tarde.';
-	@override String get timeout => 'Brave Search tardó demasiado en responder.';
-	@override String get unreachable => 'No se pudo conectar con Brave Search. Revisa tu conexión.';
-	@override String get noKey => 'Escribe una clave primero.';
-	@override String get notSetUp => 'Qué dan necesita una clave de Brave Search y un proveedor de IA en Ajustes, Funciones de IA.';
+	@override String get notSetUp => 'Qué dan necesita la dirección de una guía de TV, o Google Gemini como proveedor de IA, en Ajustes, Funciones de IA.';
 	@override String get notAllowed => 'Qué dan está desactivado en Ajustes, Funciones de IA.';
 }
 
-// Path: whatsOn.settings
-class _Translations$whatsOn$settings$es extends Translations$whatsOn$settings$en {
-	_Translations$whatsOn$settings$es._(TranslationsEs root) : this._root = root, super.internal(root);
+// Path: whatsOn.guide
+class _Translations$whatsOn$guide$es extends Translations$whatsOn$guide$en {
+	_Translations$whatsOn$guide$es._(TranslationsEs root) : this._root = root, super.internal(root);
 
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Búsqueda web para Qué dan';
-	@override String get intro => 'Qué dan averigua cuándo se emite un partido o un programa y en qué cadena. Busca en la web con tu propia clave de la API de Brave Search, y luego tu proveedor de IA lee las páginas que encuentra.';
-	@override String get needsAi => 'También necesita un proveedor de IA, configurado arriba.';
-	@override String get keyLabel => 'Clave de la API de Brave Search';
-	@override String get cost => 'Brave cobra por búsqueda, con un crédito mensual, y pide una tarjeta para dar una clave. Cada consulta de Qué dan es una búsqueda, y comprobar la clave aquí también.';
-	@override String get save => 'Comprobar y guardar';
+	@override String get title => 'Guía de TV para Qué dan';
+	@override String get intro => 'Qué dan lee las próximas emisiones de una guía XMLTV que añadas (una dirección .xml o .xml.gz). La app no incluye ninguna. Las horas vienen de la guía y la búsqueda se hace en este dispositivo.';
+	@override String get addressLabel => 'Dirección de la guía';
+	@override String get size => 'Una guía nacional puede pesar decenas de megabytes. Se descarga aquí y se actualiza cada pocas horas, así que usa Wi-Fi.';
+	@override String get add => 'Comprobar y añadir';
 	@override String get checking => 'Comprobando…';
-	@override String get saved => 'Clave de Brave Search guardada.';
 	@override String get remove => 'Quitar';
-	@override String get gemini => 'Tu proveedor de IA es Google Gemini, así que Qué dan busca en Google por sí mismo y esta clave no se usa.';
+	@override String get credit => 'De tu guía de TV';
+	@override String get fromYourGuide => 'De tu guía de TV';
+	@override String lookedUp({required Object time}) => 'Leído de tu guía de TV a las ${time}. Las guías cambian; comprueba una hora antes de fiarte de ella.';
+	@override String get onYourChannelsAi => 'EN TUS CANALES (ELEGIDOS POR IA)';
+	@override late final _Translations$whatsOn$guide$errors$es errors = _Translations$whatsOn$guide$errors$es._(_root);
 }
 
 // Path: settings.about
@@ -1204,12 +1200,13 @@ class _Translations$settings$ai$es extends Translations$settings$ai$en {
 	@override String get keySaved => 'Clave guardada';
 	@override String get remove => 'Quitar proveedor';
 	@override String get maySend => 'Qué puede enviar';
-	@override String get localNoConsent => 'Este proveedor está en tu propia red, así que nada llega a terceros y no hace falta consentimiento. Qué dan es la excepción: siempre envía tu búsqueda a Brave.';
+	@override String get localNoConsent => 'Este proveedor está en tu propia red, así que nada llega a terceros y no hace falta consentimiento.';
 	@override String sendsTo({required Object provider, required Object sends}) => 'Envía a ${provider}: ${sends}';
 	@override String allowedOn({required Object date}) => 'Permitido el ${date}';
 	@override String get notAllowed => 'Aún no está permitido. Se te preguntará la primera vez.';
 	@override String get switchOff => 'Desactivar';
 	@override String get allow => 'Permitir';
+	@override late final _Translations$settings$ai$backups$es backups = _Translations$settings$ai$backups$es._(_root);
 }
 
 // Path: settings.appearance
@@ -1795,6 +1792,21 @@ class _Translations$seerr$errors$es extends Translations$seerr$errors$en {
 	@override String get alreadyRequested => 'Eso ya se ha solicitado.';
 }
 
+// Path: whatsOn.guide.errors
+class _Translations$whatsOn$guide$errors$es extends Translations$whatsOn$guide$errors$en {
+	_Translations$whatsOn$guide$errors$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get badAddress => 'Eso no es una dirección web.';
+	@override String get alreadyAdded => 'Esa guía ya está añadida.';
+	@override String tooMany({required Object n}) => 'Puedes añadir como máximo ${n} guías.';
+	@override String get unreachable => 'No se pudo acceder a esa dirección. Revísala y tu conexión.';
+	@override String status({required Object status}) => 'Esa dirección respondió con un error (HTTP ${status}).';
+	@override String get notAGuide => 'Esa dirección no parece una guía XMLTV.';
+}
+
 // Path: settings.metadata.errors
 class _Translations$settings$metadata$errors$es extends Translations$settings$metadata$errors$en {
 	_Translations$settings$metadata$errors$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -1805,6 +1817,19 @@ class _Translations$settings$metadata$errors$es extends Translations$settings$me
 	@override String get rejected => 'TMDB rechazó esa clave.';
 	@override String get rateLimited => 'TMDB está limitando las solicitudes de este dispositivo.';
 	@override String unreachable({required Object type}) => 'No se pudo contactar con TMDB (${type}).';
+}
+
+// Path: settings.ai.backups
+class _Translations$settings$ai$backups$es extends Translations$settings$ai$backups$en {
+	_Translations$settings$ai$backups$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Proveedores de respaldo';
+	@override String get intro => 'Si tu proveedor principal no responde, por límites o lentitud, se prueba el siguiente de esta lista, en orden. Permitir una función la permite para todos los proveedores de la lista, y el diálogo los nombra a todos.';
+	@override String get remove => 'Quitar';
+	@override String get add => 'Añadir un proveedor de respaldo';
 }
 
 // Path: settings.appearance.palette
@@ -2042,7 +2067,7 @@ extension on TranslationsEs {
 			'ai.search.partsFailed' => ({required Object failed, required Object parts}) => 'No se pudieron buscar ${failed} de ${parts} partes, así que parte de tu biblioteca no se revisó. Puede que el proveedor esté limitando las solicitudes',
 			'ai.presetOther' => 'Otro',
 			'ai.hintOpenRouter' => 'Los identificadores de modelo están en openrouter.ai/models. Los gratuitos terminan en ":free".',
-			'ai.hintGemini' => 'Consigue una clave en Google AI Studio y escribe el nombre de un modelo de su lista. Con Gemini, Qué dan busca en Google por sí mismo y no necesita clave de Brave.',
+			'ai.hintGemini' => 'Consigue una clave en Google AI Studio y escribe el nombre de un modelo de su lista. Con Gemini, Qué dan puede buscar en Google si no se añade una guía de TV.',
 			'ai.hintOllama' => 'Usa la dirección de tu ordenador en esta red, por ejemplo http://192.168.1.20:11434/v1. Nada sale de tu red.',
 			'ai.hintCustom' => 'Cualquier servicio que use el formato de chat de OpenAI.',
 			'ai.feature.naturalSearch' => 'Búsqueda en lenguaje natural',
@@ -2052,7 +2077,7 @@ extension on TranslationsEs {
 			'ai.feature.recommendationsSends' => 'Las películas que has visto recientemente, y los títulos y años de lo que aún no has visto en tu biblioteca.',
 			'ai.feature.recommendationsTiming' => 'Las sugerencias se preparan en segundo plano poco después de abrir la app, pero solo cuando ha cambiado lo que has visto o tienen más de un día, así que no hay una solicitud en cada inicio.',
 			'ai.feature.whatsOn' => 'Qué dan',
-			'ai.feature.whatsOnSends' => 'Tu texto de búsqueda, que se busca en la web: con Gemini, Google lo hace en la misma petición; si no, primero Brave Search, cuyos resultados van después con tu texto al proveedor. Nada sobre tus canales ni tus fuentes.',
+			'ai.feature.whatsOnSends' => 'Los nombres de los canales de tu guía de TV y de tus propios canales que podrían coincidir, para elegir cuáles de los tuyos los emiten. Con Gemini y sin guía añadida, también tu texto de búsqueda, que Google busca. Nada más sobre tus canales o fuentes.',
 			'ai.errors.ranOutThinking' => 'El modelo se quedó sin espacio de respuesta mientras pensaba y nunca dio una respuesta. Funcionará mejor un modelo que no «piense» antes.',
 			'ai.errors.empty' => 'El modelo devolvió una respuesta vacía.',
 			'ai.errors.rejectedKey' => ({required Object suffix}) => 'El proveedor rechazó esa clave${suffix}.',
@@ -2071,6 +2096,8 @@ extension on TranslationsEs {
 			'ai.errors.searchFailed' => 'La búsqueda falló.',
 			'ai.errors.noSignal' => 'Mira antes una película, para que haya algo en lo que basar las sugerencias.',
 			'ai.errors.noPicks' => 'Esta vez el modelo no eligió nada.',
+			'ai.errors.tooManyBackups' => ({required Object n}) => 'Puedes tener como máximo ${n} proveedores de respaldo.',
+			'ai.errors.alreadyAdded' => 'Ese proveedor y modelo ya están configurados.',
 			'ai.consentTitle' => ({required Object provider}) => '¿Enviar datos a ${provider}?',
 			'ai.consentBody' => ({required Object feature, required Object provider, required Object sends}) => '${feature} enviará esto a ${provider}: ${sends}',
 			'ai.consentTail' => 'Va directamente de este dispositivo a ellos, nunca a través de nosotros. Puedes volver a desactivarlo en Ajustes, Funciones de IA.',
@@ -2104,8 +2131,8 @@ extension on TranslationsEs {
 			'search.askAi' => 'Preguntar a la IA',
 			'search.becauseYouWatched' => 'Porque viste ',
 			'whatsOn.chip' => 'Qué dan',
-			'whatsOn.searching' => 'Buscando en la web…',
-			'whatsOn.nothingFound' => ({required Object query}) => 'No apareció nada en línea para "${query}".',
+			'whatsOn.searching' => 'Buscando…',
+			'whatsOn.nothingFound' => ({required Object query}) => 'No apareció nada para "${query}".',
 			'whatsOn.noTimes' => ({required Object query}) => 'Aparecieron páginas para "${query}", pero ninguna daba una hora y una cadena para una emisión próxima.',
 			'whatsOn.why.unreadable' => 'No se pudo leer la respuesta de la IA.',
 			'whatsOn.why.noneListed' => 'La IA no encontró en esas páginas ninguna emisión próxima con hora y cadena.',
@@ -2121,32 +2148,31 @@ extension on TranslationsEs {
 			'whatsOn.foundOn' => ({required Object site}) => 'Encontrado en ${site}',
 			'whatsOn.onYourChannels' => 'EN TUS CANALES',
 			'whatsOn.noBrowser' => 'No se pudo abrir un navegador para esa página.',
-			'whatsOn.poweredBy' => 'Búsqueda de Brave',
 			'whatsOn.groundedBy' => 'Buscado con Google',
 			'whatsOn.startedAgo' => ({required Object n}) => 'empezó hace ${n} min',
 			'whatsOn.mayBeOver' => ({required Object n}) => 'empezó hace ${n} min, puede que haya terminado',
 			'whatsOn.inMinutes' => ({required Object n}) => 'en ${n} min',
 			'whatsOn.inHours' => ({required Object n}) => 'en ${n} h',
 			'whatsOn.inDays' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'en ${n} día', other: 'en ${n} días', ), 
-			'whatsOn.errors.badKey' => 'Brave rechazó esa clave. Revísala en Ajustes, Funciones de IA.',
-			'whatsOn.errors.noCredit' => 'Tu plan de Brave Search se ha quedado sin crédito.',
-			'whatsOn.errors.rateLimited' => 'Brave está limitando las peticiones. Inténtalo de nuevo en un minuto.',
-			'whatsOn.errors.searchDown' => 'Brave Search tiene problemas. Inténtalo más tarde.',
-			'whatsOn.errors.timeout' => 'Brave Search tardó demasiado en responder.',
-			'whatsOn.errors.unreachable' => 'No se pudo conectar con Brave Search. Revisa tu conexión.',
-			'whatsOn.errors.noKey' => 'Escribe una clave primero.',
-			'whatsOn.errors.notSetUp' => 'Qué dan necesita una clave de Brave Search y un proveedor de IA en Ajustes, Funciones de IA.',
+			'whatsOn.errors.notSetUp' => 'Qué dan necesita la dirección de una guía de TV, o Google Gemini como proveedor de IA, en Ajustes, Funciones de IA.',
 			'whatsOn.errors.notAllowed' => 'Qué dan está desactivado en Ajustes, Funciones de IA.',
-			'whatsOn.settings.title' => 'Búsqueda web para Qué dan',
-			'whatsOn.settings.intro' => 'Qué dan averigua cuándo se emite un partido o un programa y en qué cadena. Busca en la web con tu propia clave de la API de Brave Search, y luego tu proveedor de IA lee las páginas que encuentra.',
-			'whatsOn.settings.needsAi' => 'También necesita un proveedor de IA, configurado arriba.',
-			'whatsOn.settings.keyLabel' => 'Clave de la API de Brave Search',
-			'whatsOn.settings.cost' => 'Brave cobra por búsqueda, con un crédito mensual, y pide una tarjeta para dar una clave. Cada consulta de Qué dan es una búsqueda, y comprobar la clave aquí también.',
-			'whatsOn.settings.save' => 'Comprobar y guardar',
-			'whatsOn.settings.checking' => 'Comprobando…',
-			'whatsOn.settings.saved' => 'Clave de Brave Search guardada.',
-			'whatsOn.settings.remove' => 'Quitar',
-			'whatsOn.settings.gemini' => 'Tu proveedor de IA es Google Gemini, así que Qué dan busca en Google por sí mismo y esta clave no se usa.',
+			'whatsOn.guide.title' => 'Guía de TV para Qué dan',
+			'whatsOn.guide.intro' => 'Qué dan lee las próximas emisiones de una guía XMLTV que añadas (una dirección .xml o .xml.gz). La app no incluye ninguna. Las horas vienen de la guía y la búsqueda se hace en este dispositivo.',
+			'whatsOn.guide.addressLabel' => 'Dirección de la guía',
+			'whatsOn.guide.size' => 'Una guía nacional puede pesar decenas de megabytes. Se descarga aquí y se actualiza cada pocas horas, así que usa Wi-Fi.',
+			'whatsOn.guide.add' => 'Comprobar y añadir',
+			'whatsOn.guide.checking' => 'Comprobando…',
+			'whatsOn.guide.remove' => 'Quitar',
+			'whatsOn.guide.credit' => 'De tu guía de TV',
+			'whatsOn.guide.fromYourGuide' => 'De tu guía de TV',
+			'whatsOn.guide.lookedUp' => ({required Object time}) => 'Leído de tu guía de TV a las ${time}. Las guías cambian; comprueba una hora antes de fiarte de ella.',
+			'whatsOn.guide.onYourChannelsAi' => 'EN TUS CANALES (ELEGIDOS POR IA)',
+			'whatsOn.guide.errors.badAddress' => 'Eso no es una dirección web.',
+			'whatsOn.guide.errors.alreadyAdded' => 'Esa guía ya está añadida.',
+			'whatsOn.guide.errors.tooMany' => ({required Object n}) => 'Puedes añadir como máximo ${n} guías.',
+			'whatsOn.guide.errors.unreachable' => 'No se pudo acceder a esa dirección. Revísala y tu conexión.',
+			'whatsOn.guide.errors.status' => ({required Object status}) => 'Esa dirección respondió con un error (HTTP ${status}).',
+			'whatsOn.guide.errors.notAGuide' => 'Esa dirección no parece una guía XMLTV.',
 			'settings.about.versionLoading' => 'Versión …',
 			'settings.about.version' => ({required Object version, required Object build}) => 'Versión ${version} (${build})',
 			'settings.about.privacyPolicy' => 'Política de privacidad',
@@ -2202,12 +2228,16 @@ extension on TranslationsEs {
 			'settings.ai.keySaved' => 'Clave guardada',
 			'settings.ai.remove' => 'Quitar proveedor',
 			'settings.ai.maySend' => 'Qué puede enviar',
-			'settings.ai.localNoConsent' => 'Este proveedor está en tu propia red, así que nada llega a terceros y no hace falta consentimiento. Qué dan es la excepción: siempre envía tu búsqueda a Brave.',
+			'settings.ai.localNoConsent' => 'Este proveedor está en tu propia red, así que nada llega a terceros y no hace falta consentimiento.',
 			'settings.ai.sendsTo' => ({required Object provider, required Object sends}) => 'Envía a ${provider}: ${sends}',
 			'settings.ai.allowedOn' => ({required Object date}) => 'Permitido el ${date}',
 			'settings.ai.notAllowed' => 'Aún no está permitido. Se te preguntará la primera vez.',
 			'settings.ai.switchOff' => 'Desactivar',
 			'settings.ai.allow' => 'Permitir',
+			'settings.ai.backups.title' => 'Proveedores de respaldo',
+			'settings.ai.backups.intro' => 'Si tu proveedor principal no responde, por límites o lentitud, se prueba el siguiente de esta lista, en orden. Permitir una función la permite para todos los proveedores de la lista, y el diálogo los nombra a todos.',
+			'settings.ai.backups.remove' => 'Quitar',
+			'settings.ai.backups.add' => 'Añadir un proveedor de respaldo',
 			'settings.appearance.palette.system' => 'Sistema',
 			'settings.appearance.palette.midnight' => 'Medianoche',
 			'settings.appearance.palette.slate' => 'Pizarra',
@@ -2336,13 +2366,13 @@ extension on TranslationsEs {
 			'local.onDevice' => 'En este dispositivo',
 			'local.noVideos' => 'No se encontraron vídeos en este dispositivo.',
 			'local.addFolderShort' => 'Añadir una carpeta',
+			_ => null,
+		} ?? switch (path) {
 			'local.addShareShort' => 'Añadir un recurso',
 			'local.scanDevice' => 'Explorar este dispositivo',
 			'local.forgetFolder' => 'Olvidar esta carpeta',
 			'local.folder' => 'Carpeta',
 			'local.safUnreadable' => ({required Object error}) => 'Ya no se puede leer esta carpeta. Puede que Android haya retirado el permiso, así que quítala y vuelve a elegirla.\n\n${error}',
-			_ => null,
-		} ?? switch (path) {
 			'local.safEmpty' => 'Aquí no hay vídeos ni subcarpetas.',
 			'smb.connectFailed' => ({required Object error}) => 'No se pudo conectar: ${error}',
 			'smb.title' => 'Añadir un recurso de red',

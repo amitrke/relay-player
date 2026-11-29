@@ -297,7 +297,7 @@
     },
     "presetOther": "Other",
     "hintOpenRouter": "Model ids are listed at openrouter.ai/models. Free ones end in \":free\".",
-    "hintGemini": "Get a key from Google AI Studio and type the name of a model from its list. With Gemini, What's on searches Google itself and needs no Brave key.",
+    "hintGemini": "Get a key from Google AI Studio and type the name of a model from its list. With Gemini, What's on can search Google itself when no TV guide is added.",
     "hintOllama": "Use your computer's address on this network, for example http://192.168.1.20:11434/v1. Nothing leaves your network.",
     "hintCustom": "Any service that speaks the OpenAI chat format.",
     "feature": {
@@ -308,7 +308,7 @@
       "recommendationsSends": "The films you watched recently, and the titles and years of what you have not watched yet in your library.",
       "recommendationsTiming": "Picks are prepared in the background shortly after the app opens, but only when what you watched has changed or they are over a day old, so it is not a request on every launch.",
       "whatsOn": "What's on",
-      "whatsOnSends": "Your search text, which is searched on the web: by Google within the same request when Gemini is your provider, otherwise first by Brave Search, whose results then go with your search text to the provider. Nothing about your channels or sources."
+      "whatsOnSends": "The names of channels in your TV guide, and of your own channels that might match them, so it can choose which of yours carry them. With Gemini and no guide added, also your search text, which Google searches. Nothing else about your channels or sources."
     },
     "errors": {
       "ranOutThinking": "The model ran out of reply space while thinking and never gave an answer. A model that does not \"think\" first will work better.",
@@ -328,7 +328,9 @@
       "searchOff": "Natural-language search is switched off for this provider.",
       "searchFailed": "The search failed.",
       "noSignal": "Watch a film first, so there is something to base picks on.",
-      "noPicks": "The model did not pick anything this time."
+      "noPicks": "The model did not pick anything this time.",
+      "tooManyBackups": "You can have {n} backup providers at most.",
+      "alreadyAdded": "That provider and model is already set up."
     },
     "consentTitle": "Send data to {provider}?",
     "consentBody": "{feature} will send this to {provider}: {sends}",
@@ -369,8 +371,8 @@
   },
   "whatsOn": {
     "chip": "What's on",
-    "searching": "Searching the web…",
-    "nothingFound": "Nothing came up online for \"{query}\".",
+    "searching": "Looking it up…",
+    "nothingFound": "Nothing came up for \"{query}\".",
     "noTimes": "Pages came up for \"{query}\", but none gave a time and a network for an upcoming airing.",
     "why": {
       "unreadable": "The AI's reply could not be read.",
@@ -388,7 +390,6 @@
     "foundOn": "Found on {site}",
     "onYourChannels": "ON YOUR CHANNELS",
     "noBrowser": "Couldn't open a browser for that page.",
-    "poweredBy": "Search by Brave",
     "groundedBy": "Searched with Google",
     "startedAgo": "started {n} min ago",
     "mayBeOver": "started {n} min ago, may be over",
@@ -399,27 +400,29 @@
       "other": "in {n} days"
     },
     "errors": {
-      "badKey": "Brave rejected that key. Check it in Settings, AI features.",
-      "noCredit": "Your Brave Search plan is out of credit.",
-      "rateLimited": "Brave is limiting requests right now. Try again in a minute.",
-      "searchDown": "Brave Search is having trouble. Try again later.",
-      "timeout": "Brave Search took too long to answer.",
-      "unreachable": "Couldn't reach Brave Search. Check your connection.",
-      "noKey": "Enter a key first.",
-      "notSetUp": "What's on needs a Brave Search key and an AI provider in Settings, AI features.",
+      "notSetUp": "What's on needs a TV guide address, or Google Gemini as your AI provider, in Settings, AI features.",
       "notAllowed": "What's on is switched off in Settings, AI features."
     },
-    "settings": {
-      "title": "Web search for What's on",
-      "intro": "What's on finds when a game or show airs and which network has it. It searches the web with your own Brave Search API key, then your AI provider reads the pages it finds.",
-      "needsAi": "It also needs an AI provider, set up above.",
-      "keyLabel": "Brave Search API key",
-      "cost": "Brave charges per search, with a monthly credit, and asks for a card to issue a key. Each What's on lookup is one search, and checking the key here is one too.",
-      "save": "Check and save",
+    "guide": {
+      "title": "TV guide for What's on",
+      "intro": "What's on reads upcoming airings from an XMLTV guide you add (a .xml or .xml.gz address). The app does not supply one. Times come from the guide, and the search runs on this device.",
+      "addressLabel": "Guide address",
+      "size": "A national guide can be tens of megabytes. It is downloaded here and refreshed every few hours, so use Wi-Fi.",
+      "add": "Check and add",
       "checking": "Checking…",
-      "saved": "Brave Search key saved.",
       "remove": "Remove",
-      "gemini": "Your AI provider is Google Gemini, so What's on searches Google itself and this key is not used."
+      "credit": "From your TV guide",
+      "fromYourGuide": "From your TV guide",
+      "lookedUp": "Read from your TV guide at {time}. Guides change; check before relying on a time.",
+      "onYourChannelsAi": "ON YOUR CHANNELS (CHOSEN BY AI)",
+      "errors": {
+        "badAddress": "That is not a web address.",
+        "alreadyAdded": "That guide is already added.",
+        "tooMany": "You can add {n} guides at most.",
+        "unreachable": "Couldn't reach that address. Check it and your connection.",
+        "status": "That address answered with an error (HTTP {status}).",
+        "notAGuide": "That address does not look like an XMLTV guide."
+      }
     }
   },
   "settings": {
@@ -489,12 +492,18 @@
       "keySaved": "Key saved",
       "remove": "Remove provider",
       "maySend": "What it may send",
-      "localNoConsent": "This provider is on your own network, so nothing reaches a third party and no consent is needed. What's on is the exception: it always sends your search to Brave.",
+      "localNoConsent": "This provider is on your own network, so nothing reaches a third party and no consent is needed.",
       "sendsTo": "Sends to {provider}: {sends}",
       "allowedOn": "Allowed on {date}",
       "notAllowed": "Not allowed yet. You will be asked the first time.",
       "switchOff": "Switch off",
-      "allow": "Allow"
+      "allow": "Allow",
+      "backups": {
+        "title": "Backup providers",
+        "intro": "If your main provider does not answer, because it is rate limited or slow, the next one here is tried, in order. Allowing a feature allows it for every provider in the list, and the dialog names them all.",
+        "remove": "Remove",
+        "add": "Add a backup provider"
+      }
     },
     "appearance": {
       "palette": {

@@ -297,7 +297,7 @@
     },
     "presetOther": "Autre",
     "hintOpenRouter": "Les identifiants de modèle sont listés sur openrouter.ai/models. Les gratuits se terminent par \":free\".",
-    "hintGemini": "Obtenez une clé dans Google AI Studio et saisissez le nom d'un modèle de sa liste. Avec Gemini, À l'antenne cherche lui-même sur Google et n'a pas besoin de clé Brave.",
+    "hintGemini": "Obtenez une clé dans Google AI Studio et saisissez le nom d'un modèle de sa liste. Avec Gemini, À l'antenne peut chercher lui-même sur Google si aucun guide TV n'est ajouté.",
     "hintOllama": "Utilisez l'adresse de votre ordinateur sur ce réseau, par exemple http://192.168.1.20:11434/v1. Rien ne quitte votre réseau.",
     "hintCustom": "Tout service qui parle le format de chat d'OpenAI.",
     "feature": {
@@ -308,7 +308,7 @@
       "recommendationsSends": "Les films que vous avez vus récemment, et les titres et années de ce que vous n'avez pas encore vu dans votre bibliothèque.",
       "recommendationsTiming": "Les suggestions sont préparées en arrière-plan peu après l'ouverture de l'appli, mais seulement si ce que vous avez vu a changé ou si elles datent de plus d'un jour, il n'y a donc pas de requête à chaque lancement.",
       "whatsOn": "À l'antenne",
-      "whatsOnSends": "Votre texte de recherche, recherché sur le web : par Google dans la même requête si Gemini est votre fournisseur, sinon d'abord par Brave Search, dont les résultats partent ensuite avec votre texte vers le fournisseur. Rien sur vos chaînes ni vos sources."
+      "whatsOnSends": "Les noms des chaînes de votre guide TV et de vos propres chaînes susceptibles de correspondre, pour choisir lesquelles des vôtres les diffusent. Avec Gemini et sans guide ajouté, aussi votre texte de recherche, que Google interroge. Rien d'autre sur vos chaînes ou vos sources."
     },
     "errors": {
       "ranOutThinking": "Le modèle a manqué de place pour répondre pendant sa réflexion et n'a jamais donné de réponse. Un modèle qui ne « réfléchit » pas d'abord fonctionnera mieux.",
@@ -328,7 +328,9 @@
       "searchOff": "La recherche en langage naturel est désactivée pour ce fournisseur.",
       "searchFailed": "La recherche a échoué.",
       "noSignal": "Regardez d'abord un film, pour qu'il y ait de quoi baser les suggestions.",
-      "noPicks": "Le modèle n'a rien choisi cette fois-ci."
+      "noPicks": "Le modèle n'a rien choisi cette fois-ci.",
+      "tooManyBackups": "Vous pouvez avoir {n} fournisseurs de secours au maximum.",
+      "alreadyAdded": "Ce fournisseur et ce modèle sont déjà configurés."
     },
     "consentTitle": "Envoyer des données à {provider} ?",
     "consentBody": "{feature} enverra ceci à {provider} : {sends}",
@@ -369,8 +371,8 @@
   },
   "whatsOn": {
     "chip": "À l'antenne",
-    "searching": "Recherche sur le web…",
-    "nothingFound": "Rien trouvé en ligne pour « {query} ».",
+    "searching": "Recherche…",
+    "nothingFound": "Rien n'est ressorti pour « {query} ».",
     "noTimes": "Des pages sont apparues pour « {query} », mais aucune ne donnait d'heure et de chaîne pour une diffusion à venir.",
     "why": {
       "unreadable": "La réponse de l'IA était illisible.",
@@ -388,7 +390,6 @@
     "foundOn": "Trouvé sur {site}",
     "onYourChannels": "SUR VOS CHAÎNES",
     "noBrowser": "Impossible d'ouvrir un navigateur pour cette page.",
-    "poweredBy": "Recherche par Brave",
     "groundedBy": "Recherché avec Google",
     "startedAgo": "commencé il y a {n} min",
     "mayBeOver": "commencé il y a {n} min, peut-être terminé",
@@ -399,27 +400,29 @@
       "other": "dans {n} jours"
     },
     "errors": {
-      "badKey": "Brave a refusé cette clé. Vérifiez-la dans Réglages, Fonctions IA.",
-      "noCredit": "Votre forfait Brave Search n'a plus de crédit.",
-      "rateLimited": "Brave limite les requêtes en ce moment. Réessayez dans une minute.",
-      "searchDown": "Brave Search rencontre un problème. Réessayez plus tard.",
-      "timeout": "Brave Search a mis trop de temps à répondre.",
-      "unreachable": "Impossible de joindre Brave Search. Vérifiez votre connexion.",
-      "noKey": "Saisissez d'abord une clé.",
-      "notSetUp": "À l'antenne a besoin d'une clé Brave Search et d'un fournisseur IA dans Réglages, Fonctions IA.",
+      "notSetUp": "À l'antenne a besoin d'une adresse de guide TV, ou de Google Gemini comme fournisseur IA, dans Réglages, Fonctions IA.",
       "notAllowed": "À l'antenne est désactivé dans Réglages, Fonctions IA."
     },
-    "settings": {
-      "title": "Recherche web pour À l'antenne",
-      "intro": "À l'antenne trouve quand un match ou une émission est diffusé et sur quelle chaîne. Il cherche sur le web avec votre propre clé d'API Brave Search, puis votre fournisseur IA lit les pages trouvées.",
-      "needsAi": "Il faut aussi un fournisseur IA, configuré plus haut.",
-      "keyLabel": "Clé d'API Brave Search",
-      "cost": "Brave facture chaque recherche, avec un crédit mensuel, et demande une carte pour délivrer une clé. Chaque recherche À l'antenne compte pour une, et la vérification de la clé ici aussi.",
-      "save": "Vérifier et enregistrer",
+    "guide": {
+      "title": "Guide TV pour À l'antenne",
+      "intro": "À l'antenne lit les prochaines diffusions d'un guide XMLTV que vous ajoutez (une adresse .xml ou .xml.gz). L'app n'en fournit aucun. Les horaires viennent du guide et la recherche se fait sur cet appareil.",
+      "addressLabel": "Adresse du guide",
+      "size": "Un guide national peut peser des dizaines de mégaoctets. Il est téléchargé ici et actualisé toutes les quelques heures, utilisez donc le Wi-Fi.",
+      "add": "Vérifier et ajouter",
       "checking": "Vérification…",
-      "saved": "Clé Brave Search enregistrée.",
       "remove": "Retirer",
-      "gemini": "Votre fournisseur IA est Google Gemini : À l'antenne cherche donc lui-même sur Google et cette clé n'est pas utilisée."
+      "credit": "Depuis votre guide TV",
+      "fromYourGuide": "Depuis votre guide TV",
+      "lookedUp": "Lu dans votre guide TV à {time}. Les guides changent ; vérifiez un horaire avant de vous y fier.",
+      "onYourChannelsAi": "SUR VOS CHAÎNES (CHOISIES PAR L'IA)",
+      "errors": {
+        "badAddress": "Ce n'est pas une adresse web.",
+        "alreadyAdded": "Ce guide est déjà ajouté.",
+        "tooMany": "Vous pouvez ajouter {n} guides au maximum.",
+        "unreachable": "Impossible d'atteindre cette adresse. Vérifiez-la et votre connexion.",
+        "status": "Cette adresse a répondu par une erreur (HTTP {status}).",
+        "notAGuide": "Cette adresse ne ressemble pas à un guide XMLTV."
+      }
     }
   },
   "settings": {
@@ -489,12 +492,18 @@
       "keySaved": "Clé enregistrée",
       "remove": "Retirer le fournisseur",
       "maySend": "Ce qu'il peut envoyer",
-      "localNoConsent": "Ce fournisseur est sur votre propre réseau : rien n'atteint un tiers et aucun consentement n'est nécessaire. À l'antenne fait exception : il envoie toujours votre recherche à Brave.",
+      "localNoConsent": "Ce fournisseur est sur votre propre réseau : rien n'atteint un tiers et aucun consentement n'est nécessaire.",
       "sendsTo": "Envoie à {provider} : {sends}",
       "allowedOn": "Autorisé le {date}",
       "notAllowed": "Pas encore autorisé. Vous serez sollicité la première fois.",
       "switchOff": "Désactiver",
-      "allow": "Autoriser"
+      "allow": "Autoriser",
+      "backups": {
+        "title": "Fournisseurs de secours",
+        "intro": "Si votre fournisseur principal ne répond pas, par limitation ou lenteur, le suivant de cette liste est essayé, dans l'ordre. Autoriser une fonction l'autorise pour tous les fournisseurs de la liste, et la boîte de dialogue les nomme tous.",
+        "remove": "Retirer",
+        "add": "Ajouter un fournisseur de secours"
+      }
     },
     "appearance": {
       "palette": {

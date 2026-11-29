@@ -6,8 +6,9 @@ import '../../core/theme/relay_widgets.dart';
 import '../../data/ai/ai_provider.dart';
 import '../../data/ai/text_client.dart';
 import '../ai/ai_controller.dart';
-import '../whats_on/whats_on_controller.dart';
-import 'web_search_section.dart';
+import '../whats_on/whats_on_controller.dart' show whatsOnAvailableProvider;
+import 'ai_backups_section.dart';
+import 'tv_guide_section.dart';
 import '../../i18n/strings.g.dart';
 
 /// Settings -> AI features: connect your own provider, and say what each
@@ -89,10 +90,15 @@ class _AiPaneState extends ConsumerState<AiPane> {
         ),
         const SizedBox(height: 18),
         if (setup != null) ..._connected(context, setup) else ..._form(context),
-        // What's on (#50): a separate service, under the provider that
-        // reads its results.
+        if (setup != null) ...[
+          const SizedBox(height: 28),
+          const AiBackupsSection(),
+        ],
+        // What's on (#50): the guide it reads. Not an AI setting, but it has
+        // lived here since the feature was added, beside the consent it
+        // needs.
         const SizedBox(height: 28),
-        const WebSearchSection(),
+        const TvGuideSection(),
       ],
     );
   }
@@ -193,7 +199,7 @@ class _AiPaneState extends ConsumerState<AiPane> {
     // Rebuilds when a consent changes.
     ref.watch(aiConsentProvider);
     final consent = ref.read(aiConsentProvider.notifier);
-    final hasBrave = ref.watch(braveKeyProvider).value != null;
+    final hasWhatsOn = ref.watch(whatsOnAvailableProvider);
 
     return [
       RelaySurface(
@@ -259,12 +265,11 @@ class _AiPaneState extends ConsumerState<AiPane> {
           style: TextStyle(color: t.inkDim, fontSize: 13, height: 1.55),
         ),
       if (config.isLocal) const SizedBox(height: 10),
-      // What's on asks even for a local provider: it always sends to Brave.
       for (final feature in AiFeature.values)
         // What's on only once it can run: a consent row for a feature that
         // cannot be used would advertise it.
-        if ((!config.isLocal || feature.asksEvenWhenLocal) &&
-            (feature != AiFeature.whatsOn || hasBrave)) ...[
+        if (!config.isLocal &&
+            (feature != AiFeature.whatsOn || hasWhatsOn)) ...[
           _ConsentRow(
             feature: feature,
             providerName: config.displayName,
@@ -363,7 +368,10 @@ class _ConsentRow extends StatelessWidget {
                 Text(
                   allowed
                       ? tr.settings.ai.allowedOn(
-                          date: grantedAt!.toLocal().toString().substring(0, 10),
+                          date: grantedAt!.toLocal().toString().substring(
+                            0,
+                            10,
+                          ),
                         )
                       : tr.settings.ai.notAllowed,
                   style: TextStyle(

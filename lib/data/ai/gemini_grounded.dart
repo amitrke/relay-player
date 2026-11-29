@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 
-import '../search/brave_search.dart';
+import '../whats_on/web_result.dart';
 import 'text_client.dart';
 import '../../i18n/strings.g.dart';
 

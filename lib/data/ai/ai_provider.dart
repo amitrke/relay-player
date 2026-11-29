@@ -77,7 +77,8 @@ class AiProviderConfig {
   String get host => Uri.tryParse(baseUrl)?.host ?? '';
 
   /// Google's Gemini API, whichever preset was picked to reach it: What's on
-  /// then searches with Google Search grounding instead of Brave (#50).
+  /// then can search with Google Search grounding when no guide is added
+  /// (#50).
   bool get isGemini => host == 'generativelanguage.googleapis.com';
 
   /// Whether requests stay on this device or this network.
@@ -153,8 +154,8 @@ enum AiFeature {
   naturalSearch,
   recommendations,
 
-  /// What's on (#50): the search text goes to Brave, and Brave's results
-  /// with it to the AI provider.
+  /// What's on (#50): channel names, to choose which of your channels carry
+  /// a guide's channel; with Gemini and no guide, also the search text.
   whatsOn;
 
   String get label => switch (this) {
@@ -162,11 +163,6 @@ enum AiFeature {
     recommendations => tr.ai.feature.recommendations,
     whatsOn => tr.ai.feature.whatsOn,
   };
-
-  /// Whether this feature asks even when the AI provider is local. What's on
-  /// always sends the search text to Brave, a third party, whichever AI reads
-  /// the results, so §9.3's local exemption does not cover it.
-  bool get asksEvenWhenLocal => this == whatsOn;
 
   /// A translation must name the same data, since this is what is consented
   /// to (section 9.3, §12.3).

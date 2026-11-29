@@ -1,71 +1,26 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../data/ai/ai_provider.dart';
+import '../../data/ai/fallback_client.dart';
 import '../../data/ai/gemini_grounded.dart';
 import '../../data/ai/text_client.dart';
-import '../../data/search/brave_search.dart';
+import '../../data/guide/xmltv_guide.dart';
 import '../../data/whats_on/channel_match.dart';
+import '../../data/whats_on/web_result.dart';
 import '../../data/whats_on/whats_on.dart';
 import '../../data/xtream/xtream_account_store.dart';
 import '../../data/xtream/xtream_client.dart';
 import '../advanced_sources/xtream_controller.dart';
 import '../ai/ai_controller.dart';
 import '../../i18n/strings.g.dart';
+import 'guide_store.dart';
 
-const _kBraveKey = 'websearch.braveKey';
-
-/// The person's Brave Search API key, or null (#50).
-///
-/// Secure storage only, like every other key (§3). Not in §17's transfer
-/// allowlist: a key is a secret and a paid one, and the issue's test list
-/// says it stays on the device it was typed on.
-final braveKeyProvider = AsyncNotifierProvider<BraveKeyController, String?>(
-  BraveKeyController.new,
-);
-
-/// How a client is made from a key. Overridden in tests.
-final webSearchClientFactoryProvider =
-    Provider<WebSearchClient Function(String key)>(
-      (ref) => BraveSearchClient.new,
-    );
-
-class BraveKeyController extends AsyncNotifier<String?> {
-  static const _storage = FlutterSecureStorage();
-
-  @override
-  Future<String?> build() async {
-    final key = await _storage.read(key: _kBraveKey);
-    return key == null || key.trim().isEmpty ? null : key;
-  }
-
-  /// Tries [key] with a one-result search and saves it only if that works,
-  /// so a typo shows here and not as a lookup that fails later. That one
-  /// search is billed like any other. Throws [WebSearchException].
-  Future<void> save(String key) async {
-    final trimmed = key.trim();
-    if (trimmed.isEmpty) throw WebSearchException(tr.whatsOn.errors.noKey);
-    await ref
-        .read(webSearchClientFactoryProvider)(trimmed)
-        .search('weather', count: 1);
-    await _storage.write(key: _kBraveKey, value: trimmed);
-    state = AsyncData(trimmed);
-  }
-
-  Future<void> remove() async {
-    await _storage.delete(key: _kBraveKey);
-    state = const AsyncData(null);
-  }
-}
-
-/// Whether What's on can be offered: an AI provider, and a way to search.
-/// Gemini searches Google itself (gemini_grounded.dart); any other provider
-/// needs a Brave key, because Brave only finds pages and the model reads
-/// them (#50).
+/// Whether What's on can be offered: a guide the person added, or Gemini as
+/// the AI provider, which searches Google itself (gemini_grounded.dart).
+/// Brave Search stood here until 2026-11-29 and is gone.
 final whatsOnAvailableProvider = Provider<bool>((ref) {
-  final setup = ref.watch(aiSetupProvider).value;
-  if (setup == null) return false;
-  return setup.config.isGemini || ref.watch(braveKeyProvider).value != null;
+  if ((ref.watch(guideUrlsProvider).value ?? const []).isNotEmpty) return true;
+  return ref.watch(aiSetupProvider).value?.config.isGemini ?? false;
 });
 
 /// How a grounded Gemini client is made. Overridden in tests.
@@ -75,13 +30,32 @@ final geminiGroundedFactoryProvider =
           (key, model) => GeminiGroundedClient(apiKey: key, model: model),
     );
 
-/// Which search a lookup used, for the attribution under the results.
-enum WhatsOnEngine { brave, google }
+/// How a guide is searched: the downloaded files, the words and the time.
+/// Overridden in tests so no file or isolate is needed.
+final guideSearchProvider =
+    Provider<
+      Future<List<GuideAiring>> Function(
+        List<String> paths,
+        List<String> words,
+        DateTime now,
+      )
+    >(
+      (ref) =>
+          (paths, words, now) async => [
+            for (final p in paths) ...await searchGuideFile(p, words, now),
+          ],
+    );
+
+/// Where a lookup's events came from, for the line under the results.
+enum WhatsOnEngine { guide, google }
 
 /// The time a lookup reads as now. A provider so tests can fix it.
 final whatsOnClockProvider = Provider<DateTime Function()>(
   (ref) => DateTime.now,
 );
+
+/// Most events a lookup lists.
+const whatsOnMaxEvents = 8;
 
 /// What a lookup found, and when it was looked up: a schedule is a snapshot,
 /// and games move (#50), so the screen says when.
@@ -102,93 +76,99 @@ class WhatsOnResult {
   List<WhatsOnEvent> get events => check?.events ?? const [];
   final DateTime at;
 
-  /// How many pages the search returned, so "nothing found" can say whether
-  /// the search found nothing or the pages had no times.
+  /// How many pages (or guide airings) the search returned, so "nothing found"
+  /// can say whether the search found nothing or the pages had no times.
   final int searched;
 
-  /// What the checks made of the model's answer; null when there was nothing
-  /// to ask it about. Kept so an empty result can say which check emptied
-  /// it (test finding 3, 2026-11-28): four empty lookups in the first test
-  /// could not be told apart.
+  /// What the checks made of a grounded model's answer; null for a guide,
+  /// which has no answer to check. Kept so an empty result can say which check
+  /// emptied it (test finding 3, 2026-11-28).
   final WhatsOnCheck? check;
 }
 
-/// One lookup, checked (whats_on.dart).
+/// One lookup (whats_on.dart).
 ///
-/// With Gemini as the AI provider, Gemini searches Google itself and cites
-/// the pages it used (gemini_grounded.dart); a Brave key is not needed and
-/// not used. With any other provider, [query] goes to Brave and the numbered
-/// results to the provider.
+/// With a guide added, the guide is searched on the device and its times are
+/// used as they are; no AI is involved and nothing is sent anywhere. With no
+/// guide and Gemini as the AI provider, Gemini searches Google itself and
+/// cites the pages it used.
 ///
-/// Auto-disposed and never written anywhere: Brave's terms do not allow
-/// results to be kept (brave_search.dart), and a schedule goes stale anyway.
-/// No automatic retry: each try is a paid search and a paid model call, as
-/// for AI search. Checks consent itself, so no caller reaches either service
-/// around the dialog.
+/// Auto-disposed and never kept: a schedule goes stale. No automatic retry:
+/// a grounded lookup is a paid search and a paid model call. The grounded
+/// path checks consent itself, so no caller reaches Google around the dialog.
 final whatsOnProvider = FutureProvider.autoDispose
     .family<WhatsOnResult, String>(retry: (_, _) => null, (ref, query) async {
-      final setup = ref.watch(aiSetupProvider).value;
-      final client = ref.watch(aiClientProvider);
-      if (setup == null || client == null) {
-        throw WebSearchException(tr.whatsOn.errors.notSetUp);
-      }
-      if (!ref
-          .read(aiConsentProvider.notifier)
-          .allows(AiFeature.whatsOn, setup.config)) {
-        throw WebSearchException(tr.whatsOn.errors.notAllowed);
-      }
       final now = ref.read(whatsOnClockProvider)();
+      // Awaited, not read as a value: while storage is still being read the
+      // value is null, and a lookup that ran then would take the wrong
+      // branch and be thrown away when the value arrived.
+      final guides = await ref.watch(guideUrlsProvider.future);
 
-      if (setup.config.isGemini) {
-        final key = setup.apiKey;
-        if (key == null) throw WebSearchException(tr.whatsOn.errors.notSetUp);
-        final GroundedAnswer answer;
-        try {
-          answer = await ref
-              .read(geminiGroundedFactoryProvider)(key, setup.config.model)
-              .ask(
-                system: whatsOnGroundedSystemPrompt,
-                user: whatsOnGroundedUserMessage(query, now),
-              );
-        } on AiException catch (e) {
-          throw WebSearchException(e.message);
-        }
+      if (guides.isNotEmpty) {
+        final files = await ref.watch(guideFilesProvider.future);
+        final airings = await ref.read(guideSearchProvider)(
+          [for (final f in files) f.path],
+          guideQueryWords(query),
+          now,
+        );
+        // Several guides can carry the same airing; list it once.
+        final seen = <String>{};
+        final unique = [
+          for (final a in airings)
+            if (seen.add(
+              '${a.title}|${a.start.toIso8601String()}|${a.channelName}',
+            ))
+              a,
+        ]..sort((a, b) => a.start.compareTo(b.start));
+        final events = [
+          for (final a in unique.take(whatsOnMaxEvents))
+            WhatsOnEvent.fromGuide(a),
+        ];
         return WhatsOnResult(
           at: now,
-          engine: WhatsOnEngine.google,
-          searched: answer.chunks.length,
-          queries: answer.queries,
-          check: checkWhatsOn(
-            answer.text,
-            now,
-            (item) => groundedSourceOf(item, answer),
+          engine: WhatsOnEngine.guide,
+          searched: unique.length,
+          check: WhatsOnCheck(
+            events: events,
+            listed: events.length,
+            dropped: const {},
+            readable: true,
           ),
         );
       }
 
-      final key = ref.watch(braveKeyProvider).value;
-      if (key == null) throw WebSearchException(tr.whatsOn.errors.notSetUp);
-      final results = await ref
-          .read(webSearchClientFactoryProvider)(key)
-          .search(query);
-      if (results.isEmpty) {
-        return WhatsOnResult(at: now, searched: 0, engine: WhatsOnEngine.brave);
+      final setup = await ref.watch(aiSetupProvider.future);
+      if (setup == null || !setup.config.isGemini) {
+        throw WhatsOnException(tr.whatsOn.errors.notSetUp);
       }
-      final String answer;
+      if (!ref
+          .read(aiConsentProvider.notifier)
+          .allows(AiFeature.whatsOn, setup.config)) {
+        throw WhatsOnException(tr.whatsOn.errors.notAllowed);
+      }
+      final key = setup.apiKey;
+      if (key == null) throw WhatsOnException(tr.whatsOn.errors.notSetUp);
+      final GroundedAnswer answer;
       try {
-        answer = await client.complete(
-          system: whatsOnSystemPrompt,
-          user: whatsOnUserMessage(query, results, now),
-          maxTokens: aiPickMaxTokens,
-        );
+        answer = await ref
+            .read(geminiGroundedFactoryProvider)(key, setup.config.model)
+            .ask(
+              system: whatsOnGroundedSystemPrompt,
+              user: whatsOnGroundedUserMessage(query, now),
+            );
       } on AiException catch (e) {
-        throw WebSearchException(e.message);
+        throw WhatsOnException(e.message);
       }
       return WhatsOnResult(
         at: now,
-        searched: results.length,
-        engine: WhatsOnEngine.brave,
-        check: checkWhatsOnNumbered(answer, results, now),
+        engine: WhatsOnEngine.google,
+        searched: answer.chunks.length,
+        queries: answer.queries,
+        check: checkWhatsOn(
+          answer.text,
+          now,
+          (item) => groundedSourceOf(item, answer),
+        ),
       );
     });
 
@@ -200,13 +180,46 @@ class ChannelMatch {
   final XtreamChannel channel;
 }
 
-/// The person's Live TV channels that carry [network] (#50). Empty with
-/// Advanced sources off, since then there are no accounts
-/// ([xtreamAccountsProvider] is gated, §8). Reads the channels Live TV
-/// already has, the kept ones, and matches on the device
-/// (channel_match.dart): nothing about them is sent anywhere.
+/// What the channel step found: the person's channels per guide channel, and
+/// whether a model had a say.
+class WhatsOnChannels {
+  const WhatsOnChannels(this.byKey, {this.usedAi = false, this.answeredBy});
+
+  /// Keyed by [WhatsOnEvent.channelKey].
+  final Map<String, List<ChannelMatch>> byKey;
+
+  /// A model chose the matches, as against names alone.
+  final bool usedAi;
+
+  /// The provider that answered, when more than one is set up.
+  final String? answeredBy;
+}
+
+/// The person's Live TV channels that carry each event's channel (#50).
+///
+/// Empty with Advanced sources off, since then there are no accounts
+/// ([xtreamAccountsProvider] is gated, §8). Reads the channels Live TV already
+/// has, the kept ones.
+///
+/// **Two steps, the second optional.** On the device, words are compared
+/// ([shortlistChannels], [matchChannels]). Then, for a guide's channels and
+/// only when a provider is set up and the person has allowed What's on to
+/// send to it, a model chooses among a shortlist of fifteen names per guide
+/// channel (§21.6). That reverses this feature's first rule that no channel
+/// name ever left the device: a guide and an IPTV list name a channel
+/// differently ("US - NBC WHIZ Zanesville OH" and "WHIZ-DT"), and in the
+/// 2026-11-29 eval name rules alone found none of the local stations while a
+/// free model found every one it was offered. What is sent is names from the
+/// shortlist and the guide's channel names; the consent text says so.
+///
+/// Every provider that is set up is tried in order (fallback_client.dart); if
+/// all of them fail, or none is allowed, the on-device result stands, and
+/// the lookup is not failed for want of a model.
 final whatsOnChannelsProvider = FutureProvider.autoDispose
-    .family<List<ChannelMatch>, String>((ref, network) async {
+    .family<WhatsOnChannels, String>((ref, query) async {
+      final result = await ref.watch(whatsOnProvider(query).future);
+      if (result.events.isEmpty) return const WhatsOnChannels({});
+
       final all = <ChannelMatch>[];
       for (final account in ref.watch(xtreamAccountsProvider)) {
         try {
@@ -219,5 +232,66 @@ final whatsOnChannelsProvider = FutureProvider.autoDispose
           // shows.
         }
       }
-      return matchChannels(network, all, (m) => m.channel.name);
+      if (all.isEmpty) return const WhatsOnChannels({});
+      String nameOf(ChannelMatch m) => m.channel.name;
+
+      // Name rules for every event, the way it was before a model: the
+      // answer when no model runs, and what a model that says "none" falls
+      // back to.
+      final byKey = <String, List<ChannelMatch>>{};
+      final guideKeys = <String, String>{}; // key -> network shown
+      for (final e in result.events) {
+        final key = e.channelKey;
+        if (byKey.containsKey(key)) continue;
+        byKey[key] = matchChannels(e.network, all, nameOf);
+        if (e.fromGuide) guideKeys[key] = e.network;
+      }
+      if (guideKeys.isEmpty) return WhatsOnChannels(byKey);
+
+      // The model step.
+      final setup = await ref.watch(aiSetupProvider.future);
+      if (setup == null ||
+          !ref
+              .read(aiConsentProvider.notifier)
+              .allows(AiFeature.whatsOn, setup.config)) {
+        return WhatsOnChannels(byKey);
+      }
+      final client = ref.watch(aiFeatureClientProvider(AiFeature.whatsOn));
+      if (client == null) return WhatsOnChannels(byKey);
+
+      final asked = <(String key, List<ChannelMatch> candidates)>[
+        for (final key in guideKeys.keys)
+          if (shortlistChannels(key, all, nameOf) case final c
+              when c.isNotEmpty)
+            (key, c),
+      ];
+      if (asked.isEmpty) return WhatsOnChannels(byKey);
+
+      final String answer;
+      try {
+        answer = await client.complete(
+          system: whatsOnChannelSystemPrompt,
+          user: whatsOnChannelUserMessage([
+            for (final (key, c) in asked) (key, [for (final m in c) nameOf(m)]),
+          ]),
+          maxTokens: aiPickMaxTokens,
+        );
+      } on AiException {
+        return WhatsOnChannels(byKey);
+      }
+      final picks = parseChannelPicks(answer, [
+        for (final (_, c) in asked) c.length,
+      ]);
+      if (picks == null) return WhatsOnChannels(byKey);
+
+      for (final (i, (key, candidates)) in asked.indexed) {
+        final chosen = [for (final p in picks[i]) candidates[p]];
+        // A model that says "none" leaves the name rules' answer in place.
+        if (chosen.isNotEmpty) byKey[key] = chosen;
+      }
+      return WhatsOnChannels(
+        byKey,
+        usedAi: true,
+        answeredBy: client is FallbackTextClient ? client.lastAnswered : null,
+      );
     });

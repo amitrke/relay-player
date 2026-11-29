@@ -537,8 +537,8 @@ class Translations$ai$en {
 	/// en: 'Model ids are listed at openrouter.ai/models. Free ones end in ":free".'
 	String get hintOpenRouter => 'Model ids are listed at openrouter.ai/models. Free ones end in ":free".';
 
-	/// en: 'Get a key from Google AI Studio and type the name of a model from its list. With Gemini, What's on searches Google itself and needs no Brave key.'
-	String get hintGemini => 'Get a key from Google AI Studio and type the name of a model from its list. With Gemini, What\'s on searches Google itself and needs no Brave key.';
+	/// en: 'Get a key from Google AI Studio and type the name of a model from its list. With Gemini, What's on can search Google itself when no TV guide is added.'
+	String get hintGemini => 'Get a key from Google AI Studio and type the name of a model from its list. With Gemini, What\'s on can search Google itself when no TV guide is added.';
 
 	/// en: 'Use your computer's address on this network, for example http://192.168.1.20:11434/v1. Nothing leaves your network.'
 	String get hintOllama => 'Use your computer\'s address on this network, for example http://192.168.1.20:11434/v1. Nothing leaves your network.';
@@ -607,11 +607,11 @@ class Translations$whatsOn$en {
 	/// en: 'What's on'
 	String get chip => 'What\'s on';
 
-	/// en: 'Searching the web…'
-	String get searching => 'Searching the web…';
+	/// en: 'Looking it up…'
+	String get searching => 'Looking it up…';
 
-	/// en: 'Nothing came up online for "{query}".'
-	String nothingFound({required Object query}) => 'Nothing came up online for "${query}".';
+	/// en: 'Nothing came up for "{query}".'
+	String nothingFound({required Object query}) => 'Nothing came up for "${query}".';
 
 	/// en: 'Pages came up for "{query}", but none gave a time and a network for an upcoming airing.'
 	String noTimes({required Object query}) => 'Pages came up for "${query}", but none gave a time and a network for an upcoming airing.';
@@ -632,9 +632,6 @@ class Translations$whatsOn$en {
 
 	/// en: 'Couldn't open a browser for that page.'
 	String get noBrowser => 'Couldn\'t open a browser for that page.';
-
-	/// en: 'Search by Brave'
-	String get poweredBy => 'Search by Brave';
 
 	/// en: 'Searched with Google'
 	String get groundedBy => 'Searched with Google';
@@ -658,7 +655,7 @@ class Translations$whatsOn$en {
 	);
 
 	late final Translations$whatsOn$errors$en errors = Translations$whatsOn$errors$en.internal(_root);
-	late final Translations$whatsOn$settings$en settings = Translations$whatsOn$settings$en.internal(_root);
+	late final Translations$whatsOn$guide$en guide = Translations$whatsOn$guide$en.internal(_root);
 }
 
 // Path: settings
@@ -1812,8 +1809,8 @@ class Translations$ai$feature$en {
 	/// en: 'What's on'
 	String get whatsOn => 'What\'s on';
 
-	/// en: 'Your search text, which is searched on the web: by Google within the same request when Gemini is your provider, otherwise first by Brave Search, whose results then go with your search text to the provider. Nothing about your channels or sources.'
-	String get whatsOnSends => 'Your search text, which is searched on the web: by Google within the same request when Gemini is your provider, otherwise first by Brave Search, whose results then go with your search text to the provider. Nothing about your channels or sources.';
+	/// en: 'The names of channels in your TV guide, and of your own channels that might match them, so it can choose which of yours carry them. With Gemini and no guide added, also your search text, which Google searches. Nothing else about your channels or sources.'
+	String get whatsOnSends => 'The names of channels in your TV guide, and of your own channels that might match them, so it can choose which of yours carry them. With Gemini and no guide added, also your search text, which Google searches. Nothing else about your channels or sources.';
 }
 
 // Path: ai.errors
@@ -1877,6 +1874,12 @@ class Translations$ai$errors$en {
 
 	/// en: 'The model did not pick anything this time.'
 	String get noPicks => 'The model did not pick anything this time.';
+
+	/// en: 'You can have {n} backup providers at most.'
+	String tooManyBackups({required Object n}) => 'You can have ${n} backup providers at most.';
+
+	/// en: 'That provider and model is already set up.'
+	String get alreadyAdded => 'That provider and model is already set up.';
 }
 
 // Path: search.filters
@@ -1992,71 +1995,55 @@ class Translations$whatsOn$errors$en {
 
 	// Translations
 
-	/// en: 'Brave rejected that key. Check it in Settings, AI features.'
-	String get badKey => 'Brave rejected that key. Check it in Settings, AI features.';
-
-	/// en: 'Your Brave Search plan is out of credit.'
-	String get noCredit => 'Your Brave Search plan is out of credit.';
-
-	/// en: 'Brave is limiting requests right now. Try again in a minute.'
-	String get rateLimited => 'Brave is limiting requests right now. Try again in a minute.';
-
-	/// en: 'Brave Search is having trouble. Try again later.'
-	String get searchDown => 'Brave Search is having trouble. Try again later.';
-
-	/// en: 'Brave Search took too long to answer.'
-	String get timeout => 'Brave Search took too long to answer.';
-
-	/// en: 'Couldn't reach Brave Search. Check your connection.'
-	String get unreachable => 'Couldn\'t reach Brave Search. Check your connection.';
-
-	/// en: 'Enter a key first.'
-	String get noKey => 'Enter a key first.';
-
-	/// en: 'What's on needs a Brave Search key and an AI provider in Settings, AI features.'
-	String get notSetUp => 'What\'s on needs a Brave Search key and an AI provider in Settings, AI features.';
+	/// en: 'What's on needs a TV guide address, or Google Gemini as your AI provider, in Settings, AI features.'
+	String get notSetUp => 'What\'s on needs a TV guide address, or Google Gemini as your AI provider, in Settings, AI features.';
 
 	/// en: 'What's on is switched off in Settings, AI features.'
 	String get notAllowed => 'What\'s on is switched off in Settings, AI features.';
 }
 
-// Path: whatsOn.settings
-class Translations$whatsOn$settings$en {
-	Translations$whatsOn$settings$en.internal(this._root);
+// Path: whatsOn.guide
+class Translations$whatsOn$guide$en {
+	Translations$whatsOn$guide$en.internal(this._root);
 
 	final Translations _root; // ignore: unused_field
 
 	// Translations
 
-	/// en: 'Web search for What's on'
-	String get title => 'Web search for What\'s on';
+	/// en: 'TV guide for What's on'
+	String get title => 'TV guide for What\'s on';
 
-	/// en: 'What's on finds when a game or show airs and which network has it. It searches the web with your own Brave Search API key, then your AI provider reads the pages it finds.'
-	String get intro => 'What\'s on finds when a game or show airs and which network has it. It searches the web with your own Brave Search API key, then your AI provider reads the pages it finds.';
+	/// en: 'What's on reads upcoming airings from an XMLTV guide you add (a .xml or .xml.gz address). The app does not supply one. Times come from the guide, and the search runs on this device.'
+	String get intro => 'What\'s on reads upcoming airings from an XMLTV guide you add (a .xml or .xml.gz address). The app does not supply one. Times come from the guide, and the search runs on this device.';
 
-	/// en: 'It also needs an AI provider, set up above.'
-	String get needsAi => 'It also needs an AI provider, set up above.';
+	/// en: 'Guide address'
+	String get addressLabel => 'Guide address';
 
-	/// en: 'Brave Search API key'
-	String get keyLabel => 'Brave Search API key';
+	/// en: 'A national guide can be tens of megabytes. It is downloaded here and refreshed every few hours, so use Wi-Fi.'
+	String get size => 'A national guide can be tens of megabytes. It is downloaded here and refreshed every few hours, so use Wi-Fi.';
 
-	/// en: 'Brave charges per search, with a monthly credit, and asks for a card to issue a key. Each What's on lookup is one search, and checking the key here is one too.'
-	String get cost => 'Brave charges per search, with a monthly credit, and asks for a card to issue a key. Each What\'s on lookup is one search, and checking the key here is one too.';
-
-	/// en: 'Check and save'
-	String get save => 'Check and save';
+	/// en: 'Check and add'
+	String get add => 'Check and add';
 
 	/// en: 'Checking…'
 	String get checking => 'Checking…';
 
-	/// en: 'Brave Search key saved.'
-	String get saved => 'Brave Search key saved.';
-
 	/// en: 'Remove'
 	String get remove => 'Remove';
 
-	/// en: 'Your AI provider is Google Gemini, so What's on searches Google itself and this key is not used.'
-	String get gemini => 'Your AI provider is Google Gemini, so What\'s on searches Google itself and this key is not used.';
+	/// en: 'From your TV guide'
+	String get credit => 'From your TV guide';
+
+	/// en: 'From your TV guide'
+	String get fromYourGuide => 'From your TV guide';
+
+	/// en: 'Read from your TV guide at {time}. Guides change; check before relying on a time.'
+	String lookedUp({required Object time}) => 'Read from your TV guide at ${time}. Guides change; check before relying on a time.';
+
+	/// en: 'ON YOUR CHANNELS (CHOSEN BY AI)'
+	String get onYourChannelsAi => 'ON YOUR CHANNELS (CHOSEN BY AI)';
+
+	late final Translations$whatsOn$guide$errors$en errors = Translations$whatsOn$guide$errors$en.internal(_root);
 }
 
 // Path: settings.about
@@ -2261,8 +2248,8 @@ class Translations$settings$ai$en {
 	/// en: 'What it may send'
 	String get maySend => 'What it may send';
 
-	/// en: 'This provider is on your own network, so nothing reaches a third party and no consent is needed. What's on is the exception: it always sends your search to Brave.'
-	String get localNoConsent => 'This provider is on your own network, so nothing reaches a third party and no consent is needed. What\'s on is the exception: it always sends your search to Brave.';
+	/// en: 'This provider is on your own network, so nothing reaches a third party and no consent is needed.'
+	String get localNoConsent => 'This provider is on your own network, so nothing reaches a third party and no consent is needed.';
 
 	/// en: 'Sends to {provider}: {sends}'
 	String sendsTo({required Object provider, required Object sends}) => 'Sends to ${provider}: ${sends}';
@@ -2278,6 +2265,8 @@ class Translations$settings$ai$en {
 
 	/// en: 'Allow'
 	String get allow => 'Allow';
+
+	late final Translations$settings$ai$backups$en backups = Translations$settings$ai$backups$en.internal(_root);
 }
 
 // Path: settings.appearance
@@ -3451,6 +3440,33 @@ class Translations$seerr$errors$en {
 	String get alreadyRequested => 'That has already been requested.';
 }
 
+// Path: whatsOn.guide.errors
+class Translations$whatsOn$guide$errors$en {
+	Translations$whatsOn$guide$errors$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'That is not a web address.'
+	String get badAddress => 'That is not a web address.';
+
+	/// en: 'That guide is already added.'
+	String get alreadyAdded => 'That guide is already added.';
+
+	/// en: 'You can add {n} guides at most.'
+	String tooMany({required Object n}) => 'You can add ${n} guides at most.';
+
+	/// en: 'Couldn't reach that address. Check it and your connection.'
+	String get unreachable => 'Couldn\'t reach that address. Check it and your connection.';
+
+	/// en: 'That address answered with an error (HTTP {status}).'
+	String status({required Object status}) => 'That address answered with an error (HTTP ${status}).';
+
+	/// en: 'That address does not look like an XMLTV guide.'
+	String get notAGuide => 'That address does not look like an XMLTV guide.';
+}
+
 // Path: settings.metadata.errors
 class Translations$settings$metadata$errors$en {
 	Translations$settings$metadata$errors$en.internal(this._root);
@@ -3467,6 +3483,27 @@ class Translations$settings$metadata$errors$en {
 
 	/// en: 'Could not reach TMDB ({type}).'
 	String unreachable({required Object type}) => 'Could not reach TMDB (${type}).';
+}
+
+// Path: settings.ai.backups
+class Translations$settings$ai$backups$en {
+	Translations$settings$ai$backups$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Backup providers'
+	String get title => 'Backup providers';
+
+	/// en: 'If your main provider does not answer, because it is rate limited or slow, the next one here is tried, in order. Allowing a feature allows it for every provider in the list, and the dialog names them all.'
+	String get intro => 'If your main provider does not answer, because it is rate limited or slow, the next one here is tried, in order. Allowing a feature allows it for every provider in the list, and the dialog names them all.';
+
+	/// en: 'Remove'
+	String get remove => 'Remove';
+
+	/// en: 'Add a backup provider'
+	String get add => 'Add a backup provider';
 }
 
 // Path: settings.appearance.palette
@@ -3714,7 +3751,7 @@ extension on Translations {
 			'ai.search.partsFailed' => ({required Object failed, required Object parts}) => '${failed} of ${parts} parts could not be searched, so some of your library was not looked at. The provider may be limiting requests',
 			'ai.presetOther' => 'Other',
 			'ai.hintOpenRouter' => 'Model ids are listed at openrouter.ai/models. Free ones end in ":free".',
-			'ai.hintGemini' => 'Get a key from Google AI Studio and type the name of a model from its list. With Gemini, What\'s on searches Google itself and needs no Brave key.',
+			'ai.hintGemini' => 'Get a key from Google AI Studio and type the name of a model from its list. With Gemini, What\'s on can search Google itself when no TV guide is added.',
 			'ai.hintOllama' => 'Use your computer\'s address on this network, for example http://192.168.1.20:11434/v1. Nothing leaves your network.',
 			'ai.hintCustom' => 'Any service that speaks the OpenAI chat format.',
 			'ai.feature.naturalSearch' => 'Natural-language search',
@@ -3724,7 +3761,7 @@ extension on Translations {
 			'ai.feature.recommendationsSends' => 'The films you watched recently, and the titles and years of what you have not watched yet in your library.',
 			'ai.feature.recommendationsTiming' => 'Picks are prepared in the background shortly after the app opens, but only when what you watched has changed or they are over a day old, so it is not a request on every launch.',
 			'ai.feature.whatsOn' => 'What\'s on',
-			'ai.feature.whatsOnSends' => 'Your search text, which is searched on the web: by Google within the same request when Gemini is your provider, otherwise first by Brave Search, whose results then go with your search text to the provider. Nothing about your channels or sources.',
+			'ai.feature.whatsOnSends' => 'The names of channels in your TV guide, and of your own channels that might match them, so it can choose which of yours carry them. With Gemini and no guide added, also your search text, which Google searches. Nothing else about your channels or sources.',
 			'ai.errors.ranOutThinking' => 'The model ran out of reply space while thinking and never gave an answer. A model that does not "think" first will work better.',
 			'ai.errors.empty' => 'The model sent back an empty answer.',
 			'ai.errors.rejectedKey' => ({required Object suffix}) => 'The provider rejected that key${suffix}.',
@@ -3743,6 +3780,8 @@ extension on Translations {
 			'ai.errors.searchFailed' => 'The search failed.',
 			'ai.errors.noSignal' => 'Watch a film first, so there is something to base picks on.',
 			'ai.errors.noPicks' => 'The model did not pick anything this time.',
+			'ai.errors.tooManyBackups' => ({required Object n}) => 'You can have ${n} backup providers at most.',
+			'ai.errors.alreadyAdded' => 'That provider and model is already set up.',
 			'ai.consentTitle' => ({required Object provider}) => 'Send data to ${provider}?',
 			'ai.consentBody' => ({required Object feature, required Object provider, required Object sends}) => '${feature} will send this to ${provider}: ${sends}',
 			'ai.consentTail' => 'It goes straight from this device to them, never through us. You can switch this off again in Settings, AI features.',
@@ -3776,8 +3815,8 @@ extension on Translations {
 			'search.askAi' => 'Ask AI',
 			'search.becauseYouWatched' => 'Because you watched ',
 			'whatsOn.chip' => 'What\'s on',
-			'whatsOn.searching' => 'Searching the web…',
-			'whatsOn.nothingFound' => ({required Object query}) => 'Nothing came up online for "${query}".',
+			'whatsOn.searching' => 'Looking it up…',
+			'whatsOn.nothingFound' => ({required Object query}) => 'Nothing came up for "${query}".',
 			'whatsOn.noTimes' => ({required Object query}) => 'Pages came up for "${query}", but none gave a time and a network for an upcoming airing.',
 			'whatsOn.why.unreadable' => 'The AI\'s reply could not be read.',
 			'whatsOn.why.noneListed' => 'The AI found no upcoming airing with a time and a network on those pages.',
@@ -3793,32 +3832,31 @@ extension on Translations {
 			'whatsOn.foundOn' => ({required Object site}) => 'Found on ${site}',
 			'whatsOn.onYourChannels' => 'ON YOUR CHANNELS',
 			'whatsOn.noBrowser' => 'Couldn\'t open a browser for that page.',
-			'whatsOn.poweredBy' => 'Search by Brave',
 			'whatsOn.groundedBy' => 'Searched with Google',
 			'whatsOn.startedAgo' => ({required Object n}) => 'started ${n} min ago',
 			'whatsOn.mayBeOver' => ({required Object n}) => 'started ${n} min ago, may be over',
 			'whatsOn.inMinutes' => ({required Object n}) => 'in ${n} min',
 			'whatsOn.inHours' => ({required Object n}) => 'in ${n} h',
 			'whatsOn.inDays' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'in ${n} day', other: 'in ${n} days', ), 
-			'whatsOn.errors.badKey' => 'Brave rejected that key. Check it in Settings, AI features.',
-			'whatsOn.errors.noCredit' => 'Your Brave Search plan is out of credit.',
-			'whatsOn.errors.rateLimited' => 'Brave is limiting requests right now. Try again in a minute.',
-			'whatsOn.errors.searchDown' => 'Brave Search is having trouble. Try again later.',
-			'whatsOn.errors.timeout' => 'Brave Search took too long to answer.',
-			'whatsOn.errors.unreachable' => 'Couldn\'t reach Brave Search. Check your connection.',
-			'whatsOn.errors.noKey' => 'Enter a key first.',
-			'whatsOn.errors.notSetUp' => 'What\'s on needs a Brave Search key and an AI provider in Settings, AI features.',
+			'whatsOn.errors.notSetUp' => 'What\'s on needs a TV guide address, or Google Gemini as your AI provider, in Settings, AI features.',
 			'whatsOn.errors.notAllowed' => 'What\'s on is switched off in Settings, AI features.',
-			'whatsOn.settings.title' => 'Web search for What\'s on',
-			'whatsOn.settings.intro' => 'What\'s on finds when a game or show airs and which network has it. It searches the web with your own Brave Search API key, then your AI provider reads the pages it finds.',
-			'whatsOn.settings.needsAi' => 'It also needs an AI provider, set up above.',
-			'whatsOn.settings.keyLabel' => 'Brave Search API key',
-			'whatsOn.settings.cost' => 'Brave charges per search, with a monthly credit, and asks for a card to issue a key. Each What\'s on lookup is one search, and checking the key here is one too.',
-			'whatsOn.settings.save' => 'Check and save',
-			'whatsOn.settings.checking' => 'Checking…',
-			'whatsOn.settings.saved' => 'Brave Search key saved.',
-			'whatsOn.settings.remove' => 'Remove',
-			'whatsOn.settings.gemini' => 'Your AI provider is Google Gemini, so What\'s on searches Google itself and this key is not used.',
+			'whatsOn.guide.title' => 'TV guide for What\'s on',
+			'whatsOn.guide.intro' => 'What\'s on reads upcoming airings from an XMLTV guide you add (a .xml or .xml.gz address). The app does not supply one. Times come from the guide, and the search runs on this device.',
+			'whatsOn.guide.addressLabel' => 'Guide address',
+			'whatsOn.guide.size' => 'A national guide can be tens of megabytes. It is downloaded here and refreshed every few hours, so use Wi-Fi.',
+			'whatsOn.guide.add' => 'Check and add',
+			'whatsOn.guide.checking' => 'Checking…',
+			'whatsOn.guide.remove' => 'Remove',
+			'whatsOn.guide.credit' => 'From your TV guide',
+			'whatsOn.guide.fromYourGuide' => 'From your TV guide',
+			'whatsOn.guide.lookedUp' => ({required Object time}) => 'Read from your TV guide at ${time}. Guides change; check before relying on a time.',
+			'whatsOn.guide.onYourChannelsAi' => 'ON YOUR CHANNELS (CHOSEN BY AI)',
+			'whatsOn.guide.errors.badAddress' => 'That is not a web address.',
+			'whatsOn.guide.errors.alreadyAdded' => 'That guide is already added.',
+			'whatsOn.guide.errors.tooMany' => ({required Object n}) => 'You can add ${n} guides at most.',
+			'whatsOn.guide.errors.unreachable' => 'Couldn\'t reach that address. Check it and your connection.',
+			'whatsOn.guide.errors.status' => ({required Object status}) => 'That address answered with an error (HTTP ${status}).',
+			'whatsOn.guide.errors.notAGuide' => 'That address does not look like an XMLTV guide.',
 			'settings.about.versionLoading' => 'Version …',
 			'settings.about.version' => ({required Object version, required Object build}) => 'Version ${version} (${build})',
 			'settings.about.privacyPolicy' => 'Privacy policy',
@@ -3874,12 +3912,16 @@ extension on Translations {
 			'settings.ai.keySaved' => 'Key saved',
 			'settings.ai.remove' => 'Remove provider',
 			'settings.ai.maySend' => 'What it may send',
-			'settings.ai.localNoConsent' => 'This provider is on your own network, so nothing reaches a third party and no consent is needed. What\'s on is the exception: it always sends your search to Brave.',
+			'settings.ai.localNoConsent' => 'This provider is on your own network, so nothing reaches a third party and no consent is needed.',
 			'settings.ai.sendsTo' => ({required Object provider, required Object sends}) => 'Sends to ${provider}: ${sends}',
 			'settings.ai.allowedOn' => ({required Object date}) => 'Allowed on ${date}',
 			'settings.ai.notAllowed' => 'Not allowed yet. You will be asked the first time.',
 			'settings.ai.switchOff' => 'Switch off',
 			'settings.ai.allow' => 'Allow',
+			'settings.ai.backups.title' => 'Backup providers',
+			'settings.ai.backups.intro' => 'If your main provider does not answer, because it is rate limited or slow, the next one here is tried, in order. Allowing a feature allows it for every provider in the list, and the dialog names them all.',
+			'settings.ai.backups.remove' => 'Remove',
+			'settings.ai.backups.add' => 'Add a backup provider',
 			'settings.appearance.palette.system' => 'System',
 			'settings.appearance.palette.midnight' => 'Midnight',
 			'settings.appearance.palette.slate' => 'Slate',
@@ -4008,13 +4050,13 @@ extension on Translations {
 			'local.onDevice' => 'On this device',
 			'local.noVideos' => 'No videos found on this device.',
 			'local.addFolderShort' => 'Add a folder',
+			_ => null,
+		} ?? switch (path) {
 			'local.addShareShort' => 'Add a share',
 			'local.scanDevice' => 'Scan this device',
 			'local.forgetFolder' => 'Forget this folder',
 			'local.folder' => 'Folder',
 			'local.safUnreadable' => ({required Object error}) => 'This folder is no longer readable. Android may have dropped the permission, so remove it and pick it again.\n\n${error}',
-			_ => null,
-		} ?? switch (path) {
 			'local.safEmpty' => 'No videos or subfolders here.',
 			'smb.connectFailed' => ({required Object error}) => 'Could not connect: ${error}',
 			'smb.title' => 'Add a network share',

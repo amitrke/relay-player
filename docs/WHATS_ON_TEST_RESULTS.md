@@ -1,5 +1,13 @@
 # What's on (#50): test results, 2026-11-28
 
+> **Superseded 2026-11-29.** The Brave Search path tested here was removed
+> from the app: with a free model it listed nothing for 10 of 12 queries
+> (`tool/whats_on_eval.py`), and it needed a paid key. What's on now reads an
+> XMLTV guide the person adds, and a model only picks channels
+> (architecture.md §21.6, top note). The findings below are kept as they
+> were; those about Brave (11, 12 and the Brave rows of the checklist) no
+> longer apply.
+
 First test of the What's on lookup (architecture.md §21.6, issue #50). Static
 checks and the automated suite, edge-case probing of the parsing and channel
 matching, then a manual pass on Windows with a real Brave key and a real AI

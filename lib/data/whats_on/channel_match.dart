@@ -139,3 +139,64 @@ bool _startsAtWord(List<String> words, String joined, String prefix) {
   }
   return false;
 }
+
+/// The channels in [channels] worth offering a model as possible matches for
+/// [guideName], best first, at most [limit].
+///
+/// A guide names a channel one way ("US - NBC WHIZ Zanesville OH") and an IPTV
+/// list another ("WHIZ-DT"), so the exact rules of [matchChannels] miss most
+/// of them: in the 2026-11-29 eval the on-device matcher found none of the
+/// local stations and 9 of 11 national channels, while a free model given a
+/// shortlist found every one. This only narrows the list so the request stays
+/// small (a provider's list can run to tens of thousands of channels); the
+/// model decides. A channel is a candidate when it shares a word with the
+/// guide's name, or one name contains the other once spaces are closed up, and
+/// candidates are ordered by word overlap blended with letter-pair similarity.
+List<T> shortlistChannels<T>(
+  String guideName,
+  List<T> channels,
+  String Function(T) nameOf, {
+  int limit = 15,
+}) {
+  final guide = nameWords(guideName);
+  if (guide.isEmpty) return const [];
+  final guideSet = guide.toSet();
+  final guideJoined = guide.join();
+  final scored = <(double, T)>[];
+  for (final c in channels) {
+    final words = nameWords(nameOf(c));
+    if (words.isEmpty) continue;
+    final joined = words.join();
+    final shares =
+        words.any(guideSet.contains) ||
+        guideJoined.contains(joined) ||
+        joined.contains(guideJoined);
+    if (!shares) continue;
+    final set = words.toSet();
+    final inter = set.intersection(guideSet).length;
+    final jaccard = inter / (set.length + guideSet.length - inter);
+    scored.add((0.6 * jaccard + 0.4 * _dice(guideJoined, joined), c));
+  }
+  scored.sort((a, b) => b.$1.compareTo(a.$1));
+  return [for (final s in scored.take(limit)) s.$2];
+}
+
+/// Sørensen-Dice similarity of two strings' letter pairs, 0 to 1.
+double _dice(String a, String b) {
+  if (a.length < 2 || b.length < 2) return a == b ? 1 : 0;
+  final pairs = <String, int>{};
+  for (var i = 0; i < a.length - 1; i++) {
+    final p = a.substring(i, i + 2);
+    pairs[p] = (pairs[p] ?? 0) + 1;
+  }
+  var hits = 0;
+  for (var i = 0; i < b.length - 1; i++) {
+    final p = b.substring(i, i + 2);
+    final n = pairs[p] ?? 0;
+    if (n > 0) {
+      pairs[p] = n - 1;
+      hits++;
+    }
+  }
+  return 2 * hits / (a.length + b.length - 2);
+}
