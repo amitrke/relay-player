@@ -104,7 +104,8 @@ class PlayerScreen extends ConsumerStatefulWidget {
         safName = null,
         safSize = 0,
         smbShareId = null,
-        smbPath = null;
+        smbPath = null,
+        liveName = null;
 
   /// A live channel is addressed by account and stream id, never by URL.
   ///
@@ -115,6 +116,7 @@ class PlayerScreen extends ConsumerStatefulWidget {
     super.key,
     required String this.accountId,
     required String this.streamId,
+    this.liveName,
   })  : serverId = null,
         ratingKey = null,
         fromStart = false,
@@ -143,7 +145,8 @@ class PlayerScreen extends ConsumerStatefulWidget {
         safName = null,
         safSize = 0,
         smbShareId = null,
-        smbPath = null;
+        smbPath = null,
+        liveName = null;
 
   /// A panel series episode. §4 streams these from `/series/...`, a different
   /// path from films, so the two cannot share one route.
@@ -161,7 +164,8 @@ class PlayerScreen extends ConsumerStatefulWidget {
         safName = null,
         safSize = 0,
         smbShareId = null,
-        smbPath = null;
+        smbPath = null,
+        liveName = null;
 
   /// A video on this device, addressed by its MediaStore id.
   ///
@@ -180,7 +184,8 @@ class PlayerScreen extends ConsumerStatefulWidget {
         safSize = 0,
         smbShareId = null,
         smbPath = null,
-        kind = XtreamStreamKind.live;
+        kind = XtreamStreamKind.live,
+        liveName = null;
 
   /// A file inside a folder the user granted through SAF.
   /// A file on a network share. Like live TV, addressed by id and path rather
@@ -199,7 +204,8 @@ class PlayerScreen extends ConsumerStatefulWidget {
         safUri = null,
         safName = null,
         safSize = 0,
-        kind = XtreamStreamKind.live;
+        kind = XtreamStreamKind.live,
+        liveName = null;
 
   const PlayerScreen.saf({
     super.key,
@@ -217,7 +223,8 @@ class PlayerScreen extends ConsumerStatefulWidget {
         accountId = null,
         streamId = null,
         assetId = null,
-        kind = XtreamStreamKind.live;
+        kind = XtreamStreamKind.live,
+        liveName = null;
 
   final String? serverId;
   final String? ratingKey;
@@ -249,6 +256,11 @@ class PlayerScreen extends ConsumerStatefulWidget {
   final String? smbPath;
 
   final XtreamStreamKind kind;
+
+  /// A live channel's name, for one opened from outside the chosen
+  /// categories: the channel picker's play button (#48), where the channel
+  /// may not be kept yet and so is not in the list the title is read from.
+  final String? liveName;
 
   @override
   ConsumerState<PlayerScreen> createState() => _PlayerScreenState();
@@ -579,7 +591,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       final format = await ref.read(xtreamLiveFormatProvider(account).future);
       return _Playable(
         url: client.liveStreamUrl(widget.streamId!, ext: format),
-        title: channel?.name ?? tr.player.untitledLive,
+        title: channel?.name ?? widget.liveName ?? tr.player.untitledLive,
         live: true,
       );
     }

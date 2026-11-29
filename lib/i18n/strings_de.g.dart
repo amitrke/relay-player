@@ -1397,6 +1397,10 @@ class _Translations$xtream$check$de extends Translations$xtream$check$en {
 	@override String get noPicture => 'Kein Bild';
 	@override String get failed => 'Fehler';
 	@override String get ended => 'Abgebrochen';
+	@override String get showAll => 'Alle';
+	@override String get showWorking => 'Gehen';
+	@override String get showFailed => 'Gehen nicht';
+	@override String play({required Object name}) => '${name} abspielen';
 }
 
 // Path: xtream.hidden
@@ -2313,6 +2317,10 @@ extension on TranslationsDe {
 			'xtream.check.noPicture' => 'Kein Bild',
 			'xtream.check.failed' => 'Fehler',
 			'xtream.check.ended' => 'Abgebrochen',
+			'xtream.check.showAll' => 'Alle',
+			'xtream.check.showWorking' => 'Gehen',
+			'xtream.check.showFailed' => 'Gehen nicht',
+			'xtream.check.play' => ({required Object name}) => '${name} abspielen',
 			'xtream.hidden.title' => 'Wörter ausblenden',
 			'xtream.hidden.explain' => 'Eine Kategorie oder ein Sender, der eines dieser Wörter als ganzes Wort enthält, wird aus den Listen ausgelassen. „UK“ blendet „UK News“ aus, aber nicht „Ukraine“. Füge eine Wortgruppe wie „south indian“ hinzu, um sie als Ganzes auszublenden. Groß- und Kleinschreibung spielt keine Rolle.',
 			'xtream.hidden.hint' => 'Ein Land, eine Sprache, ein Wort',

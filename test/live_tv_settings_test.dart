@@ -8,6 +8,7 @@ import 'package:relay_player/core/theme/relay_tokens.dart';
 import 'package:relay_player/data/xtream/xtream_account_store.dart';
 import 'package:relay_player/data/xtream/xtream_client.dart';
 import 'package:relay_player/features/advanced_sources/category_picker_screen.dart';
+import 'package:relay_player/features/advanced_sources/channel_checker.dart';
 import 'package:relay_player/features/advanced_sources/channel_picker_screen.dart';
 import 'package:relay_player/features/advanced_sources/hidden_words_controller.dart';
 import 'package:relay_player/features/advanced_sources/xtream_controller.dart';
@@ -142,6 +143,14 @@ void main() {
             ),
           ),
           GoRoute(
+            path: '/live/:accountId/:streamId',
+            builder: (_, state) => Scaffold(
+              body: Text(
+                'playing ${state.pathParameters['streamId']} ${state.extra}',
+              ),
+            ),
+          ),
+          GoRoute(
             path: '/advanced/xtream/:accountId/channels/:categoryId',
             builder: (_, state) => ChannelPickerScreen(
               accountId: state.pathParameters['accountId']!,
@@ -250,6 +259,54 @@ void main() {
       expect(saved.single.liveChannelPicks, {
         '4': ['42'],
       });
+    });
+
+    testWidgets('after a check, the list can show only working or only '
+        'failed channels, and a channel can be played to confirm it', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tester.tap(find.text('DE'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(tr.xtream.picker.channels).last);
+      await tester.pumpAndSettle();
+      expect(
+        find.text(tr.xtream.check.showWorking),
+        findsNothing,
+        reason: 'no filter before anything is checked',
+      );
+
+      // Results as a run would leave them.
+      final checks = ProviderScope.containerOf(
+        tester.element(find.byType(ChannelPickerScreen)),
+      ).read(channelChecksProvider.notifier);
+      checks.record(
+        'a',
+        '41',
+        const ChannelCheck.failed(ChannelFailure.timeout),
+      );
+      checks.record(
+        'a',
+        '42',
+        const ChannelCheck.working(Duration(seconds: 3)),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(tr.xtream.check.showWorking));
+      await tester.pumpAndSettle();
+      expect(find.text('News for Kids'), findsOneWidget);
+      expect(find.text('Cartoon Hour'), findsNothing);
+
+      await tester.tap(find.text(tr.xtream.check.showFailed));
+      await tester.pumpAndSettle();
+      expect(find.text('Cartoon Hour'), findsOneWidget);
+      expect(find.text('News for Kids'), findsNothing);
+
+      await tester.tap(
+        find.byTooltip(tr.xtream.check.play(name: 'Cartoon Hour')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('playing 41 Cartoon Hour'), findsOneWidget);
     });
 
     testWidgets('opening a channel list and backing out unchanged changes '

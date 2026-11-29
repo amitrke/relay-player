@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/relay_theme.dart';
 import '../../core/theme/relay_widgets.dart';
@@ -64,6 +65,14 @@ class ChannelPickerArgs {
 /// **Check channels (#48).** Plays each channel in turn, with the one being
 /// tried shown small above the list, and marks which ones gave a picture; see
 /// channel_checker.dart for how that respects §4's one connection.
+///
+/// **Looking at the results (#48, 2026-11-28).** Once anything has been
+/// checked, *All / Working / Not working* above the list narrows it to one
+/// kind of result, and Check then runs over what is shown, so a second look
+/// at only the failures is one tap. Each row also has a play button that
+/// opens the channel in the player, so a verdict can be confirmed by eye
+/// rather than taken on trust. It is off while a check runs: the check holds
+/// the line's one connection (§4), and the player would need it too.
 class ChannelPickerScreen extends ConsumerStatefulWidget {
   const ChannelPickerScreen({
     super.key,
@@ -103,6 +112,9 @@ class _ChannelPickerScreenState extends ConsumerState<ChannelPickerScreen> {
   int _checkingIndex = 0;
   int _checkingOf = 0;
   late final AppLifecycleListener _lifecycle;
+
+  /// Which results the list shows. Offered once anything has been checked.
+  _ResultFilter _filter = _ResultFilter.all;
 
   @override
   void initState() {
@@ -187,6 +199,29 @@ class _ChannelPickerScreenState extends ConsumerState<ChannelPickerScreen> {
       return const [];
     }
     return _picked.isEmpty ? null : _picked.toList();
+  }
+
+  Widget _filterRow() {
+    final f = RelayLayout.of(context);
+    Widget chip(_ResultFilter value, String label) => Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: _Chip(
+        label: label,
+        on: _filter == value,
+        onTap: () => setState(() => _filter = value),
+      ),
+    );
+    return Padding(
+      padding: RelayLayout.pagePadding(f).copyWith(top: 4, bottom: 4),
+      child: Wrap(
+        runSpacing: 8,
+        children: [
+          chip(_ResultFilter.all, tr.xtream.check.showAll),
+          chip(_ResultFilter.working, tr.xtream.check.showWorking),
+          chip(_ResultFilter.failed, tr.xtream.check.showFailed),
+        ],
+      ),
+    );
   }
 
   /// The channel being tried, small, with where the run has got to.
@@ -374,9 +409,18 @@ class _ChannelPickerScreenState extends ConsumerState<ChannelPickerScreen> {
                   ];
             // Sorted by result only once a run is over: rows moving under a
             // remote's focus while it runs would lose the viewer's place.
-            final shown = _checker == null
+            final sorted = _checker == null
                 ? sortByHealth(matching, _checkOf)
                 : matching;
+            final anyChecked = all.any((c) => _checkOf(c) != null);
+            final shown = !anyChecked || _filter == _ResultFilter.all
+                ? sorted
+                : [
+                    for (final c in sorted)
+                      if (_checkOf(c)?.works ==
+                          (_filter == _ResultFilter.working))
+                        c,
+                  ];
             final working = [
               for (final c in all)
                 if (_checkOf(c)?.works ?? false) c,
@@ -460,7 +504,11 @@ class _ChannelPickerScreenState extends ConsumerState<ChannelPickerScreen> {
                 Padding(
                   padding: RelayLayout.pagePadding(f)
                       .copyWith(top: 0, bottom: 4),
-                  child: Row(
+                  child: Wrap(
+                    // Wraps on a phone: with Check and Keep beside Select all and
+                    // Clear the row is wider than a narrow screen.
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [
                       _Chip(
                         label: _query.isEmpty
@@ -477,7 +525,6 @@ class _ChannelPickerScreenState extends ConsumerState<ChannelPickerScreen> {
                           _changed = true;
                         }),
                       ),
-                      const SizedBox(width: 8),
                       _Chip(
                         label: _query.isEmpty
                             ? tr.xtream.channels.clear
@@ -494,7 +541,6 @@ class _ChannelPickerScreenState extends ConsumerState<ChannelPickerScreen> {
                           _changed = true;
                         }),
                       ),
-                      const SizedBox(width: 8),
                       // Checks what is shown, so a search narrows the run.
                       _Chip(
                         label: _checker != null
@@ -507,7 +553,6 @@ class _ChannelPickerScreenState extends ConsumerState<ChannelPickerScreen> {
                                   : unawaited(_check(account, shown)),
                       ),
                       if (_checker == null && working.isNotEmpty) ...[
-                        const SizedBox(width: 8),
                         _Chip(
                           label: tr.xtream.check.keepWorking(n: working.length),
                           onTap: () => setState(() {
@@ -520,6 +565,7 @@ class _ChannelPickerScreenState extends ConsumerState<ChannelPickerScreen> {
                     ],
                   ),
                 ),
+                if (anyChecked) _filterRow(),
                 if (_checker != null) _preview(),
                 Expanded(
                   child: shown.isEmpty
@@ -539,51 +585,73 @@ class _ChannelPickerScreenState extends ConsumerState<ChannelPickerScreen> {
                             final c = shown[i];
                             final on = _whole || _picked.contains(c.streamId);
                             final check = _checkOf(c);
+                            // The toggle and the play button are siblings,
+                            // as in the category list, so a remote reaches
+                            // each on its own with Right.
                             return Padding(
                               padding: const EdgeInsets.symmetric(vertical: 2),
-                              child: RelayTappable(
-                                borderRadius: 10,
-                                onTap: () => _toggle(c, all),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 12,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        on
-                                            ? Icons.check_box
-                                            : Icons.check_box_outline_blank,
-                                        color: on ? t.accent : t.inkDim,
-                                      ),
-                                      const SizedBox(width: 14),
-                                      Expanded(
-                                        child: Text(
-                                          c.name,
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            color: check?.works == false
-                                                ? t.inkDim
-                                                : t.ink,
-                                            fontSize: RelayLayout.bodySize(f),
-                                          ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: RelayTappable(
+                                      borderRadius: 10,
+                                      onTap: () => _toggle(c, all),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                          vertical: 12,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              on
+                                                  ? Icons.check_box
+                                                  : Icons
+                                                        .check_box_outline_blank,
+                                              color: on ? t.accent : t.inkDim,
+                                            ),
+                                            const SizedBox(width: 14),
+                                            Expanded(
+                                              child: Text(
+                                                c.name,
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  color: check?.works == false
+                                                      ? t.inkDim
+                                                      : t.ink,
+                                                  fontSize:
+                                                      RelayLayout.bodySize(f),
+                                                ),
+                                              ),
+                                            ),
+                                            if (identical(c, _checking))
+                                              SizedBox.square(
+                                                dimension: 16,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                      color: t.accent,
+                                                    ),
+                                              )
+                                            else if (check != null)
+                                              _Health(check: check),
+                                          ],
                                         ),
                                       ),
-                                      if (identical(c, _checking))
-                                        SizedBox.square(
-                                          dimension: 16,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: t.accent,
-                                          ),
-                                        )
-                                      else if (check != null)
-                                        _Health(check: check),
-                                    ],
+                                    ),
                                   ),
-                                ),
+                                  const SizedBox(width: 4),
+                                  _PlayButton(
+                                    name: c.name,
+                                    onTap: _checker != null
+                                        ? null
+                                        : () => context.push(
+                                            '/live/${account.id}/${c.streamId}',
+                                            extra: c.name,
+                                          ),
+                                  ),
+                                ],
                               ),
                             );
                           },
@@ -647,10 +715,43 @@ class _Health extends StatelessWidget {
   }
 }
 
+/// Which results the list shows.
+enum _ResultFilter { all, working, failed }
+
+/// Opens a channel in the player, to see for oneself what the check said.
+/// Disabled (null [onTap]) while a check holds the connection.
+class _PlayButton extends StatelessWidget {
+  const _PlayButton({required this.name, required this.onTap});
+
+  final String name;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = RelayTheme.of(context);
+    final icon = Padding(
+      padding: const EdgeInsets.all(10),
+      child: Icon(
+        Icons.play_circle_outline,
+        color: onTap == null ? t.line : t.accent,
+      ),
+    );
+    return Tooltip(
+      message: tr.xtream.check.play(name: name),
+      child: onTap == null
+          ? Semantics(enabled: false, child: icon)
+          : RelayTappable(borderRadius: 22, onTap: onTap!, child: icon),
+    );
+  }
+}
+
 class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.onTap});
+  const _Chip({required this.label, required this.onTap, this.on = false});
 
   final String label;
+
+  /// Drawn as selected: the result filter's current choice.
+  final bool on;
 
   /// Null makes it a plain label: the "3 of 120" count.
   final VoidCallback? onTap;
@@ -663,9 +764,9 @@ class _Chip extends StatelessWidget {
     final body = Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
       decoration: BoxDecoration(
-        color: t.surface,
+        color: on ? t.accent.withValues(alpha: 0.18) : t.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: t.line),
+        border: Border.all(color: on ? t.accent : t.line),
       ),
       child: Text(
         label,
@@ -677,6 +778,9 @@ class _Chip extends StatelessWidget {
       ),
     );
     if (onTap == null) return body;
-    return RelayTappable(borderRadius: 20, onTap: onTap!, child: body);
+    return Semantics(
+      selected: on,
+      child: RelayTappable(borderRadius: 20, onTap: onTap!, child: body),
+    );
   }
 }

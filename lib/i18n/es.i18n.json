@@ -732,7 +732,11 @@
       "works": "Funciona · {seconds} s",
       "noPicture": "Sin imagen",
       "failed": "Error",
-      "ended": "Se detuvo"
+      "ended": "Se detuvo",
+      "showAll": "Todos",
+      "showWorking": "Funcionan",
+      "showFailed": "No funcionan",
+      "play": "Reproducir {name}"
     },
     "hidden": {
       "title": "Ocultar palabras",

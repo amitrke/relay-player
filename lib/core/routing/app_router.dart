@@ -156,8 +156,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
-        // The end of setting up a subscription, and Settings' way in to
-        // adjust one: Live TV, Movies, Series and Never show together.
+        // The end of setting up a subscription: Live TV, Movies, Series and
+        // Never show together. Settings linked here as "What you see" until
+        // 2026-11-28 (#48, xtream_accounts_pane.dart).
         path: '/advanced/xtream/:accountId/review',
         builder: (_, state) => SetupReviewScreen(
           accountId: state.pathParameters['accountId']!,
@@ -219,6 +220,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => PlayerScreen.live(
           accountId: state.pathParameters['accountId']!,
           streamId: state.pathParameters['streamId']!,
+          // The channel's name, when the caller has it and the player might
+          // not (the channel picker's play button).
+          liveName: state.extra is String ? state.extra! as String : null,
         ),
       ),
       GoRoute(

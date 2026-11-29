@@ -1397,6 +1397,10 @@ class _Translations$xtream$check$es extends Translations$xtream$check$en {
 	@override String get noPicture => 'Sin imagen';
 	@override String get failed => 'Error';
 	@override String get ended => 'Se detuvo';
+	@override String get showAll => 'Todos';
+	@override String get showWorking => 'Funcionan';
+	@override String get showFailed => 'No funcionan';
+	@override String play({required Object name}) => 'Reproducir ${name}';
 }
 
 // Path: xtream.hidden
@@ -2313,6 +2317,10 @@ extension on TranslationsEs {
 			'xtream.check.noPicture' => 'Sin imagen',
 			'xtream.check.failed' => 'Error',
 			'xtream.check.ended' => 'Se detuvo',
+			'xtream.check.showAll' => 'Todos',
+			'xtream.check.showWorking' => 'Funcionan',
+			'xtream.check.showFailed' => 'No funcionan',
+			'xtream.check.play' => ({required Object name}) => 'Reproducir ${name}',
 			'xtream.hidden.title' => 'Ocultar palabras',
 			'xtream.hidden.explain' => 'Las categorías o canales que contengan cualquiera de estas como palabra completa quedan fuera de las listas. «UK» oculta «UK News» pero no «Ukraine». Añade una frase como «south indian» para ocultarla como un todo. No distingue mayúsculas.',
 			'xtream.hidden.hint' => 'Un país, un idioma, una palabra',

@@ -732,7 +732,11 @@
       "works": "Works · {seconds} s",
       "noPicture": "No picture",
       "failed": "Failed",
-      "ended": "Stopped"
+      "ended": "Stopped",
+      "showAll": "All",
+      "showWorking": "Working",
+      "showFailed": "Not working",
+      "play": "Play {name}"
     },
     "hidden": {
       "title": "Hide words",

@@ -732,7 +732,11 @@
       "works": "Marche · {seconds} s",
       "noPicture": "Pas d'image",
       "failed": "Échec",
-      "ended": "Arrêtée"
+      "ended": "Arrêtée",
+      "showAll": "Toutes",
+      "showWorking": "Marchent",
+      "showFailed": "Ne marchent pas",
+      "play": "Lire {name}"
     },
     "hidden": {
       "title": "Masquer des mots",

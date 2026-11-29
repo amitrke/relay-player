@@ -2663,6 +2663,18 @@ class Translations$xtream$check$en {
 
 	/// en: 'Stopped'
 	String get ended => 'Stopped';
+
+	/// en: 'All'
+	String get showAll => 'All';
+
+	/// en: 'Working'
+	String get showWorking => 'Working';
+
+	/// en: 'Not working'
+	String get showFailed => 'Not working';
+
+	/// en: 'Play {name}'
+	String play({required Object name}) => 'Play ${name}';
 }
 
 // Path: xtream.hidden
@@ -3881,6 +3893,10 @@ extension on Translations {
 			'xtream.check.noPicture' => 'No picture',
 			'xtream.check.failed' => 'Failed',
 			'xtream.check.ended' => 'Stopped',
+			'xtream.check.showAll' => 'All',
+			'xtream.check.showWorking' => 'Working',
+			'xtream.check.showFailed' => 'Not working',
+			'xtream.check.play' => ({required Object name}) => 'Play ${name}',
 			'xtream.hidden.title' => 'Hide words',
 			'xtream.hidden.explain' => 'A category or channel with any of these as a whole word is left out of the lists. "UK" hides "UK News" and not "Ukraine". Add a phrase such as "south indian" to hide it as one thing. Case does not matter.',
 			'xtream.hidden.hint' => 'A country, a language, a word',

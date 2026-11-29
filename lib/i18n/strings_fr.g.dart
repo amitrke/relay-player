@@ -1397,6 +1397,10 @@ class _Translations$xtream$check$fr extends Translations$xtream$check$en {
 	@override String get noPicture => 'Pas d\'image';
 	@override String get failed => 'Échec';
 	@override String get ended => 'Arrêtée';
+	@override String get showAll => 'Toutes';
+	@override String get showWorking => 'Marchent';
+	@override String get showFailed => 'Ne marchent pas';
+	@override String play({required Object name}) => 'Lire ${name}';
 }
 
 // Path: xtream.hidden
@@ -2313,6 +2317,10 @@ extension on TranslationsFr {
 			'xtream.check.noPicture' => 'Pas d\'image',
 			'xtream.check.failed' => 'Échec',
 			'xtream.check.ended' => 'Arrêtée',
+			'xtream.check.showAll' => 'Toutes',
+			'xtream.check.showWorking' => 'Marchent',
+			'xtream.check.showFailed' => 'Ne marchent pas',
+			'xtream.check.play' => ({required Object name}) => 'Lire ${name}',
 			'xtream.hidden.title' => 'Masquer des mots',
 			'xtream.hidden.explain' => 'Une catégorie ou une chaîne contenant l\'un de ces mots en entier est exclue des listes. « UK » masque « UK News » mais pas « Ukraine ». Ajoutez une expression comme « south indian » pour la masquer d\'un bloc. La casse n\'a pas d\'importance.',
 			'xtream.hidden.hint' => 'Un pays, une langue, un mot',

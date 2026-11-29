@@ -732,7 +732,11 @@
       "works": "Geht · {seconds} s",
       "noPicture": "Kein Bild",
       "failed": "Fehler",
-      "ended": "Abgebrochen"
+      "ended": "Abgebrochen",
+      "showAll": "Alle",
+      "showWorking": "Gehen",
+      "showFailed": "Gehen nicht",
+      "play": "{name} abspielen"
     },
     "hidden": {
       "title": "Wörter ausblenden",

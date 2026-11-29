@@ -222,7 +222,11 @@ tool. So:
 > list, and mark which gave a picture: a tick and how long it took to tune,
 > or a cross and *No picture*, *Failed* or *Stopped*. Once a run ends the
 > list is sorted working, untried, failed, and *Keep the N that work* ticks
-> exactly those. §4 shapes it: one channel at a time, stop before every
+> exactly those. Once anything is checked, *All / Working / Not working*
+> narrows the list, and Check runs over what is shown, so a second pass over
+> only the failures is one tap. Each row has a play button that opens the
+> channel in the player, so a verdict can be confirmed by eye; it is off
+> while a check runs, since the check holds the one connection. §4 shapes it: one channel at a time, stop before every
 > open with 1.5 s between, a 12 s limit that releases the slot, a stop when
 > the app is hidden, and it runs only from Settings, where the player is
 > not, so the preview is the one stream rather than a second beside one.
@@ -2375,16 +2379,16 @@ A preference crosses only if it is on `TransferPreferences`'s allowlist and has 
 - **Android camera.** The scanner (`mobile_scanner`, ML Kit bundled so it does not need Google Play Services, which Fire TV lacks) needs the `CAMERA` permission. `android.hardware.camera` and `.autofocus` are declared `required="false"` in the manifest: without that, the permission alone makes Play treat a camera as required and filter the app off every TV. Frames are read for a QR code and dropped; the Data safety form is unaffected because nothing is collected.
 - **iOS.** `NSCameraUsageDescription` added; `NSLocalNetworkUsageDescription` widened to cover this. The scanner and the listener are both prompt-gated on a real device.
 - **Windows and desktop** have no camera path in the sender; they type the code. Receiving works anywhere the app does.
-
-### 17.6 Open
-
-- **Never run between two real devices.** Everything above is exercised on loopback in tests (`transfer_protocol_test.dart` over a real socket, `transfer_screens_test.dart` driving both screens) and nothing else. See MANUAL_TESTING.md §6.
 - **Which address the receiver shows (2026-11-28).** Found by a PC that had moved from a dock to Wi-Fi: Receive displayed `<lan-ip>` from the unplugged Ethernet adapter, on the old subnet, so the phone on the Wi-Fi could not reach it. Windows keeps an unplugged adapter's last DHCP lease (marked deprecated); `ipconfig` hides it, but `NetworkInterface.list` returns it, ahead of Wi-Fi, with nothing to say the link is down. `pickLanAddress` ranked "Ethernet" and "Wi-Fi" the same and kept the first seen, so the dead address won. The earlier failed iPad attempts that day were against the Android emulator, which sits behind its own NAT and cannot be reached from the LAN at all (the reverse direction, emulator to iPad, also failed and was not diagnosed); they are a separate matter from this one.
   - **What was tried and does not work in pure Dart.** Binding a socket to each address, sending a datagram from it, and joining a multicast group on each interface all succeed for the stale adapter exactly as they do for the live one. There is no link-state call in `dart:io`.
   - **What does.** On Windows the receive screen asks the routing table which interface would carry traffic off the network (`GetBestInterface`, called through FFI in `routed_interface.dart`; a local lookup, nothing is sent), and ranks that interface's address first. Verified on the PC that showed it: name-only pick `<lan-ip>` (stale), routed pick the Wi-Fi address.
   - **It is only a tie-breaker, deliberately.** The routed interface is also what a full-tunnel VPN becomes, and adapters called "Tailscale" or "WireGuard" are not on the virtual-name lists. Promoting whatever is routed would show the tunnel's address: a QR that scans and never connects. So the route reorders only among interfaces already named like Wi-Fi or Ethernet; a routed interface named anything else changes nothing, and the previous ranking applies. The cost is that a routed adapter with an unfamiliar name (some "Local Area Connection" setups) does not get promoted over a stale "Ethernet"; that is the old behaviour, not a new failure.
   - **Other platforms are unchanged.** Android and iOS do not list an unplugged adapter's address, so there is no evidence of the problem there and no call was added. If it turns up on macOS or Linux (a docked laptop is the likely place), the same seam takes another lookup.
   - **Not closed.** Unit tests cover the ranking (a stale wired lease listed first, adapters in either order, a routed tunnel, a routed public address); the OS call is checked against one PC. It has not been seen on the Receive screen or with a real send from another device (MANUAL_TESTING §6).
+
+### 17.6 Open
+
+- **Never run between two real devices.** Everything above is exercised on loopback in tests (`transfer_protocol_test.dart` over a real socket, `transfer_screens_test.dart` driving both screens) and nothing else. See MANUAL_TESTING.md §6.
 - **Android's local-network permission.** Android is moving LAN access behind a runtime permission for apps that target a new enough SDK. This was not checked against this app's `targetSdk` or against the Pixel (Android 17) and Chromecast, and neither the listener nor the sender asks for such a permission. If it applies, the symptom is "could not reach" with both screens showing the right address. SMB (§7.2) reaches the LAN the same way and has the same exposure.
 - **Fire TV and Google TV listening.** Whether a TV accepts an inbound connection from a phone on the same Wi-Fi depends on the router (client isolation) as much as the app; the error text names the address so that can be told apart.
 - **The privacy policy** says the app has no backend and sends nothing to us. That stays true, but it does not yet mention device-to-device copying; add a sentence before the next policy revision.
