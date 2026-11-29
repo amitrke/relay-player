@@ -201,6 +201,15 @@ device, an emulator or against a real panel.
 | ⬜ | **Playback info on Windows and Android.** Turn it on from the button beside the track picker. Which rows appear for a Plex title, a local file and a live channel; whether `video-bitrate` and the fps settle within a few seconds; that the decoder row says hardware on a device where it should; that it stays on for the next title and survives a restart |
 | ⬜ | **Playback info on a TV with a remote.** The button is reachable from play/pause, and the panel is readable from a sofa without covering the title bar |
 
+## 6d. What's on, built 2026-11-28 (#50): tests only
+
+architecture.md §21.6. Not yet run against Brave Search or a real AI
+provider. The full checklist is in issue #50 (setup and gating, consent,
+sports and show lookups checked against the league's or network's own
+schedule, bad input, timezone changes, channel matching, and a proxy check
+that no channel name leaves the device). Record results there, naming no
+IPTV provider (CLAUDE.md §1).
+
 ## 6a. iOS simulator, first run, 2026-09-23
 
 iPhone 18 Pro simulator, iOS 27.0, Xcode 27.0, arm64 debug build. The first

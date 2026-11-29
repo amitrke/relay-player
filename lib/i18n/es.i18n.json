@@ -305,7 +305,9 @@
       "naturalSearchTiming": "Una biblioteca grande se envía en varias solicitudes de unos cientos de títulos cada una, así que una búsqueda hace más de una.",
       "recommendations": "Recomendaciones",
       "recommendationsSends": "Las películas que has visto recientemente, y los títulos y años de lo que aún no has visto en tu biblioteca.",
-      "recommendationsTiming": "Las sugerencias se preparan en segundo plano poco después de abrir la app, pero solo cuando ha cambiado lo que has visto o tienen más de un día, así que no hay una solicitud en cada inicio."
+      "recommendationsTiming": "Las sugerencias se preparan en segundo plano poco después de abrir la app, pero solo cuando ha cambiado lo que has visto o tienen más de un día, así que no hay una solicitud en cada inicio.",
+      "whatsOn": "Qué dan",
+      "whatsOnSends": "Tu texto de búsqueda, que va primero a Brave Search para encontrar páginas web; después tu texto de búsqueda con los títulos y resúmenes de esas páginas. Nada sobre tus canales ni tus fuentes."
     },
     "errors": {
       "ranOutThinking": "El modelo se quedó sin espacio de respuesta mientras pensaba y nunca dio una respuesta. Funcionará mejor un modelo que no «piense» antes.",
@@ -363,6 +365,47 @@
     "backToResults": "Volver a los resultados",
     "askAi": "Preguntar a la IA",
     "becauseYouWatched": "Porque viste "
+  },
+  "whatsOn": {
+    "chip": "Qué dan",
+    "searching": "Buscando en la web…",
+    "nothingFound": "No apareció nada en línea para \"{query}\".",
+    "noTimes": "Aparecieron páginas para \"{query}\", pero ninguna daba una hora y una cadena para una emisión próxima.",
+    "lookedUp": "Encontrado en línea a las {time}. Las horas vienen de las páginas enlazadas; compruébalas antes de fiarte.",
+    "checkLocal": "Es la hora nacional. Tu emisora local puede emitirlo a otra hora, así que consulta la programación local.",
+    "foundOn": "Encontrado en {site}",
+    "onYourChannels": "EN TUS CANALES",
+    "noBrowser": "No se pudo abrir un navegador para esa página.",
+    "poweredBy": "Búsqueda de Brave",
+    "startedAgo": "empezó hace {n} min",
+    "inMinutes": "en {n} min",
+    "inHours": "en {n} h",
+    "inDays": {
+      "one": "en {n} día",
+      "other": "en {n} días"
+    },
+    "errors": {
+      "badKey": "Brave rechazó esa clave. Revísala en Ajustes, Funciones de IA.",
+      "noCredit": "Tu plan de Brave Search se ha quedado sin crédito.",
+      "rateLimited": "Brave está limitando las peticiones. Inténtalo de nuevo en un minuto.",
+      "searchDown": "Brave Search tiene problemas. Inténtalo más tarde.",
+      "timeout": "Brave Search tardó demasiado en responder.",
+      "unreachable": "No se pudo conectar con Brave Search. Revisa tu conexión.",
+      "noKey": "Escribe una clave primero.",
+      "notSetUp": "Qué dan necesita una clave de Brave Search y un proveedor de IA en Ajustes, Funciones de IA.",
+      "notAllowed": "Qué dan está desactivado en Ajustes, Funciones de IA."
+    },
+    "settings": {
+      "title": "Búsqueda web para Qué dan",
+      "intro": "Qué dan averigua cuándo se emite un partido o un programa y en qué cadena. Busca en la web con tu propia clave de la API de Brave Search, y luego tu proveedor de IA lee las páginas que encuentra.",
+      "needsAi": "También necesita un proveedor de IA, configurado arriba.",
+      "keyLabel": "Clave de la API de Brave Search",
+      "cost": "Brave cobra por búsqueda, con un crédito mensual, y pide una tarjeta para dar una clave. Cada consulta de Qué dan es una búsqueda, y comprobar la clave aquí también.",
+      "save": "Comprobar y guardar",
+      "checking": "Comprobando…",
+      "saved": "Clave de Brave Search guardada.",
+      "remove": "Quitar"
+    }
   },
   "settings": {
     "about": {
@@ -431,7 +474,7 @@
       "keySaved": "Clave guardada",
       "remove": "Quitar proveedor",
       "maySend": "Qué puede enviar",
-      "localNoConsent": "Este proveedor está en tu propia red, así que nada llega a terceros y no hace falta consentimiento.",
+      "localNoConsent": "Este proveedor está en tu propia red, así que nada llega a terceros y no hace falta consentimiento. Qué dan es la excepción: siempre envía tu búsqueda a Brave.",
       "sendsTo": "Envía a {provider}: {sends}",
       "allowedOn": "Permitido el {date}",
       "notAllowed": "Aún no está permitido. Se te preguntará la primera vez.",

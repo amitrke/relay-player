@@ -305,7 +305,9 @@
       "naturalSearchTiming": "Une grande bibliothèque est envoyée en plusieurs requêtes de quelques centaines de titres chacune, une recherche en fait donc plusieurs.",
       "recommendations": "Recommandations",
       "recommendationsSends": "Les films que vous avez vus récemment, et les titres et années de ce que vous n'avez pas encore vu dans votre bibliothèque.",
-      "recommendationsTiming": "Les suggestions sont préparées en arrière-plan peu après l'ouverture de l'appli, mais seulement si ce que vous avez vu a changé ou si elles datent de plus d'un jour, il n'y a donc pas de requête à chaque lancement."
+      "recommendationsTiming": "Les suggestions sont préparées en arrière-plan peu après l'ouverture de l'appli, mais seulement si ce que vous avez vu a changé ou si elles datent de plus d'un jour, il n'y a donc pas de requête à chaque lancement.",
+      "whatsOn": "À l'antenne",
+      "whatsOnSends": "Votre texte de recherche, envoyé d'abord à Brave Search pour trouver des pages web ; puis votre texte de recherche avec les titres et résumés de ces pages. Rien sur vos chaînes ni vos sources."
     },
     "errors": {
       "ranOutThinking": "Le modèle a manqué de place pour répondre pendant sa réflexion et n'a jamais donné de réponse. Un modèle qui ne « réfléchit » pas d'abord fonctionnera mieux.",
@@ -363,6 +365,47 @@
     "backToResults": "Retour aux résultats",
     "askAi": "Demander à l'IA",
     "becauseYouWatched": "Parce que vous avez regardé "
+  },
+  "whatsOn": {
+    "chip": "À l'antenne",
+    "searching": "Recherche sur le web…",
+    "nothingFound": "Rien trouvé en ligne pour « {query} ».",
+    "noTimes": "Des pages sont apparues pour « {query} », mais aucune ne donnait d'heure et de chaîne pour une diffusion à venir.",
+    "lookedUp": "Trouvé en ligne à {time}. Les heures viennent des pages liées ; vérifiez-en une avant de vous y fier.",
+    "checkLocal": "C'est l'heure nationale. Votre station locale peut le diffuser à une autre heure : consultez les programmes locaux.",
+    "foundOn": "Trouvé sur {site}",
+    "onYourChannels": "SUR VOS CHAÎNES",
+    "noBrowser": "Impossible d'ouvrir un navigateur pour cette page.",
+    "poweredBy": "Recherche par Brave",
+    "startedAgo": "commencé il y a {n} min",
+    "inMinutes": "dans {n} min",
+    "inHours": "dans {n} h",
+    "inDays": {
+      "one": "dans {n} jour",
+      "other": "dans {n} jours"
+    },
+    "errors": {
+      "badKey": "Brave a refusé cette clé. Vérifiez-la dans Réglages, Fonctions IA.",
+      "noCredit": "Votre forfait Brave Search n'a plus de crédit.",
+      "rateLimited": "Brave limite les requêtes en ce moment. Réessayez dans une minute.",
+      "searchDown": "Brave Search rencontre un problème. Réessayez plus tard.",
+      "timeout": "Brave Search a mis trop de temps à répondre.",
+      "unreachable": "Impossible de joindre Brave Search. Vérifiez votre connexion.",
+      "noKey": "Saisissez d'abord une clé.",
+      "notSetUp": "À l'antenne a besoin d'une clé Brave Search et d'un fournisseur IA dans Réglages, Fonctions IA.",
+      "notAllowed": "À l'antenne est désactivé dans Réglages, Fonctions IA."
+    },
+    "settings": {
+      "title": "Recherche web pour À l'antenne",
+      "intro": "À l'antenne trouve quand un match ou une émission est diffusé et sur quelle chaîne. Il cherche sur le web avec votre propre clé d'API Brave Search, puis votre fournisseur IA lit les pages trouvées.",
+      "needsAi": "Il faut aussi un fournisseur IA, configuré plus haut.",
+      "keyLabel": "Clé d'API Brave Search",
+      "cost": "Brave facture chaque recherche, avec un crédit mensuel, et demande une carte pour délivrer une clé. Chaque recherche À l'antenne compte pour une, et la vérification de la clé ici aussi.",
+      "save": "Vérifier et enregistrer",
+      "checking": "Vérification…",
+      "saved": "Clé Brave Search enregistrée.",
+      "remove": "Retirer"
+    }
   },
   "settings": {
     "about": {
@@ -431,7 +474,7 @@
       "keySaved": "Clé enregistrée",
       "remove": "Retirer le fournisseur",
       "maySend": "Ce qu'il peut envoyer",
-      "localNoConsent": "Ce fournisseur est sur votre propre réseau, rien ne parvient donc à un tiers et aucun consentement n'est nécessaire.",
+      "localNoConsent": "Ce fournisseur est sur votre propre réseau : rien n'atteint un tiers et aucun consentement n'est nécessaire. À l'antenne fait exception : il envoie toujours votre recherche à Brave.",
       "sendsTo": "Envoie à {provider} : {sends}",
       "allowedOn": "Autorisé le {date}",
       "notAllowed": "Pas encore autorisé. Vous serez sollicité la première fois.",

@@ -89,6 +89,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$liveTv$en liveTv = Translations$liveTv$en.internal(_root);
 	late final Translations$ai$en ai = Translations$ai$en.internal(_root);
 	late final Translations$search$en search = Translations$search$en.internal(_root);
+	late final Translations$whatsOn$en whatsOn = Translations$whatsOn$en.internal(_root);
 	late final Translations$settings$en settings = Translations$settings$en.internal(_root);
 	late final Translations$onboarding$en onboarding = Translations$onboarding$en.internal(_root);
 	late final Translations$addSource$en addSource = Translations$addSource$en.internal(_root);
@@ -590,6 +591,63 @@ class Translations$search$en {
 
 	/// en: 'Because you watched '
 	String get becauseYouWatched => 'Because you watched ';
+}
+
+// Path: whatsOn
+class Translations$whatsOn$en {
+	Translations$whatsOn$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'What's on'
+	String get chip => 'What\'s on';
+
+	/// en: 'Searching the web…'
+	String get searching => 'Searching the web…';
+
+	/// en: 'Nothing came up online for "{query}".'
+	String nothingFound({required Object query}) => 'Nothing came up online for "${query}".';
+
+	/// en: 'Pages came up for "{query}", but none gave a time and a network for an upcoming airing.'
+	String noTimes({required Object query}) => 'Pages came up for "${query}", but none gave a time and a network for an upcoming airing.';
+
+	/// en: 'Found online at {time}. Times come from the pages linked; check one before relying on it.'
+	String lookedUp({required Object time}) => 'Found online at ${time}. Times come from the pages linked; check one before relying on it.';
+
+	/// en: 'This is the national time. Your local station may air it at a different time, so check your local listings.'
+	String get checkLocal => 'This is the national time. Your local station may air it at a different time, so check your local listings.';
+
+	/// en: 'Found on {site}'
+	String foundOn({required Object site}) => 'Found on ${site}';
+
+	/// en: 'ON YOUR CHANNELS'
+	String get onYourChannels => 'ON YOUR CHANNELS';
+
+	/// en: 'Couldn't open a browser for that page.'
+	String get noBrowser => 'Couldn\'t open a browser for that page.';
+
+	/// en: 'Search by Brave'
+	String get poweredBy => 'Search by Brave';
+
+	/// en: 'started {n} min ago'
+	String startedAgo({required Object n}) => 'started ${n} min ago';
+
+	/// en: 'in {n} min'
+	String inMinutes({required Object n}) => 'in ${n} min';
+
+	/// en: 'in {n} h'
+	String inHours({required Object n}) => 'in ${n} h';
+
+	/// en: '(one) {in {n} day} (other) {in {n} days}'
+	String inDays({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'in ${n} day',
+		other: 'in ${n} days',
+	);
+
+	late final Translations$whatsOn$errors$en errors = Translations$whatsOn$errors$en.internal(_root);
+	late final Translations$whatsOn$settings$en settings = Translations$whatsOn$settings$en.internal(_root);
 }
 
 // Path: settings
@@ -1739,6 +1797,12 @@ class Translations$ai$feature$en {
 
 	/// en: 'Picks are prepared in the background shortly after the app opens, but only when what you watched has changed or they are over a day old, so it is not a request on every launch.'
 	String get recommendationsTiming => 'Picks are prepared in the background shortly after the app opens, but only when what you watched has changed or they are over a day old, so it is not a request on every launch.';
+
+	/// en: 'What's on'
+	String get whatsOn => 'What\'s on';
+
+	/// en: 'Your search text, which goes first to Brave Search to find web pages; then your search text with those pages' titles and summaries. Nothing about your channels or sources.'
+	String get whatsOnSends => 'Your search text, which goes first to Brave Search to find web pages; then your search text with those pages\' titles and summaries. Nothing about your channels or sources.';
 }
 
 // Path: ai.errors
@@ -1871,6 +1935,78 @@ class Translations$search$filters$en {
 
 	/// en: 'Any'
 	String get any => 'Any';
+}
+
+// Path: whatsOn.errors
+class Translations$whatsOn$errors$en {
+	Translations$whatsOn$errors$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Brave rejected that key. Check it in Settings, AI features.'
+	String get badKey => 'Brave rejected that key. Check it in Settings, AI features.';
+
+	/// en: 'Your Brave Search plan is out of credit.'
+	String get noCredit => 'Your Brave Search plan is out of credit.';
+
+	/// en: 'Brave is limiting requests right now. Try again in a minute.'
+	String get rateLimited => 'Brave is limiting requests right now. Try again in a minute.';
+
+	/// en: 'Brave Search is having trouble. Try again later.'
+	String get searchDown => 'Brave Search is having trouble. Try again later.';
+
+	/// en: 'Brave Search took too long to answer.'
+	String get timeout => 'Brave Search took too long to answer.';
+
+	/// en: 'Couldn't reach Brave Search. Check your connection.'
+	String get unreachable => 'Couldn\'t reach Brave Search. Check your connection.';
+
+	/// en: 'Enter a key first.'
+	String get noKey => 'Enter a key first.';
+
+	/// en: 'What's on needs a Brave Search key and an AI provider in Settings, AI features.'
+	String get notSetUp => 'What\'s on needs a Brave Search key and an AI provider in Settings, AI features.';
+
+	/// en: 'What's on is switched off in Settings, AI features.'
+	String get notAllowed => 'What\'s on is switched off in Settings, AI features.';
+}
+
+// Path: whatsOn.settings
+class Translations$whatsOn$settings$en {
+	Translations$whatsOn$settings$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Web search for What's on'
+	String get title => 'Web search for What\'s on';
+
+	/// en: 'What's on finds when a game or show airs and which network has it. It searches the web with your own Brave Search API key, then your AI provider reads the pages it finds.'
+	String get intro => 'What\'s on finds when a game or show airs and which network has it. It searches the web with your own Brave Search API key, then your AI provider reads the pages it finds.';
+
+	/// en: 'It also needs an AI provider, set up above.'
+	String get needsAi => 'It also needs an AI provider, set up above.';
+
+	/// en: 'Brave Search API key'
+	String get keyLabel => 'Brave Search API key';
+
+	/// en: 'Brave charges per search, with a monthly credit, and asks for a card to issue a key. Each What's on lookup is one search, and checking the key here is one too.'
+	String get cost => 'Brave charges per search, with a monthly credit, and asks for a card to issue a key. Each What\'s on lookup is one search, and checking the key here is one too.';
+
+	/// en: 'Check and save'
+	String get save => 'Check and save';
+
+	/// en: 'Checking…'
+	String get checking => 'Checking…';
+
+	/// en: 'Brave Search key saved.'
+	String get saved => 'Brave Search key saved.';
+
+	/// en: 'Remove'
+	String get remove => 'Remove';
 }
 
 // Path: settings.about
@@ -2075,8 +2211,8 @@ class Translations$settings$ai$en {
 	/// en: 'What it may send'
 	String get maySend => 'What it may send';
 
-	/// en: 'This provider is on your own network, so nothing reaches a third party and no consent is needed.'
-	String get localNoConsent => 'This provider is on your own network, so nothing reaches a third party and no consent is needed.';
+	/// en: 'This provider is on your own network, so nothing reaches a third party and no consent is needed. What's on is the exception: it always sends your search to Brave.'
+	String get localNoConsent => 'This provider is on your own network, so nothing reaches a third party and no consent is needed. What\'s on is the exception: it always sends your search to Brave.';
 
 	/// en: 'Sends to {provider}: {sends}'
 	String sendsTo({required Object provider, required Object sends}) => 'Sends to ${provider}: ${sends}';
@@ -3536,6 +3672,8 @@ extension on Translations {
 			'ai.feature.recommendations' => 'Recommendations',
 			'ai.feature.recommendationsSends' => 'The films you watched recently, and the titles and years of what you have not watched yet in your library.',
 			'ai.feature.recommendationsTiming' => 'Picks are prepared in the background shortly after the app opens, but only when what you watched has changed or they are over a day old, so it is not a request on every launch.',
+			'ai.feature.whatsOn' => 'What\'s on',
+			'ai.feature.whatsOnSends' => 'Your search text, which goes first to Brave Search to find web pages; then your search text with those pages\' titles and summaries. Nothing about your channels or sources.',
 			'ai.errors.ranOutThinking' => 'The model ran out of reply space while thinking and never gave an answer. A model that does not "think" first will work better.',
 			'ai.errors.empty' => 'The model sent back an empty answer.',
 			'ai.errors.rejectedKey' => ({required Object suffix}) => 'The provider rejected that key${suffix}.',
@@ -3586,6 +3724,38 @@ extension on Translations {
 			'search.backToResults' => 'Back to results',
 			'search.askAi' => 'Ask AI',
 			'search.becauseYouWatched' => 'Because you watched ',
+			'whatsOn.chip' => 'What\'s on',
+			'whatsOn.searching' => 'Searching the web…',
+			'whatsOn.nothingFound' => ({required Object query}) => 'Nothing came up online for "${query}".',
+			'whatsOn.noTimes' => ({required Object query}) => 'Pages came up for "${query}", but none gave a time and a network for an upcoming airing.',
+			'whatsOn.lookedUp' => ({required Object time}) => 'Found online at ${time}. Times come from the pages linked; check one before relying on it.',
+			'whatsOn.checkLocal' => 'This is the national time. Your local station may air it at a different time, so check your local listings.',
+			'whatsOn.foundOn' => ({required Object site}) => 'Found on ${site}',
+			'whatsOn.onYourChannels' => 'ON YOUR CHANNELS',
+			'whatsOn.noBrowser' => 'Couldn\'t open a browser for that page.',
+			'whatsOn.poweredBy' => 'Search by Brave',
+			'whatsOn.startedAgo' => ({required Object n}) => 'started ${n} min ago',
+			'whatsOn.inMinutes' => ({required Object n}) => 'in ${n} min',
+			'whatsOn.inHours' => ({required Object n}) => 'in ${n} h',
+			'whatsOn.inDays' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'in ${n} day', other: 'in ${n} days', ), 
+			'whatsOn.errors.badKey' => 'Brave rejected that key. Check it in Settings, AI features.',
+			'whatsOn.errors.noCredit' => 'Your Brave Search plan is out of credit.',
+			'whatsOn.errors.rateLimited' => 'Brave is limiting requests right now. Try again in a minute.',
+			'whatsOn.errors.searchDown' => 'Brave Search is having trouble. Try again later.',
+			'whatsOn.errors.timeout' => 'Brave Search took too long to answer.',
+			'whatsOn.errors.unreachable' => 'Couldn\'t reach Brave Search. Check your connection.',
+			'whatsOn.errors.noKey' => 'Enter a key first.',
+			'whatsOn.errors.notSetUp' => 'What\'s on needs a Brave Search key and an AI provider in Settings, AI features.',
+			'whatsOn.errors.notAllowed' => 'What\'s on is switched off in Settings, AI features.',
+			'whatsOn.settings.title' => 'Web search for What\'s on',
+			'whatsOn.settings.intro' => 'What\'s on finds when a game or show airs and which network has it. It searches the web with your own Brave Search API key, then your AI provider reads the pages it finds.',
+			'whatsOn.settings.needsAi' => 'It also needs an AI provider, set up above.',
+			'whatsOn.settings.keyLabel' => 'Brave Search API key',
+			'whatsOn.settings.cost' => 'Brave charges per search, with a monthly credit, and asks for a card to issue a key. Each What\'s on lookup is one search, and checking the key here is one too.',
+			'whatsOn.settings.save' => 'Check and save',
+			'whatsOn.settings.checking' => 'Checking…',
+			'whatsOn.settings.saved' => 'Brave Search key saved.',
+			'whatsOn.settings.remove' => 'Remove',
 			'settings.about.versionLoading' => 'Version …',
 			'settings.about.version' => ({required Object version, required Object build}) => 'Version ${version} (${build})',
 			'settings.about.privacyPolicy' => 'Privacy policy',
@@ -3641,7 +3811,7 @@ extension on Translations {
 			'settings.ai.keySaved' => 'Key saved',
 			'settings.ai.remove' => 'Remove provider',
 			'settings.ai.maySend' => 'What it may send',
-			'settings.ai.localNoConsent' => 'This provider is on your own network, so nothing reaches a third party and no consent is needed.',
+			'settings.ai.localNoConsent' => 'This provider is on your own network, so nothing reaches a third party and no consent is needed. What\'s on is the exception: it always sends your search to Brave.',
 			'settings.ai.sendsTo' => ({required Object provider, required Object sends}) => 'Sends to ${provider}: ${sends}',
 			'settings.ai.allowedOn' => ({required Object date}) => 'Allowed on ${date}',
 			'settings.ai.notAllowed' => 'Not allowed yet. You will be asked the first time.',
@@ -3793,6 +3963,8 @@ extension on Translations {
 			'smb.connectAndAdd' => 'Connect and add',
 			'smb.gone' => 'That share is no longer configured.',
 			'smb.unreachable' => ({required Object error}) => 'Could not reach this share. The server may be asleep or off the network.\n\n${error}',
+			_ => null,
+		} ?? switch (path) {
 			'smb.empty' => 'No videos or folders here.',
 			'xtream.lineGone' => 'That subscription is no longer set up.',
 			'xtream.catalogue.live' => 'Live TV',
@@ -3827,8 +3999,6 @@ extension on Translations {
 			'xtream.addLine.verify' => 'Connect',
 			'xtream.addLine.hostHint' => 'example.com:8080',
 			'xtream.addLine.how' => 'How did your provider send your login?',
-			_ => null,
-		} ?? switch (path) {
 			'xtream.addLine.howHint' => 'Look in the email or message you got when you subscribed.',
 			'xtream.addLine.modeLink' => 'One long link',
 			'xtream.addLine.modeLinkSub' => 'Often called an M3U link or playlist URL.',

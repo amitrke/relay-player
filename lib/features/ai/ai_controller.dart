@@ -154,7 +154,8 @@ class AiConsentController extends Notifier<Map<String, String>> {
       DateTime.tryParse(state[keyFor(feature, config)] ?? '');
 
   bool allows(AiFeature feature, AiProviderConfig config) =>
-      config.isLocal || grantedAt(feature, config) != null;
+      (config.isLocal && !feature.asksEvenWhenLocal) ||
+      grantedAt(feature, config) != null;
 
   Future<void> grant(AiFeature feature, AiProviderConfig config) => _write({
     ...state,

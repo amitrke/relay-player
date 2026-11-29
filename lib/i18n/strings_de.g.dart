@@ -87,6 +87,7 @@ class TranslationsDe extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$liveTv$de liveTv = _Translations$liveTv$de._(_root);
 	@override late final _Translations$ai$de ai = _Translations$ai$de._(_root);
 	@override late final _Translations$search$de search = _Translations$search$de._(_root);
+	@override late final _Translations$whatsOn$de whatsOn = _Translations$whatsOn$de._(_root);
 	@override late final _Translations$settings$de settings = _Translations$settings$de._(_root);
 	@override late final _Translations$onboarding$de onboarding = _Translations$onboarding$de._(_root);
 	@override late final _Translations$addSource$de addSource = _Translations$addSource$de._(_root);
@@ -355,6 +356,34 @@ class _Translations$search$de extends Translations$search$en {
 	@override String get backToResults => 'Zurück zu den Ergebnissen';
 	@override String get askAi => 'KI fragen';
 	@override String get becauseYouWatched => 'Weil du gesehen hast: ';
+}
+
+// Path: whatsOn
+class _Translations$whatsOn$de extends Translations$whatsOn$en {
+	_Translations$whatsOn$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get chip => 'Was läuft';
+	@override String get searching => 'Suche im Web…';
+	@override String nothingFound({required Object query}) => 'Online wurde zu „${query}“ nichts gefunden.';
+	@override String noTimes({required Object query}) => 'Zu „${query}“ gab es Seiten, aber keine nannte Zeit und Sender für eine kommende Ausstrahlung.';
+	@override String lookedUp({required Object time}) => 'Online gefunden um ${time}. Die Zeiten stammen von den verlinkten Seiten; prüfe sie, bevor du dich darauf verlässt.';
+	@override String get checkLocal => 'Das ist die landesweite Zeit. Dein lokaler Sender zeigt es vielleicht zu einer anderen Zeit, schau ins lokale Programm.';
+	@override String foundOn({required Object site}) => 'Gefunden auf ${site}';
+	@override String get onYourChannels => 'AUF DEINEN SENDERN';
+	@override String get noBrowser => 'Für diese Seite konnte kein Browser geöffnet werden.';
+	@override String get poweredBy => 'Suche von Brave';
+	@override String startedAgo({required Object n}) => 'hat vor ${n} Min. begonnen';
+	@override String inMinutes({required Object n}) => 'in ${n} Min.';
+	@override String inHours({required Object n}) => 'in ${n} Std.';
+	@override String inDays({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
+		one: 'in ${n} Tag',
+		other: 'in ${n} Tagen',
+	);
+	@override late final _Translations$whatsOn$errors$de errors = _Translations$whatsOn$errors$de._(_root);
+	@override late final _Translations$whatsOn$settings$de settings = _Translations$whatsOn$settings$de._(_root);
 }
 
 // Path: settings
@@ -960,6 +989,8 @@ class _Translations$ai$feature$de extends Translations$ai$feature$en {
 	@override String get recommendations => 'Empfehlungen';
 	@override String get recommendationsSends => 'Die Filme, die du zuletzt gesehen hast, sowie Titel und Jahre dessen, was du in deiner Mediathek noch nicht gesehen hast.';
 	@override String get recommendationsTiming => 'Vorschläge werden kurz nach dem Öffnen der App im Hintergrund vorbereitet, aber nur, wenn sich geändert hat, was du gesehen hast, oder sie älter als einen Tag sind, also nicht bei jedem Start.';
+	@override String get whatsOn => 'Was läuft';
+	@override String get whatsOnSends => 'Dein Suchtext, der zuerst an Brave Search geht, um Webseiten zu finden; dann dein Suchtext mit den Titeln und Zusammenfassungen dieser Seiten. Nichts über deine Sender oder Quellen.';
 }
 
 // Path: ai.errors
@@ -1016,6 +1047,42 @@ class _Translations$search$filters$de extends Translations$search$filters$en {
 	@override String get clearAll => 'Filter zurücksetzen';
 	@override String chip({required Object label, required Object value}) => '${label}: ${value}';
 	@override String get any => 'Beliebig';
+}
+
+// Path: whatsOn.errors
+class _Translations$whatsOn$errors$de extends Translations$whatsOn$errors$en {
+	_Translations$whatsOn$errors$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get badKey => 'Brave hat diesen Schlüssel abgelehnt. Prüfe ihn unter Einstellungen, KI-Funktionen.';
+	@override String get noCredit => 'Dein Brave-Search-Tarif hat kein Guthaben mehr.';
+	@override String get rateLimited => 'Brave begrenzt gerade Anfragen. Versuch es in einer Minute erneut.';
+	@override String get searchDown => 'Brave Search hat Probleme. Versuch es später erneut.';
+	@override String get timeout => 'Brave Search hat zu lange gebraucht.';
+	@override String get unreachable => 'Brave Search ist nicht erreichbar. Prüfe deine Verbindung.';
+	@override String get noKey => 'Gib zuerst einen Schlüssel ein.';
+	@override String get notSetUp => 'Was läuft braucht einen Brave-Search-Schlüssel und einen KI-Anbieter unter Einstellungen, KI-Funktionen.';
+	@override String get notAllowed => 'Was läuft ist unter Einstellungen, KI-Funktionen ausgeschaltet.';
+}
+
+// Path: whatsOn.settings
+class _Translations$whatsOn$settings$de extends Translations$whatsOn$settings$en {
+	_Translations$whatsOn$settings$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Websuche für Was läuft';
+	@override String get intro => 'Was läuft findet heraus, wann ein Spiel oder eine Sendung läuft und auf welchem Sender. Es sucht im Web mit deinem eigenen Brave-Search-API-Schlüssel, dann liest dein KI-Anbieter die gefundenen Seiten.';
+	@override String get needsAi => 'Dazu braucht es auch einen KI-Anbieter, oben eingerichtet.';
+	@override String get keyLabel => 'Brave-Search-API-Schlüssel';
+	@override String get cost => 'Brave berechnet pro Suche, mit monatlichem Guthaben, und verlangt für einen Schlüssel eine Karte. Jede Was-läuft-Abfrage ist eine Suche, und die Prüfung des Schlüssels hier auch.';
+	@override String get save => 'Prüfen und speichern';
+	@override String get checking => 'Prüfe…';
+	@override String get saved => 'Brave-Search-Schlüssel gespeichert.';
+	@override String get remove => 'Entfernen';
 }
 
 // Path: settings.about
@@ -1114,7 +1181,7 @@ class _Translations$settings$ai$de extends Translations$settings$ai$en {
 	@override String get keySaved => 'Schlüssel gespeichert';
 	@override String get remove => 'Anbieter entfernen';
 	@override String get maySend => 'Was gesendet werden darf';
-	@override String get localNoConsent => 'Dieser Anbieter ist in deinem eigenen Netzwerk, also erreicht nichts Dritte, und es ist keine Einwilligung nötig.';
+	@override String get localNoConsent => 'Dieser Anbieter ist in deinem eigenen Netzwerk, daher erreicht nichts einen Dritten und es ist keine Zustimmung nötig. Ausnahme ist Was läuft: Es sendet deine Suche immer an Brave.';
 	@override String sendsTo({required Object provider, required Object sends}) => 'Sendet an ${provider}: ${sends}';
 	@override String allowedOn({required Object date}) => 'Erlaubt am ${date}';
 	@override String get notAllowed => 'Noch nicht erlaubt. Du wirst beim ersten Mal gefragt.';
@@ -1960,6 +2027,8 @@ extension on TranslationsDe {
 			'ai.feature.recommendations' => 'Empfehlungen',
 			'ai.feature.recommendationsSends' => 'Die Filme, die du zuletzt gesehen hast, sowie Titel und Jahre dessen, was du in deiner Mediathek noch nicht gesehen hast.',
 			'ai.feature.recommendationsTiming' => 'Vorschläge werden kurz nach dem Öffnen der App im Hintergrund vorbereitet, aber nur, wenn sich geändert hat, was du gesehen hast, oder sie älter als einen Tag sind, also nicht bei jedem Start.',
+			'ai.feature.whatsOn' => 'Was läuft',
+			'ai.feature.whatsOnSends' => 'Dein Suchtext, der zuerst an Brave Search geht, um Webseiten zu finden; dann dein Suchtext mit den Titeln und Zusammenfassungen dieser Seiten. Nichts über deine Sender oder Quellen.',
 			'ai.errors.ranOutThinking' => 'Dem Modell ist beim Nachdenken der Platz für die Antwort ausgegangen, und es hat nie geantwortet. Ein Modell, das nicht erst „nachdenkt“, funktioniert besser.',
 			'ai.errors.empty' => 'Das Modell hat eine leere Antwort geschickt.',
 			'ai.errors.rejectedKey' => ({required Object suffix}) => 'Der Anbieter hat diesen Schlüssel abgelehnt${suffix}.',
@@ -2010,6 +2079,38 @@ extension on TranslationsDe {
 			'search.backToResults' => 'Zurück zu den Ergebnissen',
 			'search.askAi' => 'KI fragen',
 			'search.becauseYouWatched' => 'Weil du gesehen hast: ',
+			'whatsOn.chip' => 'Was läuft',
+			'whatsOn.searching' => 'Suche im Web…',
+			'whatsOn.nothingFound' => ({required Object query}) => 'Online wurde zu „${query}“ nichts gefunden.',
+			'whatsOn.noTimes' => ({required Object query}) => 'Zu „${query}“ gab es Seiten, aber keine nannte Zeit und Sender für eine kommende Ausstrahlung.',
+			'whatsOn.lookedUp' => ({required Object time}) => 'Online gefunden um ${time}. Die Zeiten stammen von den verlinkten Seiten; prüfe sie, bevor du dich darauf verlässt.',
+			'whatsOn.checkLocal' => 'Das ist die landesweite Zeit. Dein lokaler Sender zeigt es vielleicht zu einer anderen Zeit, schau ins lokale Programm.',
+			'whatsOn.foundOn' => ({required Object site}) => 'Gefunden auf ${site}',
+			'whatsOn.onYourChannels' => 'AUF DEINEN SENDERN',
+			'whatsOn.noBrowser' => 'Für diese Seite konnte kein Browser geöffnet werden.',
+			'whatsOn.poweredBy' => 'Suche von Brave',
+			'whatsOn.startedAgo' => ({required Object n}) => 'hat vor ${n} Min. begonnen',
+			'whatsOn.inMinutes' => ({required Object n}) => 'in ${n} Min.',
+			'whatsOn.inHours' => ({required Object n}) => 'in ${n} Std.',
+			'whatsOn.inDays' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'in ${n} Tag', other: 'in ${n} Tagen', ), 
+			'whatsOn.errors.badKey' => 'Brave hat diesen Schlüssel abgelehnt. Prüfe ihn unter Einstellungen, KI-Funktionen.',
+			'whatsOn.errors.noCredit' => 'Dein Brave-Search-Tarif hat kein Guthaben mehr.',
+			'whatsOn.errors.rateLimited' => 'Brave begrenzt gerade Anfragen. Versuch es in einer Minute erneut.',
+			'whatsOn.errors.searchDown' => 'Brave Search hat Probleme. Versuch es später erneut.',
+			'whatsOn.errors.timeout' => 'Brave Search hat zu lange gebraucht.',
+			'whatsOn.errors.unreachable' => 'Brave Search ist nicht erreichbar. Prüfe deine Verbindung.',
+			'whatsOn.errors.noKey' => 'Gib zuerst einen Schlüssel ein.',
+			'whatsOn.errors.notSetUp' => 'Was läuft braucht einen Brave-Search-Schlüssel und einen KI-Anbieter unter Einstellungen, KI-Funktionen.',
+			'whatsOn.errors.notAllowed' => 'Was läuft ist unter Einstellungen, KI-Funktionen ausgeschaltet.',
+			'whatsOn.settings.title' => 'Websuche für Was läuft',
+			'whatsOn.settings.intro' => 'Was läuft findet heraus, wann ein Spiel oder eine Sendung läuft und auf welchem Sender. Es sucht im Web mit deinem eigenen Brave-Search-API-Schlüssel, dann liest dein KI-Anbieter die gefundenen Seiten.',
+			'whatsOn.settings.needsAi' => 'Dazu braucht es auch einen KI-Anbieter, oben eingerichtet.',
+			'whatsOn.settings.keyLabel' => 'Brave-Search-API-Schlüssel',
+			'whatsOn.settings.cost' => 'Brave berechnet pro Suche, mit monatlichem Guthaben, und verlangt für einen Schlüssel eine Karte. Jede Was-läuft-Abfrage ist eine Suche, und die Prüfung des Schlüssels hier auch.',
+			'whatsOn.settings.save' => 'Prüfen und speichern',
+			'whatsOn.settings.checking' => 'Prüfe…',
+			'whatsOn.settings.saved' => 'Brave-Search-Schlüssel gespeichert.',
+			'whatsOn.settings.remove' => 'Entfernen',
 			'settings.about.versionLoading' => 'Version …',
 			'settings.about.version' => ({required Object version, required Object build}) => 'Version ${version} (${build})',
 			'settings.about.privacyPolicy' => 'Datenschutzerklärung',
@@ -2065,7 +2166,7 @@ extension on TranslationsDe {
 			'settings.ai.keySaved' => 'Schlüssel gespeichert',
 			'settings.ai.remove' => 'Anbieter entfernen',
 			'settings.ai.maySend' => 'Was gesendet werden darf',
-			'settings.ai.localNoConsent' => 'Dieser Anbieter ist in deinem eigenen Netzwerk, also erreicht nichts Dritte, und es ist keine Einwilligung nötig.',
+			'settings.ai.localNoConsent' => 'Dieser Anbieter ist in deinem eigenen Netzwerk, daher erreicht nichts einen Dritten und es ist keine Zustimmung nötig. Ausnahme ist Was läuft: Es sendet deine Suche immer an Brave.',
 			'settings.ai.sendsTo' => ({required Object provider, required Object sends}) => 'Sendet an ${provider}: ${sends}',
 			'settings.ai.allowedOn' => ({required Object date}) => 'Erlaubt am ${date}',
 			'settings.ai.notAllowed' => 'Noch nicht erlaubt. Du wirst beim ersten Mal gefragt.',
@@ -2217,6 +2318,8 @@ extension on TranslationsDe {
 			'smb.connectAndAdd' => 'Verbinden und hinzufügen',
 			'smb.gone' => 'Diese Freigabe ist nicht mehr eingerichtet.',
 			'smb.unreachable' => ({required Object error}) => 'Diese Freigabe war nicht erreichbar. Der Server ist vielleicht im Ruhezustand oder nicht im Netzwerk.\n\n${error}',
+			_ => null,
+		} ?? switch (path) {
 			'smb.empty' => 'Hier sind keine Videos oder Ordner.',
 			'xtream.lineGone' => 'Dieses Abo ist nicht mehr eingerichtet.',
 			'xtream.catalogue.live' => 'Live-TV',
@@ -2251,8 +2354,6 @@ extension on TranslationsDe {
 			'xtream.addLine.verify' => 'Verbinden',
 			'xtream.addLine.hostHint' => 'example.com:8080',
 			'xtream.addLine.how' => 'Wie hat dein Anbieter dir die Anmeldung geschickt?',
-			_ => null,
-		} ?? switch (path) {
 			'xtream.addLine.howHint' => 'Schau in die E-Mail oder Nachricht, die du beim Abschluss bekommen hast.',
 			'xtream.addLine.modeLink' => 'Ein langer Link',
 			'xtream.addLine.modeLinkSub' => 'Oft M3U-Link oder Playlist-URL genannt.',

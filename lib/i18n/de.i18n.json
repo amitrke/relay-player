@@ -305,7 +305,9 @@
       "naturalSearchTiming": "Eine große Mediathek wird in mehreren Anfragen mit je einigen hundert Titeln gesendet, eine Suche stellt also mehr als eine.",
       "recommendations": "Empfehlungen",
       "recommendationsSends": "Die Filme, die du zuletzt gesehen hast, sowie Titel und Jahre dessen, was du in deiner Mediathek noch nicht gesehen hast.",
-      "recommendationsTiming": "Vorschläge werden kurz nach dem Öffnen der App im Hintergrund vorbereitet, aber nur, wenn sich geändert hat, was du gesehen hast, oder sie älter als einen Tag sind, also nicht bei jedem Start."
+      "recommendationsTiming": "Vorschläge werden kurz nach dem Öffnen der App im Hintergrund vorbereitet, aber nur, wenn sich geändert hat, was du gesehen hast, oder sie älter als einen Tag sind, also nicht bei jedem Start.",
+      "whatsOn": "Was läuft",
+      "whatsOnSends": "Dein Suchtext, der zuerst an Brave Search geht, um Webseiten zu finden; dann dein Suchtext mit den Titeln und Zusammenfassungen dieser Seiten. Nichts über deine Sender oder Quellen."
     },
     "errors": {
       "ranOutThinking": "Dem Modell ist beim Nachdenken der Platz für die Antwort ausgegangen, und es hat nie geantwortet. Ein Modell, das nicht erst „nachdenkt“, funktioniert besser.",
@@ -363,6 +365,47 @@
     "backToResults": "Zurück zu den Ergebnissen",
     "askAi": "KI fragen",
     "becauseYouWatched": "Weil du gesehen hast: "
+  },
+  "whatsOn": {
+    "chip": "Was läuft",
+    "searching": "Suche im Web…",
+    "nothingFound": "Online wurde zu „{query}“ nichts gefunden.",
+    "noTimes": "Zu „{query}“ gab es Seiten, aber keine nannte Zeit und Sender für eine kommende Ausstrahlung.",
+    "lookedUp": "Online gefunden um {time}. Die Zeiten stammen von den verlinkten Seiten; prüfe sie, bevor du dich darauf verlässt.",
+    "checkLocal": "Das ist die landesweite Zeit. Dein lokaler Sender zeigt es vielleicht zu einer anderen Zeit, schau ins lokale Programm.",
+    "foundOn": "Gefunden auf {site}",
+    "onYourChannels": "AUF DEINEN SENDERN",
+    "noBrowser": "Für diese Seite konnte kein Browser geöffnet werden.",
+    "poweredBy": "Suche von Brave",
+    "startedAgo": "hat vor {n} Min. begonnen",
+    "inMinutes": "in {n} Min.",
+    "inHours": "in {n} Std.",
+    "inDays": {
+      "one": "in {n} Tag",
+      "other": "in {n} Tagen"
+    },
+    "errors": {
+      "badKey": "Brave hat diesen Schlüssel abgelehnt. Prüfe ihn unter Einstellungen, KI-Funktionen.",
+      "noCredit": "Dein Brave-Search-Tarif hat kein Guthaben mehr.",
+      "rateLimited": "Brave begrenzt gerade Anfragen. Versuch es in einer Minute erneut.",
+      "searchDown": "Brave Search hat Probleme. Versuch es später erneut.",
+      "timeout": "Brave Search hat zu lange gebraucht.",
+      "unreachable": "Brave Search ist nicht erreichbar. Prüfe deine Verbindung.",
+      "noKey": "Gib zuerst einen Schlüssel ein.",
+      "notSetUp": "Was läuft braucht einen Brave-Search-Schlüssel und einen KI-Anbieter unter Einstellungen, KI-Funktionen.",
+      "notAllowed": "Was läuft ist unter Einstellungen, KI-Funktionen ausgeschaltet."
+    },
+    "settings": {
+      "title": "Websuche für Was läuft",
+      "intro": "Was läuft findet heraus, wann ein Spiel oder eine Sendung läuft und auf welchem Sender. Es sucht im Web mit deinem eigenen Brave-Search-API-Schlüssel, dann liest dein KI-Anbieter die gefundenen Seiten.",
+      "needsAi": "Dazu braucht es auch einen KI-Anbieter, oben eingerichtet.",
+      "keyLabel": "Brave-Search-API-Schlüssel",
+      "cost": "Brave berechnet pro Suche, mit monatlichem Guthaben, und verlangt für einen Schlüssel eine Karte. Jede Was-läuft-Abfrage ist eine Suche, und die Prüfung des Schlüssels hier auch.",
+      "save": "Prüfen und speichern",
+      "checking": "Prüfe…",
+      "saved": "Brave-Search-Schlüssel gespeichert.",
+      "remove": "Entfernen"
+    }
   },
   "settings": {
     "about": {
@@ -431,7 +474,7 @@
       "keySaved": "Schlüssel gespeichert",
       "remove": "Anbieter entfernen",
       "maySend": "Was gesendet werden darf",
-      "localNoConsent": "Dieser Anbieter ist in deinem eigenen Netzwerk, also erreicht nichts Dritte, und es ist keine Einwilligung nötig.",
+      "localNoConsent": "Dieser Anbieter ist in deinem eigenen Netzwerk, daher erreicht nichts einen Dritten und es ist keine Zustimmung nötig. Ausnahme ist Was läuft: Es sendet deine Suche immer an Brave.",
       "sendsTo": "Sendet an {provider}: {sends}",
       "allowedOn": "Erlaubt am {date}",
       "notAllowed": "Noch nicht erlaubt. Du wirst beim ersten Mal gefragt.",

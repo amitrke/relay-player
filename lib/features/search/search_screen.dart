@@ -24,6 +24,8 @@ import 'suggestions_provider.dart';
 import 'suggestions_view.dart';
 import '../../i18n/strings.g.dart';
 import '../accounts/media_servers.dart';
+import '../whats_on/whats_on_controller.dart';
+import '../whats_on/whats_on_view.dart';
 import '../seerr/seerr_search_row.dart';
 
 final _queryProvider = NotifierProvider<_QueryController, String>(
@@ -50,6 +52,13 @@ class _AskAiController extends Notifier<String?> {
 
   void set(String? query) => state = query;
 }
+
+/// The query handed to What's on (#50), or null. Like [_askAiProvider], it
+/// applies only while the box holds that exact text, and the two are never
+/// on together.
+final _whatsOnQueryProvider = NotifierProvider<_AskAiController, String?>(
+  _AskAiController.new,
+);
 
 final _filtersProvider = NotifierProvider<_FiltersController, SearchFilters>(
   _FiltersController.new,
@@ -223,6 +232,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final hasAi = ref.watch(aiSetupProvider).value != null;
     final askedAi = ref.watch(_askAiProvider);
     final aiOn = hasAi && query.trim().isNotEmpty && askedAi == query.trim();
+    // What's on (#50): needs a Brave key as well as the AI provider.
+    final hasWhatsOn = ref.watch(whatsOnAvailableProvider);
+    final whatsOnOn =
+        hasWhatsOn &&
+        query.trim().isNotEmpty &&
+        ref.watch(_whatsOnQueryProvider) == query.trim();
     final results = ref.watch(_resultsProvider);
     final filters = ref.watch(_filtersProvider);
     // The plain results until the enriched ones arrive, so a slow or failing
@@ -296,22 +311,53 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 padding: RelayLayout.pagePadding(f).copyWith(top: 0, bottom: 4),
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: _AskAiChip(
-                    active: aiOn,
-                    onTap: () async {
-                      if (aiOn) {
-                        ref.read(_askAiProvider.notifier).set(null);
-                        return;
-                      }
-                      final go = await ensureAiConsent(
-                        context,
-                        ref,
-                        AiFeature.naturalSearch,
-                      );
-                      if (go && mounted) {
-                        ref.read(_askAiProvider.notifier).set(query.trim());
-                      }
-                    },
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      if (!whatsOnOn)
+                        _AskAiChip(
+                          active: aiOn,
+                          onTap: () async {
+                            if (aiOn) {
+                              ref.read(_askAiProvider.notifier).set(null);
+                              return;
+                            }
+                            final go = await ensureAiConsent(
+                              context,
+                              ref,
+                              AiFeature.naturalSearch,
+                            );
+                            if (go && mounted) {
+                              ref
+                                  .read(_askAiProvider.notifier)
+                                  .set(query.trim());
+                            }
+                          },
+                        ),
+                      if (hasWhatsOn && !aiOn)
+                        _AskAiChip(
+                          active: whatsOnOn,
+                          icon: Icons.event_outlined,
+                          label: tr.whatsOn.chip,
+                          onTap: () async {
+                            if (whatsOnOn) {
+                              ref.read(_whatsOnQueryProvider.notifier).set(null);
+                              return;
+                            }
+                            final go = await ensureAiConsent(
+                              context,
+                              ref,
+                              AiFeature.whatsOn,
+                            );
+                            if (go && mounted) {
+                              ref
+                                  .read(_whatsOnQueryProvider.notifier)
+                                  .set(query.trim());
+                            }
+                          },
+                        ),
+                    ],
                   ),
                 ),
               ),
@@ -320,7 +366,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 canRequestFocus: false,
                 skipTraversal: true,
                 onKeyEvent: _upToField,
-                child: aiOn
+                child: whatsOnOn
+                    ? WhatsOnView(query: query.trim())
+                    : aiOn
                     ? AiResultsView(query: query.trim())
                     : switch (query.trim().length) {
                         // Suggestions when there are honest ones, else the plain prompt.
@@ -399,10 +447,19 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
 /// "Ask AI" beside the results, and "Back to results" while its picks show.
 class _AskAiChip extends StatelessWidget {
-  const _AskAiChip({required this.active, required this.onTap});
+  const _AskAiChip({
+    required this.active,
+    required this.onTap,
+    this.icon = Icons.auto_awesome,
+    this.label,
+  });
 
   final bool active;
   final VoidCallback onTap;
+
+  /// For What's on, which shares this chip's look (#50).
+  final IconData icon;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -423,13 +480,13 @@ class _AskAiChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              active ? Icons.arrow_back : Icons.auto_awesome,
+              active ? Icons.arrow_back : icon,
               size: size + 3,
               color: active ? t.inkDim : t.accent,
             ),
             const SizedBox(width: 6),
             Text(
-              active ? tr.search.backToResults : tr.search.askAi,
+              active ? tr.search.backToResults : label ?? tr.search.askAi,
               style: TextStyle(
                 color: active ? t.inkDim : t.ink,
                 fontSize: size,

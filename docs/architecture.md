@@ -2869,6 +2869,48 @@ correct answer, and an invented start time becomes a wrong notification. So:
 3. Sports, once one source's terms check out.
 4. AI as a way to find shows and teams.
 
+### 21.6 What's on: the first slice, built 2026-11-28 (#50)
+
+Built out of the order above, at the person's request: the one-off "when is X
+on?" lookup from §21.3, before any following or reminders. Search has a
+*What's on* chip beside *Ask AI* once **both** a Brave Search key (Settings,
+AI features, Web search) and an AI provider are set up.
+
+- **Flow.** The query alone goes to Brave (`brave_search.dart`). Its results,
+  numbered, go with the query and the time now to the AI provider, which must
+  answer with a JSON array of event, start with offset, network, result
+  number, and whether the time is a national slot (`whats_on.dart`).
+- **Checked in code, not trusted.** A start with no offset, a result number
+  that is not one of the results, an event more than 4 h past or more than
+  31 days out, and an entry with no network are dropped. Every result shows
+  "Found on <site>" linking its page, and a national slot says to check
+  local listings (§21.2). Nothing becomes a reminder: there are none yet.
+- **Matching is on the device** (`channel_match.dart`): the network is
+  matched to the person's kept Live TV channels by words, after stripping
+  country prefixes, quality tags and brackets, exact matches first. The
+  channel list is never sent to Brave or the AI provider. With Advanced
+  sources off there are no accounts, so there is no matching at all, and
+  nothing ever suggests where else to watch (§21's rule).
+- **Consent (§9.3).** A new `AiFeature.whatsOn` whose wording names Brave as
+  well as the AI provider. Unlike the other features it asks **even when the
+  AI provider is local**, because the search always reaches Brave.
+- **Brave's terms, from third-party summaries (2026-11-28; read Brave's own
+  before a release):** no free plan, about $5 per 1,000 searches with $5 of
+  monthly credit, a card on file, no storing results beyond transient use,
+  and attribution to keep the credit. So lookups are auto-disposed and
+  never written to disk, the screen says "Search by Brave", and Settings
+  says what a search costs. Checking the key is itself one search.
+- **The key** is in secure storage and is **not** in §17's transfer
+  allowlist.
+- **Pinned by** `whats_on_test.dart`: the answer checks (each with a passing
+  control), offset detection, relative times, Brave's result parsing, the
+  channel matching table with controls for near-miss networks, the gating,
+  local-provider consent, and that only the query reaches the search.
+- **Not run against Brave or a real model yet.** How often a model gets the
+  offset right for "7 PM ET", and how well network names match real channel
+  names, are the open questions; #50 has the manual test list
+  (MANUAL_TESTING.md §6d).
+
 ## 22. Transcoding: a quality choice for server playback (proposed 2026-11-01, not built)
 
 Today every play from a personal server is **direct play of the original

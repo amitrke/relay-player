@@ -138,18 +138,29 @@ bool isPrivateHost(String host) {
 /// something the app cannot do would advertise it.
 enum AiFeature {
   naturalSearch,
-  recommendations;
+  recommendations,
+
+  /// What's on (#50): the search text goes to Brave, and Brave's results
+  /// with it to the AI provider.
+  whatsOn;
 
   String get label => switch (this) {
     naturalSearch => tr.ai.feature.naturalSearch,
     recommendations => tr.ai.feature.recommendations,
+    whatsOn => tr.ai.feature.whatsOn,
   };
+
+  /// Whether this feature asks even when the AI provider is local. What's on
+  /// always sends the search text to Brave, a third party, whichever AI reads
+  /// the results, so §9.3's local exemption does not cover it.
+  bool get asksEvenWhenLocal => this == whatsOn;
 
   /// A translation must name the same data, since this is what is consented
   /// to (section 9.3, §12.3).
   String get dataSent => switch (this) {
     naturalSearch => tr.ai.feature.naturalSearchSends,
     recommendations => tr.ai.feature.recommendationsSends,
+    whatsOn => tr.ai.feature.whatsOnSends,
   };
 
   /// When sending happens, if that is not simply "when you ask". Shown in the
@@ -157,5 +168,6 @@ enum AiFeature {
   String? get timing => switch (this) {
     naturalSearch => tr.ai.feature.naturalSearchTiming,
     recommendations => tr.ai.feature.recommendationsTiming,
+    whatsOn => null,
   };
 }
