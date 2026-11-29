@@ -67,6 +67,9 @@ dependencies:
   package_info_plus: ^10.2.1
   audio_session: ^0.2.4
   cryptography: ^2.9.0
+  # Direct, not only transitive: the Windows route lookup in
+  # lib/data/transfer/routed_interface.dart allocates through it (§17.5).
+  ffi: ^2.2.0
   qr_flutter: ^4.1.0
   mobile_scanner: ^7.4.2
   slang: ^4.19.2

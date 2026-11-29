@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:relay_player/data/filesystem/smb_source.dart';
 import 'package:relay_player/data/transfer/lan_address.dart';
 import 'package:relay_player/data/transfer/pairing.dart';
+import 'package:relay_player/data/transfer/routed_interface.dart';
 import 'package:relay_player/data/transfer/transfer_bundle.dart';
 import 'package:relay_player/data/transfer/transfer_client.dart';
 import 'package:relay_player/data/transfer/transfer_offer.dart';
@@ -336,6 +337,84 @@ void main() {
         ]),
         '192.168.42.129',
       );
+    });
+
+    // Found 2026-11-28: a PC moved from a dock to Wi-Fi still lists the
+    // unplugged adapter's last DHCP lease, and Dart returns it ahead of Wi-Fi.
+    // Both names rank the same, so by name alone the dead address won and the
+    // receive screen showed one a phone on the Wi-Fi could never reach.
+    group('an unplugged adapter that still lists its last lease', () {
+      const interfaces = <LanInterface>[
+        (name: 'vEthernet (Default Switch)', addresses: ['172.28.64.1']),
+        (name: 'Ethernet', addresses: ['192.168.1.251']),
+        (name: 'Wi-Fi', addresses: ['192.168.0.81']),
+      ];
+
+      test('is what name-based ranking alone picks (the bug)', () {
+        expect(pickLanAddress(interfaces), '192.168.1.251');
+      });
+
+      test('loses to the interface the OS actually routes through', () {
+        expect(
+          pickLanAddress(interfaces, routedAddresses: {'192.168.0.81'}),
+          '192.168.0.81',
+        );
+      });
+
+      test('does not matter which order the adapters are listed in', () {
+        expect(
+          pickLanAddress(
+            interfaces.reversed,
+            routedAddresses: {'192.168.0.81'},
+          ),
+          '192.168.0.81',
+        );
+      });
+    });
+
+    test('a routed VPN tunnel is still never shown', () {
+      expect(
+        pickLanAddress(
+          [
+            (name: 'Tailscale', addresses: ['10.64.0.5']),
+            (name: 'Wi-Fi', addresses: ['192.168.0.81']),
+          ],
+          routedAddresses: {'10.64.0.5'},
+        ),
+        '192.168.0.81',
+      );
+    });
+
+    test('a routed address that is not private falls back to the ranking', () {
+      expect(
+        pickLanAddress(
+          [
+            (name: 'Wi-Fi', addresses: ['203.0.113.7']),
+            (name: 'Ethernet', addresses: ['192.168.1.20']),
+          ],
+          routedAddresses: {'203.0.113.7'},
+        ),
+        '192.168.1.20',
+      );
+    });
+
+    test('an OS answer that matches nothing changes nothing', () {
+      expect(
+        pickLanAddress(
+          [
+            (name: 'wlan0', addresses: ['192.168.1.20']),
+          ],
+          routedAddresses: {'10.9.9.9'},
+        ),
+        '192.168.1.20',
+      );
+    });
+
+    test('asking the OS for the routed interface never throws', () {
+      final index = windowsRoutedInterfaceIndex();
+      // Null off Windows, or with no route; a real interface index otherwise.
+      expect(index == null || index > 0, isTrue);
+      if (!Platform.isWindows) expect(index, isNull);
     });
   });
 
