@@ -91,25 +91,13 @@ class XtreamAccountsPane extends ConsumerWidget {
                 ),
                 Wrap(
                   children: [
-                    // First, and the one to use: Live TV, Movies, Series and
-                    // the hidden words on one page (setup_review_screen.dart).
-                    // The three below go straight to one catalogue, as before.
-                    RelayFocusHalo(
-                      borderRadius: BorderRadius.circular(10),
-                      child: TextButton(
-                        onPressed: () => context.push(
-                          '/advanced/xtream/${account.id}/review',
-                        ),
-                        child: Text(
-                          tr.xtream.review.link,
-                          style: TextStyle(
-                            color: t.accent,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
+                    // One link per catalogue. A "What you see" link to the
+                    // setup review page (setup_review_screen.dart) sat first
+                    // here from 2026-11-03 to 2026-11-28 and was removed
+                    // (#48): its label did not say what it opened, and the
+                    // page repeats these three links plus Hide words, which
+                    // every picker already has. The review page stays as
+                    // the end of setup.
                     for (final c in XtreamCatalogue.values)
                       RelayFocusHalo(
                         borderRadius: BorderRadius.circular(10),

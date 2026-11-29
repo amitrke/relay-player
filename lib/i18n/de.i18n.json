@@ -33,6 +33,27 @@
       "title": "Als Nächstes",
       "playingIn": "Wiedergabe in {seconds} s",
       "playNow": "Jetzt abspielen"
+    },
+    "stats": {
+      "title": "Wiedergabe-Infos",
+      "show": "Wiedergabe-Infos zeigen",
+      "hide": "Wiedergabe-Infos ausblenden",
+      "waiting": "Warte auf den Player…",
+      "video": "Video",
+      "audio": "Audio",
+      "container": "Container",
+      "decoder": "Decoder",
+      "software": "Software",
+      "hardware": "{name}, Hardware",
+      "output": "Ausgabe",
+      "buffer": "Puffer",
+      "network": "Netzwerk",
+      "dropped": "Verworfene Bilder",
+      "droppedValue": "{output} bei der Ausgabe, {decoder} beim Decodieren",
+      "channels": {
+        "one": "{n} Kanal",
+        "other": "{n} Kanäle"
+      }
     }
   },
   "languages(map)": {
@@ -649,16 +670,17 @@
     "picker": {
       "patternNone": "Dieses Muster hat nichts gefunden.",
       "title": "Kategorien: {catalogue}",
-      "save": "Speichern",
+      "done": "Fertig",
       "noMatch": "Nichts passt zu „{query}“.",
       "noneChosen": "Noch nichts ausgewählt.",
       "search": "Alle Kategorien durchsuchen",
+      "searchChannels": "Sendernamen suchen",
       "chosen": "Ausgewählt {n}",
       "hideWords": "Wörter ausblenden",
       "hideCount": "Ausgeblendet {n}",
       "pattern": "Muster",
-      "untickedOne": "„{name}“ wurde abgewählt, weil „{word}“ es ausblendet. Speichern, um das zu behalten.",
-      "untickedMany": "{n} ausgewählte Kategorien, die „{word}“ ausblendet, wurden abgewählt. Speichern, um das zu behalten.",
+      "untickedOne": "„{name}“ abgewählt, weil „{word}“ es ausblendet.",
+      "untickedMany": "{n} gewählte Kategorien abgewählt, die „{word}“ ausblendet.",
       "showingHidden": "Angezeigt werden die Kategorien, die deine ausgeblendeten Wörter auslassen.",
       "hiddenCount": "{n} durch deine Wörter ausgeblendet.",
       "hideAgain": "Wieder ausblenden",
@@ -678,7 +700,10 @@
         "one": "{n} Kategorie",
         "other": "{n} Kategorien"
       },
-      "channels": "Sender"
+      "channels": "Sender",
+      "scopeCategories": "Kategorien",
+      "scopeChannels": "Sender",
+      "fetchingChannels": "Alle Sender deines Abos werden geladen, damit sie durchsucht werden können. Das passiert einmal, solange dieser Bildschirm offen ist, und bei einem großen Abo sind es mehrere Megabyte."
     },
     "channels": {
       "done": "Fertig",
@@ -689,10 +714,25 @@
       "clear": "Abwählen",
       "clearShown": "Angezeigte abwählen",
       "none": "Dein Anbieter listet in dieser Kategorie keine Sender.",
-      "wholeTitle": "Ganze Kategorie · {n} Sender",
-      "wholeSub": "Neue Sender deines Anbieters erscheinen von selbst.",
-      "someTitle": "Nur die angehakten · {picked} von {total}",
-      "someSub": "Später hinzugefügte Sender bleiben verborgen, bis du sie anhakst."
+      "allTicked": "Alle {n} Sender gewählt. Sender, die dein Anbieter später hinzufügt, erscheinen von selbst.",
+      "someTicked": "{picked} von {total} gewählt. Nur diese bleiben; später hinzugefügte Sender bleiben verborgen, bis du sie wählst."
+    },
+    "check": {
+      "start": {
+        "one": "{n} Sender prüfen",
+        "other": "{n} Sender prüfen"
+      },
+      "stop": "Prüfung beenden",
+      "progress": "Prüfe {n} von {total}",
+      "note": "Jeder Sender läuft ein paar Sekunden stumm, einer nach dem anderen, über die Verbindung deines Abos.",
+      "keepWorking": {
+        "one": "Den {n} behalten, der geht",
+        "other": "Die {n} behalten, die gehen"
+      },
+      "works": "Geht · {seconds} s",
+      "noPicture": "Kein Bild",
+      "failed": "Fehler",
+      "ended": "Abgebrochen"
     },
     "hidden": {
       "title": "Wörter ausblenden",
@@ -802,8 +842,7 @@
       "neverShowNone": "Nichts ausgeblendet",
       "edit": "Bearbeiten",
       "later": "Du kannst das alles später unter Einstellungen, Erweiterte Quellen ändern.",
-      "open": "Live-TV öffnen",
-      "link": "Was du siehst"
+      "open": "Live-TV öffnen"
     }
   },
   "transfer": {

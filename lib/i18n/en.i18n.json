@@ -33,6 +33,27 @@
       "title": "Up next",
       "playingIn": "Playing in {seconds} s",
       "playNow": "Play now"
+    },
+    "stats": {
+      "title": "Playback info",
+      "show": "Show playback info",
+      "hide": "Hide playback info",
+      "waiting": "Waiting for the player…",
+      "video": "Video",
+      "audio": "Audio",
+      "container": "Container",
+      "decoder": "Decoder",
+      "software": "Software",
+      "hardware": "{name}, hardware",
+      "output": "Output",
+      "buffer": "Buffer",
+      "network": "Network",
+      "dropped": "Dropped frames",
+      "droppedValue": "{output} at output, {decoder} decoding",
+      "channels": {
+        "one": "{n} channel",
+        "other": "{n} channels"
+      }
     }
   },
   "languages(map)": {
@@ -649,16 +670,17 @@
     "picker": {
       "patternNone": "That pattern matched nothing.",
       "title": "{catalogue} categories",
-      "save": "Save",
+      "done": "Done",
       "noMatch": "Nothing matches \"{query}\".",
       "noneChosen": "Nothing chosen yet.",
       "search": "Search all categories",
+      "searchChannels": "Search channel names",
       "chosen": "Chosen {n}",
       "hideWords": "Hide words",
       "hideCount": "Hide {n}",
       "pattern": "Pattern",
-      "untickedOne": "Un-ticked \"{name}\", which \"{word}\" hides. Save to keep that.",
-      "untickedMany": "Un-ticked {n} chosen categories that \"{word}\" hides. Save to keep that.",
+      "untickedOne": "Un-ticked \"{name}\", which \"{word}\" hides.",
+      "untickedMany": "Un-ticked {n} chosen categories that \"{word}\" hides.",
       "showingHidden": "Showing the categories your hidden words leave out.",
       "hiddenCount": "{n} hidden by your words.",
       "hideAgain": "Hide again",
@@ -678,7 +700,10 @@
         "one": "{n} category",
         "other": "{n} categories"
       },
-      "channels": "Channels"
+      "channels": "Channels",
+      "scopeCategories": "Categories",
+      "scopeChannels": "Channels",
+      "fetchingChannels": "Getting every channel on your subscription so they can be searched. This happens once while this screen is open, and on a big subscription it is several megabytes."
     },
     "channels": {
       "done": "Done",
@@ -689,10 +714,25 @@
       "clear": "Clear",
       "clearShown": "Clear shown",
       "none": "Your provider lists no channels in this category.",
-      "wholeTitle": "Whole category · {n} channels",
-      "wholeSub": "New channels your provider adds show up by themselves.",
-      "someTitle": "Only the ones I tick · {picked} of {total}",
-      "someSub": "Channels added later stay hidden until you tick them."
+      "allTicked": "All {n} channels ticked. Channels your provider adds later show up by themselves.",
+      "someTicked": "{picked} of {total} ticked. Only these stay; channels added later stay hidden until you tick them."
+    },
+    "check": {
+      "start": {
+        "one": "Check {n} channel",
+        "other": "Check {n} channels"
+      },
+      "stop": "Stop checking",
+      "progress": "Checking {n} of {total}",
+      "note": "Each channel plays muted for a few seconds, one at a time, on your subscription's connection.",
+      "keepWorking": {
+        "one": "Keep the {n} that works",
+        "other": "Keep the {n} that work"
+      },
+      "works": "Works · {seconds} s",
+      "noPicture": "No picture",
+      "failed": "Failed",
+      "ended": "Stopped"
     },
     "hidden": {
       "title": "Hide words",
@@ -802,8 +842,7 @@
       "neverShowNone": "Nothing hidden",
       "edit": "Edit",
       "later": "Change any of this later from Settings, Advanced sources.",
-      "open": "Open Live TV",
-      "link": "What you see"
+      "open": "Open Live TV"
     }
   },
   "transfer": {

@@ -114,6 +114,73 @@ class MediaKitEngine implements PlaybackEngine {
         : null;
   }
 
+  /// mpv's own properties, read as strings. `mpv_get_property_string` gives
+  /// nothing for a property that does not apply yet (no audio track, nothing
+  /// open), which media_kit turns into an empty string; both read as null.
+  ///
+  /// `video-format` rather than `video-codec`: the latter is ffmpeg's long
+  /// name ("h264 (H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10)"), which does
+  /// not fit a corner of the screen. The rates are mpv's measured ones
+  /// (`video-bitrate` from packet sizes, `estimated-vf-fps` from frame
+  /// timestamps), which is what makes this worth having over a file's
+  /// declared values: an IPTV stream declares whatever its encoder said.
+  @override
+  Future<PlaybackStats> stats() async {
+    final native = _player.platform;
+    if (native is! NativePlayer) return PlaybackStats(output: name);
+    Future<String?> read(String property) async {
+      try {
+        final v = await native.getProperty(property);
+        return v.isEmpty ? null : v;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    const names = [
+      'file-format',
+      'video-format',
+      'estimated-vf-fps',
+      'container-fps',
+      'video-params/pixelformat',
+      'video-bitrate',
+      'audio-codec-name',
+      'audio-params/channel-count',
+      'audio-params/samplerate',
+      'audio-bitrate',
+      'hwdec-current',
+      'demuxer-cache-duration',
+      'cache-speed',
+      'frame-drop-count',
+      'decoder-frame-drop-count',
+    ];
+    final values = await Future.wait(names.map(read));
+    final v = Map.fromIterables(names, values);
+    double? d(String k) => double.tryParse(v[k] ?? '');
+    int? i(String k) => int.tryParse(v[k] ?? '');
+    final w = _player.state.width;
+    final h = _player.state.height;
+    return PlaybackStats(
+      container: v['file-format'],
+      videoCodec: v['video-format'],
+      width: (w ?? 0) > 0 ? w : null,
+      height: (h ?? 0) > 0 ? h : null,
+      fps: d('estimated-vf-fps') ?? d('container-fps'),
+      pixelFormat: v['video-params/pixelformat'],
+      videoBitrate: d('video-bitrate'),
+      audioCodec: v['audio-codec-name'],
+      audioChannels: i('audio-params/channel-count'),
+      sampleRate: i('audio-params/samplerate'),
+      audioBitrate: d('audio-bitrate'),
+      decoder: v['hwdec-current'],
+      output: name,
+      bufferSeconds: d('demuxer-cache-duration'),
+      downloadBytesPerSecond: d('cache-speed'),
+      droppedFrames: i('frame-drop-count'),
+      decoderDroppedFrames: i('decoder-frame-drop-count'),
+    );
+  }
+
   @override
   Stream<Duration> get positionStream => _player.stream.position;
   @override

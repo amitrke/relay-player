@@ -22,6 +22,7 @@ import '../downloads/offline_sync.dart';
 import '../favorites_history/history_controller.dart';
 import '../favorites_history/resume_entries.dart';
 import 'engine/playback_engine.dart';
+import 'playback_stats.dart';
 import 'playback_focus.dart';
 import 'playback_prefs.dart';
 import 'player_controls.dart';
@@ -1059,6 +1060,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               enabled: _started && _error == null,
               onBack: () => Navigator.of(context).maybePop(),
               skip: prefs.skip,
+              statsOn: prefs.showStats,
+              onToggleStats: () => unawaited(
+                ref
+                    .read(playbackPrefsProvider.notifier)
+                    .edit((p) => p.copyWith(showStats: !p.showStats)),
+              ),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -1078,6 +1085,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     _PlaybackError(message: _error!, title: _title)
                   else if (!_started)
                     Center(child: CircularProgressIndicator(color: t.accent)),
+                  // Playback info (#47). Inside the chrome's child, so it sits
+                  // under the controls when they are up and stays when they
+                  // hide; below the title bar's height so the two never
+                  // overlap. Not over an error: there is nothing to measure.
+                  if (prefs.showStats && _error == null && !_released)
+                    Positioned(
+                      left: 16,
+                      top: 76,
+                      child: SafeArea(
+                        child: PlaybackStatsOverlay(engine: _engine),
+                      ),
+                    ),
                 ],
               ),
             ),

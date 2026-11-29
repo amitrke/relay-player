@@ -33,6 +33,27 @@
       "title": "A continuación",
       "playingIn": "Se reproduce en {seconds} s",
       "playNow": "Reproducir ahora"
+    },
+    "stats": {
+      "title": "Información de reproducción",
+      "show": "Mostrar información de reproducción",
+      "hide": "Ocultar información de reproducción",
+      "waiting": "Esperando al reproductor…",
+      "video": "Vídeo",
+      "audio": "Audio",
+      "container": "Contenedor",
+      "decoder": "Decodificador",
+      "software": "Software",
+      "hardware": "{name}, hardware",
+      "output": "Salida",
+      "buffer": "Búfer",
+      "network": "Red",
+      "dropped": "Fotogramas perdidos",
+      "droppedValue": "{output} en la salida, {decoder} al decodificar",
+      "channels": {
+        "one": "{n} canal",
+        "other": "{n} canales"
+      }
     }
   },
   "languages(map)": {
@@ -649,16 +670,17 @@
     "picker": {
       "patternNone": "Ese patrón no coincidió con nada.",
       "title": "Categorías de {catalogue}",
-      "save": "Guardar",
+      "done": "Listo",
       "noMatch": "Nada coincide con «{query}».",
       "noneChosen": "Aún no has elegido nada.",
       "search": "Buscar en todas las categorías",
+      "searchChannels": "Buscar nombres de canales",
       "chosen": "Elegidas {n}",
       "hideWords": "Ocultar palabras",
       "hideCount": "Ocultas {n}",
       "pattern": "Patrón",
-      "untickedOne": "Se desmarcó «{name}», que oculta «{word}». Guarda para conservarlo.",
-      "untickedMany": "Se desmarcaron {n} categorías elegidas que oculta «{word}». Guarda para conservarlo.",
+      "untickedOne": "Se desmarcó \"{name}\", que \"{word}\" oculta.",
+      "untickedMany": "Se desmarcaron {n} categorías elegidas que \"{word}\" oculta.",
       "showingHidden": "Se muestran las categorías que dejan fuera tus palabras ocultas.",
       "hiddenCount": "{n} ocultas por tus palabras.",
       "hideAgain": "Volver a ocultar",
@@ -678,7 +700,10 @@
         "one": "{n} categoría",
         "other": "{n} categorías"
       },
-      "channels": "Canales"
+      "channels": "Canales",
+      "scopeCategories": "Categorías",
+      "scopeChannels": "Canales",
+      "fetchingChannels": "Obteniendo todos los canales de tu suscripción para poder buscarlos. Ocurre una vez mientras esta pantalla está abierta, y en una suscripción grande son varios megabytes."
     },
     "channels": {
       "done": "Listo",
@@ -689,10 +714,25 @@
       "clear": "Desmarcar",
       "clearShown": "Desmarcar los mostrados",
       "none": "Tu proveedor no tiene canales en esta categoría.",
-      "wholeTitle": "Categoría completa · {n} canales",
-      "wholeSub": "Los canales nuevos que añada tu proveedor aparecen solos.",
-      "someTitle": "Solo los que marque · {picked} de {total}",
-      "someSub": "Los canales añadidos más tarde quedan ocultos hasta que los marques."
+      "allTicked": "Los {n} canales marcados. Los canales que tu proveedor añada después aparecerán solos.",
+      "someTicked": "{picked} de {total} marcados. Solo se quedan estos; los canales añadidos después siguen ocultos hasta que los marques."
+    },
+    "check": {
+      "start": {
+        "one": "Comprobar {n} canal",
+        "other": "Comprobar {n} canales"
+      },
+      "stop": "Dejar de comprobar",
+      "progress": "Comprobando {n} de {total}",
+      "note": "Cada canal se reproduce sin sonido unos segundos, de uno en uno, con la conexión de tu suscripción.",
+      "keepWorking": {
+        "one": "Quedarse con el {n} que funciona",
+        "other": "Quedarse con los {n} que funcionan"
+      },
+      "works": "Funciona · {seconds} s",
+      "noPicture": "Sin imagen",
+      "failed": "Error",
+      "ended": "Se detuvo"
     },
     "hidden": {
       "title": "Ocultar palabras",
@@ -802,8 +842,7 @@
       "neverShowNone": "Nada oculto",
       "edit": "Editar",
       "later": "Puedes cambiar todo esto más tarde en Ajustes, Fuentes avanzadas.",
-      "open": "Abrir TV en directo",
-      "link": "Lo que ves"
+      "open": "Abrir TV en directo"
     }
   },
   "transfer": {

@@ -179,6 +179,20 @@ into a bandwidth one:
 3. Fetch streams **per selected category** — `get_vod_streams&category_id=N`,
    which §4 already lists — and never call the unfiltered endpoint at all.
 
+> **One exception, 2026-11-28 (#48): searching channel names.** The Live TV
+> category picker's search can now look through channel names across every
+> category the hidden words leave in. That cannot be answered from category
+> names, and one call per category would be hundreds of requests to a line
+> that may allow one connection (§4), so it makes the unfiltered
+> `get_live_streams` call (5.3 MB on the Phase 0 panel) once. Only when the
+> person switches the search to *Channels*: never in setup, never for Live
+> TV, never in the background, and the list is dropped when the picker
+> closes (`xtreamAllLiveChannelsProvider`, auto-disposed). The screen says
+> it is fetching every channel, and roughly how much, while it loads. VOD
+> keeps the rule without exception: its unfiltered list is five times the
+> size. `XtreamClient.allLiveStreams` carries the same note. **Not measured
+> on a device**: how long a 5 MB parse takes on a Fire TV stick is unknown.
+
 This is strictly better than fetching everything and filtering afterwards: the
 26 MB is never transferred, so the saving is in network, memory *and* storage
 rather than storage alone.
@@ -187,6 +201,42 @@ rather than storage alone.
 categories with checkboxes is usable by everyone; a regex box is not, and this
 app's primary-purpose framing (§1) is a general media player, not a developer
 tool. So:
+
+> **Changed 2026-11-28 (#48): the choice saves itself.** Until then nothing
+> was kept until Save, so leaving the category or channel picker any other
+> way (Back, a remote's Back, Home) threw the choice away, which people did
+> without noticing. The category picker now writes when it is left, however
+> it is left, and when the app is hidden while it is open; the button says
+> *Done*. The channel picker hands its choice back on Back as well as Done
+> whenever something changed. *Committing* below now means leaving the
+> screen. **Why not on every tap:** a save makes a new account object, and
+> Live TV, still alive under Settings, refetches every chosen category's
+> channels for a new account; per-tap saves would do that on every tick.
+> One write per visit costs what Save did. **What was given up:** backing
+> out of a change without keeping it; undoing it by hand is now the only
+> way. Pinned by `live_tv_settings_test.dart`, including the control that
+> leaving unchanged writes nothing.
+>
+> **Check channels (#48).** The channel picker can play each channel of a
+> category in turn, muted, with the one being tried shown small above the
+> list, and mark which gave a picture: a tick and how long it took to tune,
+> or a cross and *No picture*, *Failed* or *Stopped*. Once a run ends the
+> list is sorted working, untried, failed, and *Keep the N that work* ticks
+> exactly those. §4 shapes it: one channel at a time, stop before every
+> open with 1.5 s between, a 12 s limit that releases the slot, a stop when
+> the app is hidden, and it runs only from Settings, where the player is
+> not, so the preview is the one stream rather than a second beside one.
+> "Works" is §10's rule, the position running for 2 s, so a single frame
+> followed by a stall is not a working channel. Results live in memory for
+> the process, never on disk: a channel dead tonight may work tomorrow.
+> Colour is the accent against dimmed ink, with an icon and a word, because
+> the eight tokens (§12.2) have no green or red and colour alone would not
+> do. Pinned by `channel_checker_test.dart` against a fake engine (never two
+> streams open, stop before each open, cancel releases). **Open:** whether a
+> run of quick opens trips a provider's abuse detection, and whether 12 s
+> and 1.5 s are right on a real line; nothing here has been run against a
+> panel (MANUAL_TESTING.md §6c). The emulator's clock-without-picture
+> (CLAUDE.md) would make every channel "work" there.
 
 - The primary control is a searchable, checkable category list.
 - A **pattern field is offered alongside it as a bulk selector** — type
@@ -1081,6 +1131,43 @@ direct play, a saved copy, or anything on Android, where the direct-output
 check lives; play a Plex title on the Chromecast before trusting it
 (MANUAL_TESTING.md).
 
+### 10.3 Playback info: "nerd stats" (added 2026-11-28, #47)
+
+What Plex's players show under *Show playback info*: a panel in the top left
+of the picture with what the file is and whether the pipe is keeping up.
+Turned on and off from a button beside the track picker in the player, and
+**remembered** (`playback.showStats`, which also moves with §17's settings
+transfer), as Plex does: someone reading the numbers wants them on the next
+title too.
+
+- **Through the seam (§10.2).** `PlaybackEngine.stats()` returns an
+  engine-neutral `PlaybackStats` with every field nullable; the overlay
+  (`playback_stats.dart`) shows only rows it has something for. It is
+  polled once a second, one read at a time, and only while the overlay is
+  on, so it costs nothing when off.
+- **What media_kit reports.** mpv properties read with `getProperty`:
+  `file-format`, `video-format`, `estimated-vf-fps` (falling back to
+  `container-fps`), `video-params/pixelformat`, `video-bitrate`,
+  `audio-codec-name`, `audio-params/channel-count`,
+  `audio-params/samplerate`, `audio-bitrate`, `hwdec-current`,
+  `demuxer-cache-duration`, `cache-speed`, `frame-drop-count` and
+  `decoder-frame-drop-count`, plus the engine's own output path
+  (`media_kit/direct` or `/compatible`). The rates are mpv's measured ones,
+  which is the point: an IPTV stream declares whatever its encoder said.
+  A property that does not apply comes back as an empty string from
+  media_kit and is shown as nothing.
+- **Why it is worth having for IPTV in particular.** "Is it my device or the
+  provider?" is the most common question about a live stream. A buffer
+  falling towards zero with the network rate under the bitrate is the
+  provider; a full buffer with frames dropping is the device.
+- **No transcode row.** Plex's panel leads with direct play versus
+  transcode; this app only direct plays (§22 is a proposal), so there is
+  nothing to say yet. When §22 lands, the session's decision belongs here.
+- **Not verified on a device.** Pinned by `playback_stats_test.dart` for the
+  formatting only. Whether every property reads on Android's mpv build, and
+  whether `video-bitrate` settles quickly on a live stream, has not been
+  seen (MANUAL_TESTING.md §6c).
+
 ## 11. Platform-specific notes
 
 **Android phone/tablet** — baseline target: Movies/Series (Plex-merged)/Local & Network as the default flagship experience, with Live TV and EPG appearing only once Advanced Sources is enabled.
@@ -1381,14 +1468,21 @@ Whichever is chosen, write the reasoning down before the iOS submission (§8.4,
    > categories. (3) *What do you watch?* (§4.1), then a review page with
    > Live TV, Movies, Series and Never show together; Settings opens the same
    > page as *What you see*, so the Movies and Series choices are no longer
-   > only small text buttons. Words: "panel" and "line" became "provider" and
+   > only small text buttons. **The *What you see* link was removed
+   > 2026-11-28 (#48):** its label did not say what it opened, and the page
+   > repeats the Live TV, Movies and Series links beside it plus Hide words,
+   > which every picker already has. The review page is still the end of
+   > setup. Words: "panel" and "line" became "provider" and
    > "subscription" in the strings, and "Xtream Codes login" became "IPTV
    > subscription", with Xtream Codes kept as a sub-line because it is what
    > people search for. A subscription with no name given is called "TV
    > subscription" rather than its server address, which named the provider
    > wherever the account was shown (§1). The channel picker now opens on its
    > two choices, whole category or only the ticked channels, with what each
-   > means for channels added later. Pinned by `provider_link_test.dart`,
+   > means for channels added later. **Replaced 2026-11-28 (#48)** by one line
+   > above the list that says the same thing and follows the ticks: beside
+   > Select all and Clear the two choices were redundant, since every channel
+   > ticked has always been saved as the whole category. Pinned by `provider_link_test.dart`,
    > `add_xtream_link_test.dart` and `add_xtream_form_test.dart` (now run as a
    > TV, which is what it is about). **Not seen on a device or against a real
    > panel**; see MANUAL_TESTING.md §6b.

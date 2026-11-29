@@ -35,6 +35,7 @@ class PlaybackPrefs {
     this.subtitlesOn = false,
     this.subtitleLanguage,
     this.subtitleSize = SubtitleSize.medium,
+    this.showStats = false,
   });
 
   /// One of [skipChoices]. Only lengths Material has replay/forward icons for,
@@ -47,6 +48,11 @@ class PlaybackPrefs {
   final String? subtitleLanguage;
   final SubtitleSize subtitleSize;
 
+  /// The playback info overlay (#47). Turned on and off from the player and
+  /// remembered, as Plex does: someone reading the numbers wants them on the
+  /// next title too, and the overlay never covers anything a viewer needs.
+  final bool showStats;
+
   Duration get skip => Duration(seconds: skipSeconds);
 
   PlaybackPrefs copyWith({
@@ -55,6 +61,7 @@ class PlaybackPrefs {
     bool? subtitlesOn,
     String? Function()? subtitleLanguage,
     SubtitleSize? subtitleSize,
+    bool? showStats,
   }) =>
       PlaybackPrefs(
         skipSeconds: skipSeconds ?? this.skipSeconds,
@@ -65,6 +72,7 @@ class PlaybackPrefs {
             ? subtitleLanguage()
             : this.subtitleLanguage,
         subtitleSize: subtitleSize ?? this.subtitleSize,
+        showStats: showStats ?? this.showStats,
       );
 }
 
@@ -73,6 +81,7 @@ const _kAudioLang = 'playback.audioLanguage';
 const _kSubsOn = 'subtitles.on';
 const _kSubsLang = 'subtitles.language';
 const _kSubsSize = 'subtitles.size';
+const _kStats = 'playback.showStats';
 
 final playbackPrefsProvider =
     NotifierProvider<PlaybackPrefsController, PlaybackPrefs>(
@@ -92,6 +101,7 @@ class PlaybackPrefsController extends Notifier<PlaybackPrefs> {
       subtitlesOn: _store.getBool(_kSubsOn, fallback: false),
       subtitleLanguage: _language(_store.getString(_kSubsLang)),
       subtitleSize: SubtitleSize.fromName(_store.getString(_kSubsSize)),
+      showStats: _store.getBool(_kStats, fallback: false),
     );
   }
 
@@ -114,6 +124,7 @@ class PlaybackPrefsController extends Notifier<PlaybackPrefs> {
     await _store.setBool(_kSubsOn, next.subtitlesOn);
     await _store.setString(_kSubsLang, next.subtitleLanguage ?? '');
     await _store.setString(_kSubsSize, next.subtitleSize.name);
+    await _store.setBool(_kStats, next.showStats);
   }
 }
 

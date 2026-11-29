@@ -203,6 +203,7 @@ class Translations$player$en {
 	String trackNumber({required Object n}) => 'Track ${n}';
 
 	late final Translations$player$upNext$en upNext = Translations$player$upNext$en.internal(_root);
+	late final Translations$player$stats$en stats = Translations$player$stats$en.internal(_root);
 }
 
 // Path: subtitleSize
@@ -950,6 +951,7 @@ class Translations$xtream$en {
 	late final Translations$xtream$addLine$en addLine = Translations$xtream$addLine$en.internal(_root);
 	late final Translations$xtream$picker$en picker = Translations$xtream$picker$en.internal(_root);
 	late final Translations$xtream$channels$en channels = Translations$xtream$channels$en.internal(_root);
+	late final Translations$xtream$check$en check = Translations$xtream$check$en.internal(_root);
 	late final Translations$xtream$hidden$en hidden = Translations$xtream$hidden$en.internal(_root);
 	late final Translations$xtream$setup$en setup = Translations$xtream$setup$en.internal(_root);
 	late final Translations$xtream$connected$en connected = Translations$xtream$connected$en.internal(_root);
@@ -1353,6 +1355,66 @@ class Translations$player$upNext$en {
 
 	/// en: 'Play now'
 	String get playNow => 'Play now';
+}
+
+// Path: player.stats
+class Translations$player$stats$en {
+	Translations$player$stats$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Playback info'
+	String get title => 'Playback info';
+
+	/// en: 'Show playback info'
+	String get show => 'Show playback info';
+
+	/// en: 'Hide playback info'
+	String get hide => 'Hide playback info';
+
+	/// en: 'Waiting for the player…'
+	String get waiting => 'Waiting for the player…';
+
+	/// en: 'Video'
+	String get video => 'Video';
+
+	/// en: 'Audio'
+	String get audio => 'Audio';
+
+	/// en: 'Container'
+	String get container => 'Container';
+
+	/// en: 'Decoder'
+	String get decoder => 'Decoder';
+
+	/// en: 'Software'
+	String get software => 'Software';
+
+	/// en: '{name}, hardware'
+	String hardware({required Object name}) => '${name}, hardware';
+
+	/// en: 'Output'
+	String get output => 'Output';
+
+	/// en: 'Buffer'
+	String get buffer => 'Buffer';
+
+	/// en: 'Network'
+	String get network => 'Network';
+
+	/// en: 'Dropped frames'
+	String get dropped => 'Dropped frames';
+
+	/// en: '{output} at output, {decoder} decoding'
+	String droppedValue({required Object output, required Object decoder}) => '${output} at output, ${decoder} decoding';
+
+	/// en: '(one) {{n} channel} (other) {{n} channels}'
+	String channels({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} channel',
+		other: '${n} channels',
+	);
 }
 
 // Path: downloads.errors
@@ -2431,8 +2493,8 @@ class Translations$xtream$picker$en {
 	/// en: '{catalogue} categories'
 	String title({required Object catalogue}) => '${catalogue} categories';
 
-	/// en: 'Save'
-	String get save => 'Save';
+	/// en: 'Done'
+	String get done => 'Done';
 
 	/// en: 'Nothing matches "{query}".'
 	String noMatch({required Object query}) => 'Nothing matches "${query}".';
@@ -2442,6 +2504,9 @@ class Translations$xtream$picker$en {
 
 	/// en: 'Search all categories'
 	String get search => 'Search all categories';
+
+	/// en: 'Search channel names'
+	String get searchChannels => 'Search channel names';
 
 	/// en: 'Chosen {n}'
 	String chosen({required Object n}) => 'Chosen ${n}';
@@ -2455,11 +2520,11 @@ class Translations$xtream$picker$en {
 	/// en: 'Pattern'
 	String get pattern => 'Pattern';
 
-	/// en: 'Un-ticked "{name}", which "{word}" hides. Save to keep that.'
-	String untickedOne({required Object name, required Object word}) => 'Un-ticked "${name}", which "${word}" hides. Save to keep that.';
+	/// en: 'Un-ticked "{name}", which "{word}" hides.'
+	String untickedOne({required Object name, required Object word}) => 'Un-ticked "${name}", which "${word}" hides.';
 
-	/// en: 'Un-ticked {n} chosen categories that "{word}" hides. Save to keep that.'
-	String untickedMany({required Object n, required Object word}) => 'Un-ticked ${n} chosen categories that "${word}" hides. Save to keep that.';
+	/// en: 'Un-ticked {n} chosen categories that "{word}" hides.'
+	String untickedMany({required Object n, required Object word}) => 'Un-ticked ${n} chosen categories that "${word}" hides.';
 
 	/// en: 'Showing the categories your hidden words leave out.'
 	String get showingHidden => 'Showing the categories your hidden words leave out.';
@@ -2508,6 +2573,15 @@ class Translations$xtream$picker$en {
 
 	/// en: 'Channels'
 	String get channels => 'Channels';
+
+	/// en: 'Categories'
+	String get scopeCategories => 'Categories';
+
+	/// en: 'Channels'
+	String get scopeChannels => 'Channels';
+
+	/// en: 'Getting every channel on your subscription so they can be searched. This happens once while this screen is open, and on a big subscription it is several megabytes.'
+	String get fetchingChannels => 'Getting every channel on your subscription so they can be searched. This happens once while this screen is open, and on a big subscription it is several megabytes.';
 }
 
 // Path: xtream.channels
@@ -2542,17 +2616,53 @@ class Translations$xtream$channels$en {
 	/// en: 'Your provider lists no channels in this category.'
 	String get none => 'Your provider lists no channels in this category.';
 
-	/// en: 'Whole category · {n} channels'
-	String wholeTitle({required Object n}) => 'Whole category · ${n} channels';
+	/// en: 'All {n} channels ticked. Channels your provider adds later show up by themselves.'
+	String allTicked({required Object n}) => 'All ${n} channels ticked. Channels your provider adds later show up by themselves.';
 
-	/// en: 'New channels your provider adds show up by themselves.'
-	String get wholeSub => 'New channels your provider adds show up by themselves.';
+	/// en: '{picked} of {total} ticked. Only these stay; channels added later stay hidden until you tick them.'
+	String someTicked({required Object picked, required Object total}) => '${picked} of ${total} ticked. Only these stay; channels added later stay hidden until you tick them.';
+}
 
-	/// en: 'Only the ones I tick · {picked} of {total}'
-	String someTitle({required Object picked, required Object total}) => 'Only the ones I tick · ${picked} of ${total}';
+// Path: xtream.check
+class Translations$xtream$check$en {
+	Translations$xtream$check$en.internal(this._root);
 
-	/// en: 'Channels added later stay hidden until you tick them.'
-	String get someSub => 'Channels added later stay hidden until you tick them.';
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: '(one) {Check {n} channel} (other) {Check {n} channels}'
+	String start({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Check ${n} channel',
+		other: 'Check ${n} channels',
+	);
+
+	/// en: 'Stop checking'
+	String get stop => 'Stop checking';
+
+	/// en: 'Checking {n} of {total}'
+	String progress({required Object n, required Object total}) => 'Checking ${n} of ${total}';
+
+	/// en: 'Each channel plays muted for a few seconds, one at a time, on your subscription's connection.'
+	String get note => 'Each channel plays muted for a few seconds, one at a time, on your subscription\'s connection.';
+
+	/// en: '(one) {Keep the {n} that works} (other) {Keep the {n} that work}'
+	String keepWorking({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Keep the ${n} that works',
+		other: 'Keep the ${n} that work',
+	);
+
+	/// en: 'Works · {seconds} s'
+	String works({required Object seconds}) => 'Works · ${seconds} s';
+
+	/// en: 'No picture'
+	String get noPicture => 'No picture';
+
+	/// en: 'Failed'
+	String get failed => 'Failed';
+
+	/// en: 'Stopped'
+	String get ended => 'Stopped';
 }
 
 // Path: xtream.hidden
@@ -2757,9 +2867,6 @@ class Translations$xtream$review$en {
 
 	/// en: 'Open Live TV'
 	String get open => 'Open Live TV';
-
-	/// en: 'What you see'
-	String get link => 'What you see';
 }
 
 // Path: transfer.receive
@@ -3226,6 +3333,22 @@ extension on Translations {
 			'player.upNext.title' => 'Up next',
 			'player.upNext.playingIn' => ({required Object seconds}) => 'Playing in ${seconds} s',
 			'player.upNext.playNow' => 'Play now',
+			'player.stats.title' => 'Playback info',
+			'player.stats.show' => 'Show playback info',
+			'player.stats.hide' => 'Hide playback info',
+			'player.stats.waiting' => 'Waiting for the player…',
+			'player.stats.video' => 'Video',
+			'player.stats.audio' => 'Audio',
+			'player.stats.container' => 'Container',
+			'player.stats.decoder' => 'Decoder',
+			'player.stats.software' => 'Software',
+			'player.stats.hardware' => ({required Object name}) => '${name}, hardware',
+			'player.stats.output' => 'Output',
+			'player.stats.buffer' => 'Buffer',
+			'player.stats.network' => 'Network',
+			'player.stats.dropped' => 'Dropped frames',
+			'player.stats.droppedValue' => ({required Object output, required Object decoder}) => '${output} at output, ${decoder} decoding',
+			'player.stats.channels' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} channel', other: '${n} channels', ), 
 			'languages.en' => 'English',
 			'languages.es' => 'Spanish',
 			'languages.fr' => 'French',
@@ -3692,6 +3815,8 @@ extension on Translations {
 			'xtream.addLine.verify' => 'Connect',
 			'xtream.addLine.hostHint' => 'example.com:8080',
 			'xtream.addLine.how' => 'How did your provider send your login?',
+			_ => null,
+		} ?? switch (path) {
 			'xtream.addLine.howHint' => 'Look in the email or message you got when you subscribed.',
 			'xtream.addLine.modeLink' => 'One long link',
 			'xtream.addLine.modeLinkSub' => 'Often called an M3U link or playlist URL.',
@@ -3708,19 +3833,18 @@ extension on Translations {
 			'xtream.addLine.hide' => 'Hide',
 			'xtream.addLine.defaultName' => 'TV subscription',
 			'xtream.picker.patternNone' => 'That pattern matched nothing.',
-			_ => null,
-		} ?? switch (path) {
 			'xtream.picker.title' => ({required Object catalogue}) => '${catalogue} categories',
-			'xtream.picker.save' => 'Save',
+			'xtream.picker.done' => 'Done',
 			'xtream.picker.noMatch' => ({required Object query}) => 'Nothing matches "${query}".',
 			'xtream.picker.noneChosen' => 'Nothing chosen yet.',
 			'xtream.picker.search' => 'Search all categories',
+			'xtream.picker.searchChannels' => 'Search channel names',
 			'xtream.picker.chosen' => ({required Object n}) => 'Chosen ${n}',
 			'xtream.picker.hideWords' => 'Hide words',
 			'xtream.picker.hideCount' => ({required Object n}) => 'Hide ${n}',
 			'xtream.picker.pattern' => 'Pattern',
-			'xtream.picker.untickedOne' => ({required Object name, required Object word}) => 'Un-ticked "${name}", which "${word}" hides. Save to keep that.',
-			'xtream.picker.untickedMany' => ({required Object n, required Object word}) => 'Un-ticked ${n} chosen categories that "${word}" hides. Save to keep that.',
+			'xtream.picker.untickedOne' => ({required Object name, required Object word}) => 'Un-ticked "${name}", which "${word}" hides.',
+			'xtream.picker.untickedMany' => ({required Object n, required Object word}) => 'Un-ticked ${n} chosen categories that "${word}" hides.',
 			'xtream.picker.showingHidden' => 'Showing the categories your hidden words leave out.',
 			'xtream.picker.hiddenCount' => ({required Object n}) => '${n} hidden by your words.',
 			'xtream.picker.hideAgain' => 'Hide again',
@@ -3735,6 +3859,9 @@ extension on Translations {
 			'xtream.picker.pickedChosen' => ({required Object n}) => '${n} chosen',
 			'xtream.picker.categories' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} category', other: '${n} categories', ), 
 			'xtream.picker.channels' => 'Channels',
+			'xtream.picker.scopeCategories' => 'Categories',
+			'xtream.picker.scopeChannels' => 'Channels',
+			'xtream.picker.fetchingChannels' => 'Getting every channel on your subscription so they can be searched. This happens once while this screen is open, and on a big subscription it is several megabytes.',
 			'xtream.channels.done' => 'Done',
 			'xtream.channels.search' => 'Search this category',
 			'xtream.channels.pickedOf' => ({required Object picked, required Object total}) => '${picked} of ${total}',
@@ -3743,10 +3870,17 @@ extension on Translations {
 			'xtream.channels.clear' => 'Clear',
 			'xtream.channels.clearShown' => 'Clear shown',
 			'xtream.channels.none' => 'Your provider lists no channels in this category.',
-			'xtream.channels.wholeTitle' => ({required Object n}) => 'Whole category · ${n} channels',
-			'xtream.channels.wholeSub' => 'New channels your provider adds show up by themselves.',
-			'xtream.channels.someTitle' => ({required Object picked, required Object total}) => 'Only the ones I tick · ${picked} of ${total}',
-			'xtream.channels.someSub' => 'Channels added later stay hidden until you tick them.',
+			'xtream.channels.allTicked' => ({required Object n}) => 'All ${n} channels ticked. Channels your provider adds later show up by themselves.',
+			'xtream.channels.someTicked' => ({required Object picked, required Object total}) => '${picked} of ${total} ticked. Only these stay; channels added later stay hidden until you tick them.',
+			'xtream.check.start' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Check ${n} channel', other: 'Check ${n} channels', ), 
+			'xtream.check.stop' => 'Stop checking',
+			'xtream.check.progress' => ({required Object n, required Object total}) => 'Checking ${n} of ${total}',
+			'xtream.check.note' => 'Each channel plays muted for a few seconds, one at a time, on your subscription\'s connection.',
+			'xtream.check.keepWorking' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Keep the ${n} that works', other: 'Keep the ${n} that work', ), 
+			'xtream.check.works' => ({required Object seconds}) => 'Works · ${seconds} s',
+			'xtream.check.noPicture' => 'No picture',
+			'xtream.check.failed' => 'Failed',
+			'xtream.check.ended' => 'Stopped',
 			'xtream.hidden.title' => 'Hide words',
 			'xtream.hidden.explain' => 'A category or channel with any of these as a whole word is left out of the lists. "UK" hides "UK News" and not "Ukraine". Add a phrase such as "south indian" to hide it as one thing. Case does not matter.',
 			'xtream.hidden.hint' => 'A country, a language, a word',
@@ -3831,7 +3965,6 @@ extension on Translations {
 			'xtream.review.edit' => 'Edit',
 			'xtream.review.later' => 'Change any of this later from Settings, Advanced sources.',
 			'xtream.review.open' => 'Open Live TV',
-			'xtream.review.link' => 'What you see',
 			'transfer.noNetwork' => 'This device is not on a Wi-Fi or Ethernet network. Connect it to the same network as the other device and try again.',
 			'transfer.cannotListen' => ({required Object error}) => 'Could not start listening: ${error}',
 			'transfer.expired' => 'That code has expired. Start again for a new one.',

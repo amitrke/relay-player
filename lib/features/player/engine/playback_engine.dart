@@ -90,6 +90,75 @@ class EngineError {
   String toString() => message;
 }
 
+/// What the decoder says about the open file right now: the "nerd stats"
+/// overlay (#47, §10.3).
+///
+/// Every field is nullable and engine-neutral. An engine fills what it can
+/// ask for and leaves the rest null; the overlay shows only what is there,
+/// so a field no engine reports costs nothing. Values are as the engine
+/// reports them, unrounded: formatting is the overlay's business.
+@immutable
+class PlaybackStats {
+  const PlaybackStats({
+    this.container,
+    this.videoCodec,
+    this.width,
+    this.height,
+    this.fps,
+    this.pixelFormat,
+    this.videoBitrate,
+    this.audioCodec,
+    this.audioChannels,
+    this.sampleRate,
+    this.audioBitrate,
+    this.decoder,
+    this.output,
+    this.bufferSeconds,
+    this.downloadBytesPerSecond,
+    this.droppedFrames,
+    this.decoderDroppedFrames,
+  });
+
+  /// "mpegts", "matroska,webm", "hls".
+  final String? container;
+  final String? videoCodec;
+  final int? width;
+  final int? height;
+
+  /// Frames per second as actually decoded, where the engine estimates it,
+  /// else as the container declares it.
+  final double? fps;
+  final String? pixelFormat;
+
+  /// Bits per second, measured from the packets, not declared.
+  final double? videoBitrate;
+  final String? audioCodec;
+  final int? audioChannels;
+  final int? sampleRate;
+  final double? audioBitrate;
+
+  /// Which decoder is in use: "no" (software) or a hardware API name such as
+  /// "mediacodec" or "d3d11va".
+  final String? decoder;
+
+  /// The engine's own output path, e.g. `media_kit/direct` (§10.2).
+  final String? output;
+
+  /// Seconds of media read ahead of the playhead.
+  final double? bufferSeconds;
+
+  /// How fast the network is filling that buffer. For a live stream this sits
+  /// near the bitrate when all is well; well under it is the early sign of a
+  /// stall.
+  final double? downloadBytesPerSecond;
+
+  /// Frames dropped at output (the renderer could not keep up).
+  final int? droppedFrames;
+
+  /// Frames dropped by the decoder (it could not keep up).
+  final int? decoderDroppedFrames;
+}
+
 /// The slice of a player the controls and the focus policy need.
 ///
 /// Kept separate from [PlaybackEngine] so the controls can be driven in a
@@ -167,6 +236,12 @@ abstract class PlaybackEngine implements PlayerTransport {
   /// [EngineOutput.compatible]: true only while on a fast path that has
   /// something to fall back from.
   bool get hasCompatibleFallback;
+
+  /// A snapshot for the playback info overlay (#47). Polled about once a
+  /// second, and only while the overlay is on, so it may be a handful of
+  /// round trips into the decoder. Never throws: a property the engine cannot
+  /// read comes back null.
+  Future<PlaybackStats> stats();
 
   Future<void> dispose();
 }

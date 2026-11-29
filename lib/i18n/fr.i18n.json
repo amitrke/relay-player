@@ -33,6 +33,27 @@
       "title": "À suivre",
       "playingIn": "Lecture dans {seconds} s",
       "playNow": "Lire maintenant"
+    },
+    "stats": {
+      "title": "Infos de lecture",
+      "show": "Afficher les infos de lecture",
+      "hide": "Masquer les infos de lecture",
+      "waiting": "En attente du lecteur…",
+      "video": "Vidéo",
+      "audio": "Audio",
+      "container": "Conteneur",
+      "decoder": "Décodeur",
+      "software": "Logiciel",
+      "hardware": "{name}, matériel",
+      "output": "Sortie",
+      "buffer": "Tampon",
+      "network": "Réseau",
+      "dropped": "Images perdues",
+      "droppedValue": "{output} à la sortie, {decoder} au décodage",
+      "channels": {
+        "one": "{n} canal",
+        "other": "{n} canaux"
+      }
     }
   },
   "languages(map)": {
@@ -649,16 +670,17 @@
     "picker": {
       "patternNone": "Ce motif ne correspond à rien.",
       "title": "Catégories {catalogue}",
-      "save": "Enregistrer",
+      "done": "Terminé",
       "noMatch": "Rien ne correspond à « {query} ».",
       "noneChosen": "Rien de choisi pour l'instant.",
       "search": "Rechercher dans toutes les catégories",
+      "searchChannels": "Rechercher des noms de chaînes",
       "chosen": "Choisies {n}",
       "hideWords": "Masquer des mots",
       "hideCount": "Masqués {n}",
       "pattern": "Motif",
-      "untickedOne": "« {name} » a été décochée, car « {word} » la masque. Enregistrez pour le conserver.",
-      "untickedMany": "{n} catégories choisies que « {word} » masque ont été décochées. Enregistrez pour le conserver.",
+      "untickedOne": "« {name} » décoché, car « {word} » le masque.",
+      "untickedMany": "{n} catégories choisies décochées, car « {word} » les masque.",
       "showingHidden": "Affichage des catégories que vos mots masqués excluent.",
       "hiddenCount": "{n} masquées par vos mots.",
       "hideAgain": "Masquer à nouveau",
@@ -678,7 +700,10 @@
         "one": "{n} catégorie",
         "other": "{n} catégories"
       },
-      "channels": "Chaînes"
+      "channels": "Chaînes",
+      "scopeCategories": "Catégories",
+      "scopeChannels": "Chaînes",
+      "fetchingChannels": "Récupération de toutes les chaînes de votre abonnement pour pouvoir les rechercher. Cela se fait une fois tant que cet écran est ouvert, et sur un gros abonnement cela fait plusieurs mégaoctets."
     },
     "channels": {
       "done": "Terminé",
@@ -689,10 +714,25 @@
       "clear": "Décocher",
       "clearShown": "Décocher celles affichées",
       "none": "Votre fournisseur ne liste aucune chaîne dans cette catégorie.",
-      "wholeTitle": "Catégorie entière · {n} chaînes",
-      "wholeSub": "Les nouvelles chaînes ajoutées par votre fournisseur apparaissent d'elles-mêmes.",
-      "someTitle": "Seulement celles cochées · {picked} sur {total}",
-      "someSub": "Les chaînes ajoutées plus tard restent masquées jusqu'à ce que vous les cochiez."
+      "allTicked": "Les {n} chaînes cochées. Les chaînes que votre fournisseur ajoute plus tard apparaissent toutes seules.",
+      "someTicked": "{picked} sur {total} cochées. Seules celles-ci restent ; les chaînes ajoutées plus tard restent masquées jusqu’à ce que vous les cochiez."
+    },
+    "check": {
+      "start": {
+        "one": "Vérifier {n} chaîne",
+        "other": "Vérifier {n} chaînes"
+      },
+      "stop": "Arrêter la vérification",
+      "progress": "Vérification {n} sur {total}",
+      "note": "Chaque chaîne est lue sans le son quelques secondes, une à la fois, sur la connexion de votre abonnement.",
+      "keepWorking": {
+        "one": "Garder la {n} qui marche",
+        "other": "Garder les {n} qui marchent"
+      },
+      "works": "Marche · {seconds} s",
+      "noPicture": "Pas d'image",
+      "failed": "Échec",
+      "ended": "Arrêtée"
     },
     "hidden": {
       "title": "Masquer des mots",
@@ -802,8 +842,7 @@
       "neverShowNone": "Rien de masqué",
       "edit": "Modifier",
       "later": "Vous pourrez tout modifier plus tard dans Réglages, Sources avancées.",
-      "open": "Ouvrir la TV en direct",
-      "link": "Ce que vous voyez"
+      "open": "Ouvrir la TV en direct"
     }
   },
   "transfer": {

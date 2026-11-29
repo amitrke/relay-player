@@ -180,8 +180,24 @@ against a real panel.
 | ⬜ | **The Connected screen against a real panel.** End date and screens at once match what the provider says; a trial line says trial; the category count matches the picker |
 | ⬜ | **"What do you watch?" on a real panel.** Which places and kinds come up, how many categories end up unplaced, and whether a choice like one country plus News and Sport picks what a person would expect. This is the open question in §4.1: the guess was only tested on made-up names |
 | ⬜ | **The chips and the review on a TV with a remote.** Readable from a sofa, every chip reachable, Fine-tune and back, Continue to the review, *Open Live TV* landing on the Live TV tab |
-| ⬜ | **Channel picker's two choices.** Unticking one channel from a whole category keeps the rest; Done saves; Live TV then shows only the ticked ones |
+| ⬜ | **Channel picker ticks.** Unticking one channel from a whole category keeps the rest; Done saves; Live TV then shows only the ticked ones. (Since 2026-11-28 the two choices above the list are one line that follows the ticks, Back keeps them too, and the category picker saves on leaving rather than on Save: see §6c) |
 | ⬜ | **The add form on a TV opens on the typed fields**, with the three ways in above them; whether that pushes the fields too far down on a 540 dp screen to be comfortable with a remote |
+
+## 6c. Live TV settings and playback info, built 2026-11-28 (#47, #48): tests only
+
+architecture.md §4.1 and §10.3. Pinned by `live_tv_settings_test.dart`,
+`channel_checker_test.dart` and `playback_stats_test.dart`; not run on a
+device, an emulator or against a real panel.
+
+| # | What |
+|---|---|
+| ⬜ | **Leaving the category picker keeps the choice.** Tick a category, press the remote's Back out of the screen (no Done), and Live TV shows it. Also: tick, press Home, kill the app from recents, reopen; the tick should be there (written when the app was hidden) |
+| ⬜ | **Leaving the channel picker with Back keeps the ticks**, and opening it and backing out unchanged leaves the category as it was |
+| ⬜ | **Channel search on a real panel.** Type a word, switch to *Channels*: how long the full list takes to arrive and parse on a phone and on a Fire TV stick (§4.1's one exception, 5.3 MB on the Phase 0 panel). Channels in a category a hidden word covers must not appear; ticking one shows up in Live TV under its category |
+| ⬜ | **Check channels against a one-connection line.** Run it over a category of 20 or so on Windows or a real device (not the emulator: its clock runs over a black picture, so everything "works"). Watch for: the preview showing each channel, the panel never reporting two connections, results that match playing the channels by hand, and Live TV playing straight after a run (the slot was released). Note how many it marked working and whether the provider complained or blocked the line; if it did, the gap and timeout in `channel_checker.dart` need to change |
+| ⬜ | **Check channels, then hide the app mid-run.** It should stop; coming back shows the results so far and no stream playing |
+| ⬜ | **Playback info on Windows and Android.** Turn it on from the button beside the track picker. Which rows appear for a Plex title, a local file and a live channel; whether `video-bitrate` and the fps settle within a few seconds; that the decoder row says hardware on a device where it should; that it stays on for the next title and survives a restart |
+| ⬜ | **Playback info on a TV with a remote.** The button is reachable from play/pause, and the panel is readable from a sofa without covering the title bar |
 
 ## 6a. iOS simulator, first run, 2026-09-23
 

@@ -153,6 +153,88 @@ final xtreamCategoryChannelsProvider =
       return client.liveStreams(arg.$2);
     });
 
+/// Every live channel on the line, for searching channels by name in the
+/// category picker (#48). See [XtreamClient.allLiveStreams] for why this one
+/// call is allowed. Auto-disposed, so the list is gone once the picker that
+/// asked for it closes; keyed by the account the picker opened with, which
+/// stays the same object while it is open.
+final xtreamAllLiveChannelsProvider = FutureProvider.autoDispose
+    .family<List<XtreamChannel>, XtreamAccount>(
+      // As for [xtreamChannelsProvider]: no automatic retries of a 5 MB call.
+      retry: (_, _) => null,
+      (ref, account) async {
+        final client = await ref.watch(xtreamClientProvider(account).future);
+        return client.allLiveStreams();
+      },
+    );
+
+/// Whether [channel] is in Live TV under [selected] categories and [picks]:
+/// its category is kept, and either kept whole or with it picked.
+bool isChannelKept(
+  XtreamChannel channel,
+  Set<String> selected,
+  Map<String, List<String>> picks,
+) {
+  if (!selected.contains(channel.categoryId)) return false;
+  final picked = picks[channel.categoryId];
+  return picked == null || picked.isEmpty || picked.contains(channel.streamId);
+}
+
+/// Ticks or unticks one channel found by the picker's channel search (#48),
+/// in the same model the channel picker writes: a category kept, and an
+/// optional list of picks narrowing it, empty meaning the whole category.
+///
+/// [inCategory] is every channel id of [channel]'s category that Live TV
+/// would show (hidden words already applied), in the panel's order. It is
+/// needed only to untick one channel from a category kept whole, which
+/// starts a narrowed list from all the others, as unticking does in the
+/// channel picker. Picking every channel of a category stores it as whole,
+/// for the reason the channel picker gives: a channel added later should not
+/// be silently left out.
+({Set<String> selected, Map<String, List<String>> picks}) toggleChannelKept({
+  required XtreamChannel channel,
+  required Set<String> selected,
+  required Map<String, List<String>> picks,
+  required List<String> inCategory,
+}) {
+  final cat = channel.categoryId;
+  final nextSelected = {...selected};
+  final nextPicks = {...picks};
+  final current = picks[cat] ?? const <String>[];
+
+  if (isChannelKept(channel, selected, picks)) {
+    final remaining = current.isEmpty
+        ? [
+            for (final id in inCategory)
+              if (id != channel.streamId) id,
+          ]
+        : [
+            for (final id in current)
+              if (id != channel.streamId) id,
+          ];
+    if (remaining.isEmpty) {
+      // The last channel kept from it: the category goes too, since a
+      // category with nothing picked would be read as the whole of it.
+      nextSelected.remove(cat);
+      nextPicks.remove(cat);
+    } else {
+      nextPicks[cat] = remaining;
+    }
+  } else {
+    final added = selected.contains(cat)
+        ? [...current, channel.streamId]
+        : [channel.streamId];
+    nextSelected.add(cat);
+    final all = inCategory.toSet();
+    if (all.isNotEmpty && all.difference(added.toSet()).isEmpty) {
+      nextPicks.remove(cat);
+    } else {
+      nextPicks[cat] = added;
+    }
+  }
+  return (selected: nextSelected, picks: nextPicks);
+}
+
 /// Channels for the categories the user actually chose (§4.1).
 final xtreamChannelsProvider =
     FutureProvider.family<List<XtreamChannel>, XtreamAccount>(

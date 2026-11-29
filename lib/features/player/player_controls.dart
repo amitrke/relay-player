@@ -49,6 +49,8 @@ class PlayerChrome extends StatefulWidget {
     required this.child,
     this.hideAfter = const Duration(seconds: 4),
     this.skip = const Duration(seconds: 10),
+    this.statsOn = false,
+    this.onToggleStats,
   });
 
   final PlayerTransport transport;
@@ -69,6 +71,15 @@ class PlayerChrome extends StatefulWidget {
   /// The skip buttons' step and the seek bar's base D-pad step. From the
   /// Playback setting; one of 5, 10 or 30 seconds.
   final Duration skip;
+
+  /// Whether the playback info overlay (#47) is showing, for its button's
+  /// label. The overlay itself is the screen's: it stays up when the chrome
+  /// hides, which is when the picture is what someone is looking at.
+  final bool statsOn;
+
+  /// Turns the overlay on or off. Null hides the button (tests that have no
+  /// engine to ask).
+  final VoidCallback? onToggleStats;
 
   @override
   State<PlayerChrome> createState() => _PlayerChromeState();
@@ -330,6 +341,8 @@ class _PlayerChromeState extends State<PlayerChrome> {
                                   skip: widget.skip,
                                   onSkip: _skip,
                                   onTracks: _showTracks,
+                                  statsOn: widget.statsOn,
+                                  onToggleStats: widget.onToggleStats,
                                 ),
                               ],
                             ),
@@ -449,6 +462,8 @@ class _TransportRow extends StatelessWidget {
     required this.skip,
     required this.onSkip,
     required this.onTracks,
+    this.statsOn = false,
+    this.onToggleStats,
   });
 
   final PlayerTransport transport;
@@ -457,6 +472,8 @@ class _TransportRow extends StatelessWidget {
   final Duration skip;
   final void Function(Duration) onSkip;
   final VoidCallback onTracks;
+  final bool statsOn;
+  final VoidCallback? onToggleStats;
 
   static (IconData, IconData) _skipIcons(int seconds) => switch (seconds) {
         5 => (Icons.replay_5, Icons.forward_5),
@@ -505,24 +522,40 @@ class _TransportRow extends StatelessWidget {
               ),
           ],
         ),
-        // Off to the side so play/pause stays centred. Only when there is a
-        // choice to make: one audio track and no subtitles has nothing to pick.
+        // Off to the side so play/pause stays centred.
         Align(
           alignment: Alignment.centerRight,
-          child: StreamBuilder<TrackList>(
-            stream: transport.tracksStream,
-            initialData: transport.tracks,
-            builder: (context, snap) {
-              final tracks = snap.data ?? transport.tracks;
-              if (tracks.audio.length < 2 && tracks.subtitle.isEmpty) {
-                return const SizedBox.shrink();
-              }
-              return _ChromeButton(
-                icon: Icons.subtitles_outlined,
-                tooltip: tr.player.tracks,
-                onPressed: onTracks,
-              );
-            },
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Playback info (#47): always offered, live or not, since
+              // "is it the stream or the device?" is most asked of live.
+              if (onToggleStats != null)
+                _ChromeButton(
+                  icon: statsOn ? Icons.insights : Icons.insights_outlined,
+                  tooltip: statsOn
+                      ? tr.player.stats.hide
+                      : tr.player.stats.show,
+                  onPressed: onToggleStats!,
+                ),
+              // Only when there is a choice to make: one audio track and no
+              // subtitles has nothing to pick.
+              StreamBuilder<TrackList>(
+                stream: transport.tracksStream,
+                initialData: transport.tracks,
+                builder: (context, snap) {
+                  final tracks = snap.data ?? transport.tracks;
+                  if (tracks.audio.length < 2 && tracks.subtitle.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
+                  return _ChromeButton(
+                    icon: Icons.subtitles_outlined,
+                    tooltip: tr.player.tracks,
+                    onPressed: onTracks,
+                  );
+                },
+              ),
+            ],
           ),
         ),
       ],

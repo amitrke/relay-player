@@ -88,6 +88,9 @@ class _FakeEngine implements PlaybackEngine {
       const SizedBox.expand();
   @override
   Future<String?> checkOutputAfterStart() async => null;
+  @override
+  Future<PlaybackStats> stats() async =>
+      const PlaybackStats(output: 'fake', videoCodec: 'h264', width: 1920);
 
   @override
   Stream<Duration> get positionStream => _position.stream;

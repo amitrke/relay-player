@@ -264,7 +264,9 @@ class TransferBundle {
 class TransferPreferences {
   const TransferPreferences._();
 
-  static const bools = {'subtitles.on'};
+  // `playback.showStats` (#47) moves with the other playback choices: it is
+  // a display preference, and holds nothing about any source.
+  static const bools = {'subtitles.on', 'playback.showStats'};
 
   static const strings = {
     'playback.skipSeconds',
