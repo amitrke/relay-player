@@ -296,8 +296,9 @@
       "partsFailed": "{failed} parties sur {parts} n'ont pas pu être recherchées, une partie de votre bibliothèque n'a donc pas été examinée. Le fournisseur limite peut-être les requêtes"
     },
     "presetOther": "Autre",
-    "hintOpenRouter": "Les identifiants de modèle sont listés sur openrouter.ai/models. Les gratuits se terminent par \":free\".",
-    "hintGemini": "Obtenez une clé dans Google AI Studio et saisissez le nom d'un modèle de sa liste. Avec Gemini, À l'antenne peut chercher lui-même sur Google si aucun guide TV n'est ajouté.",
+    "hintOpenRouter": "Par défaut, le routeur gratuit d'OpenRouter, qui choisit un modèle gratuit à chaque requête. Charger les modèles liste le reste, les gratuits d'abord.",
+    "hintGemini": "Obtenez une clé dans Google AI Studio, puis Charger les modèles pour en choisir un. Avec Gemini, À l'antenne peut chercher lui-même sur Google si aucun guide TV n'est ajouté.",
+    "hintNvidia": "Obtenez une clé sur build.nvidia.com. Par défaut, un modèle Nemotron gratuit ; Charger les modèles liste le reste. Les modèles hébergés gratuits ont des limites d'usage et peuvent répondre lentement.",
     "hintOllama": "Utilisez l'adresse de votre ordinateur sur ce réseau, par exemple http://192.168.1.20:11434/v1. Rien ne quitte votre réseau.",
     "hintCustom": "Tout service qui parle le format de chat d'OpenAI.",
     "feature": {
@@ -329,7 +330,6 @@
       "searchFailed": "La recherche a échoué.",
       "noSignal": "Regardez d'abord un film, pour qu'il y ait de quoi baser les suggestions.",
       "noPicks": "Le modèle n'a rien choisi cette fois-ci.",
-      "tooManyBackups": "Vous pouvez avoir {n} fournisseurs de secours au maximum.",
       "alreadyAdded": "Ce fournisseur et ce modèle sont déjà configurés."
     },
     "consentTitle": "Envoyer des données à {provider} ?",
@@ -498,12 +498,13 @@
       "notAllowed": "Pas encore autorisé. Vous serez sollicité la première fois.",
       "switchOff": "Désactiver",
       "allow": "Autoriser",
-      "backups": {
-        "title": "Fournisseurs de secours",
-        "intro": "Si votre fournisseur principal ne répond pas, par limitation ou lenteur, le suivant de cette liste est essayé, dans l'ordre. Autoriser une fonction l'autorise pour tous les fournisseurs de la liste, et la boîte de dialogue les nomme tous.",
-        "remove": "Retirer",
-        "add": "Ajouter un fournisseur de secours"
-      }
+      "addAi": "Ajouter un fournisseur d'IA",
+      "order": "Ils sont essayés dans cet ordre. Si l'un ne répond pas, le suivant est utilisé.",
+      "modelHint": "Choisissez un modèle ou saisissez un identifiant",
+      "loadModels": "Charger les modèles de ce fournisseur",
+      "loadingModels": "Chargement…",
+      "modelsLoaded": "{n} modèles chargés.",
+      "modelsNone": "Ce fournisseur n'a listé aucun modèle."
     },
     "appearance": {
       "palette": {

@@ -296,8 +296,9 @@
       "partsFailed": "{failed} of {parts} parts could not be searched, so some of your library was not looked at. The provider may be limiting requests"
     },
     "presetOther": "Other",
-    "hintOpenRouter": "Model ids are listed at openrouter.ai/models. Free ones end in \":free\".",
-    "hintGemini": "Get a key from Google AI Studio and type the name of a model from its list. With Gemini, What's on can search Google itself when no TV guide is added.",
+    "hintOpenRouter": "The default is OpenRouter's free router, which picks a free model for each request. Load models lists the rest, free ones first.",
+    "hintGemini": "Get a key from Google AI Studio, then Load models to pick one. With Gemini, What's on can search Google itself when no TV guide is added.",
+    "hintNvidia": "Get a key from build.nvidia.com. The default is a free Nemotron model; Load models lists the rest. Free hosted models have usage limits and can be slow to answer.",
     "hintOllama": "Use your computer's address on this network, for example http://192.168.1.20:11434/v1. Nothing leaves your network.",
     "hintCustom": "Any service that speaks the OpenAI chat format.",
     "feature": {
@@ -329,7 +330,6 @@
       "searchFailed": "The search failed.",
       "noSignal": "Watch a film first, so there is something to base picks on.",
       "noPicks": "The model did not pick anything this time.",
-      "tooManyBackups": "You can have {n} backup providers at most.",
       "alreadyAdded": "That provider and model is already set up."
     },
     "consentTitle": "Send data to {provider}?",
@@ -498,12 +498,13 @@
       "notAllowed": "Not allowed yet. You will be asked the first time.",
       "switchOff": "Switch off",
       "allow": "Allow",
-      "backups": {
-        "title": "Backup providers",
-        "intro": "If your main provider does not answer, because it is rate limited or slow, the next one here is tried, in order. Allowing a feature allows it for every provider in the list, and the dialog names them all.",
-        "remove": "Remove",
-        "add": "Add a backup provider"
-      }
+      "addAi": "Add an AI provider",
+      "order": "They are tried in this order. If one does not answer, the next is used.",
+      "modelHint": "Pick a model, or type an id",
+      "loadModels": "Load this provider's models",
+      "loadingModels": "Loading…",
+      "modelsLoaded": "{n} models loaded.",
+      "modelsNone": "That provider listed no models."
     },
     "appearance": {
       "palette": {

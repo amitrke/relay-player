@@ -329,8 +329,9 @@ class _Translations$ai$es extends Translations$ai$en {
 	@override late final _Translations$ai$picks$es picks = _Translations$ai$picks$es._(_root);
 	@override late final _Translations$ai$search$es search = _Translations$ai$search$es._(_root);
 	@override String get presetOther => 'Otro';
-	@override String get hintOpenRouter => 'Los identificadores de modelo están en openrouter.ai/models. Los gratuitos terminan en ":free".';
-	@override String get hintGemini => 'Consigue una clave en Google AI Studio y escribe el nombre de un modelo de su lista. Con Gemini, Qué dan puede buscar en Google si no se añade una guía de TV.';
+	@override String get hintOpenRouter => 'Por defecto se usa el enrutador gratuito de OpenRouter, que elige un modelo gratuito en cada petición. Cargar modelos lista el resto, los gratuitos primero.';
+	@override String get hintGemini => 'Consigue una clave en Google AI Studio y luego usa Cargar modelos para elegir uno. Con Gemini, Qué dan puede buscar en Google si no se añade una guía de TV.';
+	@override String get hintNvidia => 'Consigue una clave en build.nvidia.com. Por defecto hay un modelo Nemotron gratuito; Cargar modelos lista el resto. Los modelos alojados gratuitos tienen límites de uso y pueden tardar en responder.';
 	@override String get hintOllama => 'Usa la dirección de tu ordenador en esta red, por ejemplo http://192.168.1.20:11434/v1. Nada sale de tu red.';
 	@override String get hintCustom => 'Cualquier servicio que use el formato de chat de OpenAI.';
 	@override late final _Translations$ai$feature$es feature = _Translations$ai$feature$es._(_root);
@@ -1021,7 +1022,6 @@ class _Translations$ai$errors$es extends Translations$ai$errors$en {
 	@override String get searchFailed => 'La búsqueda falló.';
 	@override String get noSignal => 'Mira antes una película, para que haya algo en lo que basar las sugerencias.';
 	@override String get noPicks => 'Esta vez el modelo no eligió nada.';
-	@override String tooManyBackups({required Object n}) => 'Puedes tener como máximo ${n} proveedores de respaldo.';
 	@override String get alreadyAdded => 'Ese proveedor y modelo ya están configurados.';
 }
 
@@ -1206,7 +1206,13 @@ class _Translations$settings$ai$es extends Translations$settings$ai$en {
 	@override String get notAllowed => 'Aún no está permitido. Se te preguntará la primera vez.';
 	@override String get switchOff => 'Desactivar';
 	@override String get allow => 'Permitir';
-	@override late final _Translations$settings$ai$backups$es backups = _Translations$settings$ai$backups$es._(_root);
+	@override String get addAi => 'Añadir un proveedor de IA';
+	@override String get order => 'Se prueban en este orden. Si uno no responde, se usa el siguiente.';
+	@override String get modelHint => 'Elige un modelo o escribe un id';
+	@override String get loadModels => 'Cargar los modelos de este proveedor';
+	@override String get loadingModels => 'Cargando…';
+	@override String modelsLoaded({required Object n}) => '${n} modelos cargados.';
+	@override String get modelsNone => 'Ese proveedor no listó modelos.';
 }
 
 // Path: settings.appearance
@@ -1819,19 +1825,6 @@ class _Translations$settings$metadata$errors$es extends Translations$settings$me
 	@override String unreachable({required Object type}) => 'No se pudo contactar con TMDB (${type}).';
 }
 
-// Path: settings.ai.backups
-class _Translations$settings$ai$backups$es extends Translations$settings$ai$backups$en {
-	_Translations$settings$ai$backups$es._(TranslationsEs root) : this._root = root, super.internal(root);
-
-	final TranslationsEs _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Proveedores de respaldo';
-	@override String get intro => 'Si tu proveedor principal no responde, por límites o lentitud, se prueba el siguiente de esta lista, en orden. Permitir una función la permite para todos los proveedores de la lista, y el diálogo los nombra a todos.';
-	@override String get remove => 'Quitar';
-	@override String get add => 'Añadir un proveedor de respaldo';
-}
-
 // Path: settings.appearance.palette
 class _Translations$settings$appearance$palette$es extends Translations$settings$appearance$palette$en {
 	_Translations$settings$appearance$palette$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -2066,8 +2059,9 @@ extension on TranslationsEs {
 			'ai.search.searchAgain' => 'Buscar de nuevo',
 			'ai.search.partsFailed' => ({required Object failed, required Object parts}) => 'No se pudieron buscar ${failed} de ${parts} partes, así que parte de tu biblioteca no se revisó. Puede que el proveedor esté limitando las solicitudes',
 			'ai.presetOther' => 'Otro',
-			'ai.hintOpenRouter' => 'Los identificadores de modelo están en openrouter.ai/models. Los gratuitos terminan en ":free".',
-			'ai.hintGemini' => 'Consigue una clave en Google AI Studio y escribe el nombre de un modelo de su lista. Con Gemini, Qué dan puede buscar en Google si no se añade una guía de TV.',
+			'ai.hintOpenRouter' => 'Por defecto se usa el enrutador gratuito de OpenRouter, que elige un modelo gratuito en cada petición. Cargar modelos lista el resto, los gratuitos primero.',
+			'ai.hintGemini' => 'Consigue una clave en Google AI Studio y luego usa Cargar modelos para elegir uno. Con Gemini, Qué dan puede buscar en Google si no se añade una guía de TV.',
+			'ai.hintNvidia' => 'Consigue una clave en build.nvidia.com. Por defecto hay un modelo Nemotron gratuito; Cargar modelos lista el resto. Los modelos alojados gratuitos tienen límites de uso y pueden tardar en responder.',
 			'ai.hintOllama' => 'Usa la dirección de tu ordenador en esta red, por ejemplo http://192.168.1.20:11434/v1. Nada sale de tu red.',
 			'ai.hintCustom' => 'Cualquier servicio que use el formato de chat de OpenAI.',
 			'ai.feature.naturalSearch' => 'Búsqueda en lenguaje natural',
@@ -2096,7 +2090,6 @@ extension on TranslationsEs {
 			'ai.errors.searchFailed' => 'La búsqueda falló.',
 			'ai.errors.noSignal' => 'Mira antes una película, para que haya algo en lo que basar las sugerencias.',
 			'ai.errors.noPicks' => 'Esta vez el modelo no eligió nada.',
-			'ai.errors.tooManyBackups' => ({required Object n}) => 'Puedes tener como máximo ${n} proveedores de respaldo.',
 			'ai.errors.alreadyAdded' => 'Ese proveedor y modelo ya están configurados.',
 			'ai.consentTitle' => ({required Object provider}) => '¿Enviar datos a ${provider}?',
 			'ai.consentBody' => ({required Object feature, required Object provider, required Object sends}) => '${feature} enviará esto a ${provider}: ${sends}',
@@ -2234,10 +2227,13 @@ extension on TranslationsEs {
 			'settings.ai.notAllowed' => 'Aún no está permitido. Se te preguntará la primera vez.',
 			'settings.ai.switchOff' => 'Desactivar',
 			'settings.ai.allow' => 'Permitir',
-			'settings.ai.backups.title' => 'Proveedores de respaldo',
-			'settings.ai.backups.intro' => 'Si tu proveedor principal no responde, por límites o lentitud, se prueba el siguiente de esta lista, en orden. Permitir una función la permite para todos los proveedores de la lista, y el diálogo los nombra a todos.',
-			'settings.ai.backups.remove' => 'Quitar',
-			'settings.ai.backups.add' => 'Añadir un proveedor de respaldo',
+			'settings.ai.addAi' => 'Añadir un proveedor de IA',
+			'settings.ai.order' => 'Se prueban en este orden. Si uno no responde, se usa el siguiente.',
+			'settings.ai.modelHint' => 'Elige un modelo o escribe un id',
+			'settings.ai.loadModels' => 'Cargar los modelos de este proveedor',
+			'settings.ai.loadingModels' => 'Cargando…',
+			'settings.ai.modelsLoaded' => ({required Object n}) => '${n} modelos cargados.',
+			'settings.ai.modelsNone' => 'Ese proveedor no listó modelos.',
 			'settings.appearance.palette.system' => 'Sistema',
 			'settings.appearance.palette.midnight' => 'Medianoche',
 			'settings.appearance.palette.slate' => 'Pizarra',
@@ -2363,11 +2359,11 @@ extension on TranslationsEs {
 			'local.addShare' => 'Añadir un recurso de red',
 			'local.shares' => 'Recursos de red',
 			'local.pickedFolders' => 'Carpetas que elegiste',
+			_ => null,
+		} ?? switch (path) {
 			'local.onDevice' => 'En este dispositivo',
 			'local.noVideos' => 'No se encontraron vídeos en este dispositivo.',
 			'local.addFolderShort' => 'Añadir una carpeta',
-			_ => null,
-		} ?? switch (path) {
 			'local.addShareShort' => 'Añadir un recurso',
 			'local.scanDevice' => 'Explorar este dispositivo',
 			'local.forgetFolder' => 'Olvidar esta carpeta',

@@ -2915,15 +2915,25 @@ correct answer, and an invented start time becomes a wrong notification. So:
 > - **Consent no longer asks for a local provider**: nothing reaches a third
 >   party, so §9.3's exemption applies. With Gemini and no guide, the old
 >   grounded path still runs and still asks (the search text goes to Google).
-> - **More than one AI provider (§9, 2026-11-29).** Backup providers (Settings,
->   AI features) are tried in order when the main one fails with an
->   `AiException` (rate limit, timeout, empty reply, no credit). Providers are
->   asked one at a time, never together. One consent dialog names every
->   provider in the list and grants all of them; a backup without consent for
->   a feature is skipped. All three AI features use the chain. Backups are
->   **not** in §17's transfer bundle.
+> - **More than one AI provider (§9, 2026-11-29).** Settings, AI features is one
+>   list of providers, as many as the person adds, in the order added. The
+>   first is asked, and if it fails with an `AiException` (rate limit, timeout,
+>   empty reply, no credit) the next is, one at a time, never together.
+>   Removing the first promotes the next and forgets the removed one's
+>   consent. One consent dialog and one switch per feature cover every
+>   provider in the list, and the dialog names them all. All three AI features
+>   use the list. Only the first is in §17's transfer bundle; the rest stay on
+>   the device they were typed on.
+> - **Models are picked, not typed.** The add form has a drop-down you can also
+>   type into. NVIDIA and OpenRouter come with a default that was actually
+>   run (`nvidia/nemotron-3-ultra-550b-a55b` in the 2026-11-29 eval;
+>   `openrouter/free` in the earlier passes, a router whose answers vary), and
+>   "Load this provider's models" fetches the provider's own `/models` list,
+>   free ones first for OpenRouter. Gemini and "Other" have no default
+>   because nothing was run against them. A default can still go stale; the
+>   list is the way out.
 > - **Not done / unverified:** the guide path has not been run in the app on a
->   real device, and the Settings UI for guide and backups has only been
+>   real device, and the Settings UI for the guide and the provider list has only been
 >   checked by compiling and the existing settings tests. A guide's own terms
 >   of use for automated fetching were not read.
 >

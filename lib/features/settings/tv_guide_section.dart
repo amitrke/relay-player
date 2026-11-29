@@ -50,6 +50,14 @@ class _TvGuideSectionState extends ConsumerState<TvGuideSection> {
         _busy = false;
         _error = e.message;
       });
+    } catch (_) {
+      // Anything unforeseen still ends the wait: a check that never reports
+      // back looked like the app had hung.
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = tr.whatsOn.guide.errors.unreachable;
+      });
     }
   }
 

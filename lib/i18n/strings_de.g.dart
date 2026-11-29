@@ -329,8 +329,9 @@ class _Translations$ai$de extends Translations$ai$en {
 	@override late final _Translations$ai$picks$de picks = _Translations$ai$picks$de._(_root);
 	@override late final _Translations$ai$search$de search = _Translations$ai$search$de._(_root);
 	@override String get presetOther => 'Andere';
-	@override String get hintOpenRouter => 'Modell-IDs stehen unter openrouter.ai/models. Kostenlose enden auf ":free".';
-	@override String get hintGemini => 'Hol dir einen Schlüssel in Google AI Studio und gib den Namen eines Modells aus der Liste ein. Mit Gemini kann Was läuft selbst bei Google suchen, wenn kein TV-Guide hinzugefügt ist.';
+	@override String get hintOpenRouter => 'Standard ist der kostenlose Router von OpenRouter, der pro Anfrage ein kostenloses Modell wählt. „Modelle laden“ listet den Rest, kostenlose zuerst.';
+	@override String get hintGemini => 'Hol dir einen Schlüssel in Google AI Studio und wähle dann mit „Modelle laden“ eines aus. Mit Gemini kann Was läuft selbst bei Google suchen, wenn kein TV-Guide hinzugefügt ist.';
+	@override String get hintNvidia => 'Hol dir einen Schlüssel auf build.nvidia.com. Standard ist ein kostenloses Nemotron-Modell; „Modelle laden“ listet den Rest. Kostenlose gehostete Modelle haben Nutzungsgrenzen und antworten manchmal langsam.';
 	@override String get hintOllama => 'Verwende die Adresse deines Computers in diesem Netzwerk, zum Beispiel http://192.168.1.20:11434/v1. Nichts verlässt dein Netzwerk.';
 	@override String get hintCustom => 'Jeder Dienst, der das Chat-Format von OpenAI spricht.';
 	@override late final _Translations$ai$feature$de feature = _Translations$ai$feature$de._(_root);
@@ -1021,7 +1022,6 @@ class _Translations$ai$errors$de extends Translations$ai$errors$en {
 	@override String get searchFailed => 'Die Suche ist fehlgeschlagen.';
 	@override String get noSignal => 'Schau zuerst einen Film, damit es etwas gibt, worauf Vorschläge aufbauen können.';
 	@override String get noPicks => 'Das Modell hat diesmal nichts ausgewählt.';
-	@override String tooManyBackups({required Object n}) => 'Du kannst höchstens ${n} Ersatzanbieter haben.';
 	@override String get alreadyAdded => 'Dieser Anbieter mit diesem Modell ist schon eingerichtet.';
 }
 
@@ -1206,7 +1206,13 @@ class _Translations$settings$ai$de extends Translations$settings$ai$en {
 	@override String get notAllowed => 'Noch nicht erlaubt. Du wirst beim ersten Mal gefragt.';
 	@override String get switchOff => 'Ausschalten';
 	@override String get allow => 'Erlauben';
-	@override late final _Translations$settings$ai$backups$de backups = _Translations$settings$ai$backups$de._(_root);
+	@override String get addAi => 'KI-Anbieter hinzufügen';
+	@override String get order => 'Sie werden in dieser Reihenfolge versucht. Antwortet einer nicht, wird der nächste genutzt.';
+	@override String get modelHint => 'Modell wählen oder ID eingeben';
+	@override String get loadModels => 'Modelle dieses Anbieters laden';
+	@override String get loadingModels => 'Wird geladen…';
+	@override String modelsLoaded({required Object n}) => '${n} Modelle geladen.';
+	@override String get modelsNone => 'Dieser Anbieter hat keine Modelle aufgelistet.';
 }
 
 // Path: settings.appearance
@@ -1819,19 +1825,6 @@ class _Translations$settings$metadata$errors$de extends Translations$settings$me
 	@override String unreachable({required Object type}) => 'TMDB war nicht erreichbar (${type}).';
 }
 
-// Path: settings.ai.backups
-class _Translations$settings$ai$backups$de extends Translations$settings$ai$backups$en {
-	_Translations$settings$ai$backups$de._(TranslationsDe root) : this._root = root, super.internal(root);
-
-	final TranslationsDe _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Ersatzanbieter';
-	@override String get intro => 'Antwortet dein Hauptanbieter nicht, etwa wegen Begrenzung oder Langsamkeit, wird der nächste hier der Reihe nach versucht. Eine Funktion zu erlauben gilt für alle Anbieter der Liste, und der Dialog nennt sie alle.';
-	@override String get remove => 'Entfernen';
-	@override String get add => 'Ersatzanbieter hinzufügen';
-}
-
 // Path: settings.appearance.palette
 class _Translations$settings$appearance$palette$de extends Translations$settings$appearance$palette$en {
 	_Translations$settings$appearance$palette$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -2066,8 +2059,9 @@ extension on TranslationsDe {
 			'ai.search.searchAgain' => 'Erneut suchen',
 			'ai.search.partsFailed' => ({required Object failed, required Object parts}) => '${failed} von ${parts} Teilen konnten nicht durchsucht werden, daher wurde ein Teil deiner Mediathek nicht angesehen. Der Anbieter begrenzt vielleicht die Anfragen',
 			'ai.presetOther' => 'Andere',
-			'ai.hintOpenRouter' => 'Modell-IDs stehen unter openrouter.ai/models. Kostenlose enden auf ":free".',
-			'ai.hintGemini' => 'Hol dir einen Schlüssel in Google AI Studio und gib den Namen eines Modells aus der Liste ein. Mit Gemini kann Was läuft selbst bei Google suchen, wenn kein TV-Guide hinzugefügt ist.',
+			'ai.hintOpenRouter' => 'Standard ist der kostenlose Router von OpenRouter, der pro Anfrage ein kostenloses Modell wählt. „Modelle laden“ listet den Rest, kostenlose zuerst.',
+			'ai.hintGemini' => 'Hol dir einen Schlüssel in Google AI Studio und wähle dann mit „Modelle laden“ eines aus. Mit Gemini kann Was läuft selbst bei Google suchen, wenn kein TV-Guide hinzugefügt ist.',
+			'ai.hintNvidia' => 'Hol dir einen Schlüssel auf build.nvidia.com. Standard ist ein kostenloses Nemotron-Modell; „Modelle laden“ listet den Rest. Kostenlose gehostete Modelle haben Nutzungsgrenzen und antworten manchmal langsam.',
 			'ai.hintOllama' => 'Verwende die Adresse deines Computers in diesem Netzwerk, zum Beispiel http://192.168.1.20:11434/v1. Nichts verlässt dein Netzwerk.',
 			'ai.hintCustom' => 'Jeder Dienst, der das Chat-Format von OpenAI spricht.',
 			'ai.feature.naturalSearch' => 'Suche in natürlicher Sprache',
@@ -2096,7 +2090,6 @@ extension on TranslationsDe {
 			'ai.errors.searchFailed' => 'Die Suche ist fehlgeschlagen.',
 			'ai.errors.noSignal' => 'Schau zuerst einen Film, damit es etwas gibt, worauf Vorschläge aufbauen können.',
 			'ai.errors.noPicks' => 'Das Modell hat diesmal nichts ausgewählt.',
-			'ai.errors.tooManyBackups' => ({required Object n}) => 'Du kannst höchstens ${n} Ersatzanbieter haben.',
 			'ai.errors.alreadyAdded' => 'Dieser Anbieter mit diesem Modell ist schon eingerichtet.',
 			'ai.consentTitle' => ({required Object provider}) => 'Daten an ${provider} senden?',
 			'ai.consentBody' => ({required Object feature, required Object provider, required Object sends}) => '${feature} sendet Folgendes an ${provider}: ${sends}',
@@ -2234,10 +2227,13 @@ extension on TranslationsDe {
 			'settings.ai.notAllowed' => 'Noch nicht erlaubt. Du wirst beim ersten Mal gefragt.',
 			'settings.ai.switchOff' => 'Ausschalten',
 			'settings.ai.allow' => 'Erlauben',
-			'settings.ai.backups.title' => 'Ersatzanbieter',
-			'settings.ai.backups.intro' => 'Antwortet dein Hauptanbieter nicht, etwa wegen Begrenzung oder Langsamkeit, wird der nächste hier der Reihe nach versucht. Eine Funktion zu erlauben gilt für alle Anbieter der Liste, und der Dialog nennt sie alle.',
-			'settings.ai.backups.remove' => 'Entfernen',
-			'settings.ai.backups.add' => 'Ersatzanbieter hinzufügen',
+			'settings.ai.addAi' => 'KI-Anbieter hinzufügen',
+			'settings.ai.order' => 'Sie werden in dieser Reihenfolge versucht. Antwortet einer nicht, wird der nächste genutzt.',
+			'settings.ai.modelHint' => 'Modell wählen oder ID eingeben',
+			'settings.ai.loadModels' => 'Modelle dieses Anbieters laden',
+			'settings.ai.loadingModels' => 'Wird geladen…',
+			'settings.ai.modelsLoaded' => ({required Object n}) => '${n} Modelle geladen.',
+			'settings.ai.modelsNone' => 'Dieser Anbieter hat keine Modelle aufgelistet.',
 			'settings.appearance.palette.system' => 'System',
 			'settings.appearance.palette.midnight' => 'Mitternacht',
 			'settings.appearance.palette.slate' => 'Schiefer',
@@ -2363,11 +2359,11 @@ extension on TranslationsDe {
 			'local.addShare' => 'Netzwerkfreigabe hinzufügen',
 			'local.shares' => 'Netzwerkfreigaben',
 			'local.pickedFolders' => 'Ausgewählte Ordner',
+			_ => null,
+		} ?? switch (path) {
 			'local.onDevice' => 'Auf diesem Gerät',
 			'local.noVideos' => 'Keine Videos auf diesem Gerät gefunden.',
 			'local.addFolderShort' => 'Ordner hinzufügen',
-			_ => null,
-		} ?? switch (path) {
 			'local.addShareShort' => 'Freigabe hinzufügen',
 			'local.scanDevice' => 'Dieses Gerät durchsuchen',
 			'local.forgetFolder' => 'Diesen Ordner vergessen',

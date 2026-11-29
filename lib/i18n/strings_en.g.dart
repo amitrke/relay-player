@@ -534,11 +534,14 @@ class Translations$ai$en {
 	/// en: 'Other'
 	String get presetOther => 'Other';
 
-	/// en: 'Model ids are listed at openrouter.ai/models. Free ones end in ":free".'
-	String get hintOpenRouter => 'Model ids are listed at openrouter.ai/models. Free ones end in ":free".';
+	/// en: 'The default is OpenRouter's free router, which picks a free model for each request. Load models lists the rest, free ones first.'
+	String get hintOpenRouter => 'The default is OpenRouter\'s free router, which picks a free model for each request. Load models lists the rest, free ones first.';
 
-	/// en: 'Get a key from Google AI Studio and type the name of a model from its list. With Gemini, What's on can search Google itself when no TV guide is added.'
-	String get hintGemini => 'Get a key from Google AI Studio and type the name of a model from its list. With Gemini, What\'s on can search Google itself when no TV guide is added.';
+	/// en: 'Get a key from Google AI Studio, then Load models to pick one. With Gemini, What's on can search Google itself when no TV guide is added.'
+	String get hintGemini => 'Get a key from Google AI Studio, then Load models to pick one. With Gemini, What\'s on can search Google itself when no TV guide is added.';
+
+	/// en: 'Get a key from build.nvidia.com. The default is a free Nemotron model; Load models lists the rest. Free hosted models have usage limits and can be slow to answer.'
+	String get hintNvidia => 'Get a key from build.nvidia.com. The default is a free Nemotron model; Load models lists the rest. Free hosted models have usage limits and can be slow to answer.';
 
 	/// en: 'Use your computer's address on this network, for example http://192.168.1.20:11434/v1. Nothing leaves your network.'
 	String get hintOllama => 'Use your computer\'s address on this network, for example http://192.168.1.20:11434/v1. Nothing leaves your network.';
@@ -1875,9 +1878,6 @@ class Translations$ai$errors$en {
 	/// en: 'The model did not pick anything this time.'
 	String get noPicks => 'The model did not pick anything this time.';
 
-	/// en: 'You can have {n} backup providers at most.'
-	String tooManyBackups({required Object n}) => 'You can have ${n} backup providers at most.';
-
 	/// en: 'That provider and model is already set up.'
 	String get alreadyAdded => 'That provider and model is already set up.';
 }
@@ -2266,7 +2266,26 @@ class Translations$settings$ai$en {
 	/// en: 'Allow'
 	String get allow => 'Allow';
 
-	late final Translations$settings$ai$backups$en backups = Translations$settings$ai$backups$en.internal(_root);
+	/// en: 'Add an AI provider'
+	String get addAi => 'Add an AI provider';
+
+	/// en: 'They are tried in this order. If one does not answer, the next is used.'
+	String get order => 'They are tried in this order. If one does not answer, the next is used.';
+
+	/// en: 'Pick a model, or type an id'
+	String get modelHint => 'Pick a model, or type an id';
+
+	/// en: 'Load this provider's models'
+	String get loadModels => 'Load this provider\'s models';
+
+	/// en: 'Loading…'
+	String get loadingModels => 'Loading…';
+
+	/// en: '{n} models loaded.'
+	String modelsLoaded({required Object n}) => '${n} models loaded.';
+
+	/// en: 'That provider listed no models.'
+	String get modelsNone => 'That provider listed no models.';
 }
 
 // Path: settings.appearance
@@ -3485,27 +3504,6 @@ class Translations$settings$metadata$errors$en {
 	String unreachable({required Object type}) => 'Could not reach TMDB (${type}).';
 }
 
-// Path: settings.ai.backups
-class Translations$settings$ai$backups$en {
-	Translations$settings$ai$backups$en.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'Backup providers'
-	String get title => 'Backup providers';
-
-	/// en: 'If your main provider does not answer, because it is rate limited or slow, the next one here is tried, in order. Allowing a feature allows it for every provider in the list, and the dialog names them all.'
-	String get intro => 'If your main provider does not answer, because it is rate limited or slow, the next one here is tried, in order. Allowing a feature allows it for every provider in the list, and the dialog names them all.';
-
-	/// en: 'Remove'
-	String get remove => 'Remove';
-
-	/// en: 'Add a backup provider'
-	String get add => 'Add a backup provider';
-}
-
 // Path: settings.appearance.palette
 class Translations$settings$appearance$palette$en {
 	Translations$settings$appearance$palette$en.internal(this._root);
@@ -3750,8 +3748,9 @@ extension on Translations {
 			'ai.search.searchAgain' => 'Search again',
 			'ai.search.partsFailed' => ({required Object failed, required Object parts}) => '${failed} of ${parts} parts could not be searched, so some of your library was not looked at. The provider may be limiting requests',
 			'ai.presetOther' => 'Other',
-			'ai.hintOpenRouter' => 'Model ids are listed at openrouter.ai/models. Free ones end in ":free".',
-			'ai.hintGemini' => 'Get a key from Google AI Studio and type the name of a model from its list. With Gemini, What\'s on can search Google itself when no TV guide is added.',
+			'ai.hintOpenRouter' => 'The default is OpenRouter\'s free router, which picks a free model for each request. Load models lists the rest, free ones first.',
+			'ai.hintGemini' => 'Get a key from Google AI Studio, then Load models to pick one. With Gemini, What\'s on can search Google itself when no TV guide is added.',
+			'ai.hintNvidia' => 'Get a key from build.nvidia.com. The default is a free Nemotron model; Load models lists the rest. Free hosted models have usage limits and can be slow to answer.',
 			'ai.hintOllama' => 'Use your computer\'s address on this network, for example http://192.168.1.20:11434/v1. Nothing leaves your network.',
 			'ai.hintCustom' => 'Any service that speaks the OpenAI chat format.',
 			'ai.feature.naturalSearch' => 'Natural-language search',
@@ -3780,7 +3779,6 @@ extension on Translations {
 			'ai.errors.searchFailed' => 'The search failed.',
 			'ai.errors.noSignal' => 'Watch a film first, so there is something to base picks on.',
 			'ai.errors.noPicks' => 'The model did not pick anything this time.',
-			'ai.errors.tooManyBackups' => ({required Object n}) => 'You can have ${n} backup providers at most.',
 			'ai.errors.alreadyAdded' => 'That provider and model is already set up.',
 			'ai.consentTitle' => ({required Object provider}) => 'Send data to ${provider}?',
 			'ai.consentBody' => ({required Object feature, required Object provider, required Object sends}) => '${feature} will send this to ${provider}: ${sends}',
@@ -3918,10 +3916,13 @@ extension on Translations {
 			'settings.ai.notAllowed' => 'Not allowed yet. You will be asked the first time.',
 			'settings.ai.switchOff' => 'Switch off',
 			'settings.ai.allow' => 'Allow',
-			'settings.ai.backups.title' => 'Backup providers',
-			'settings.ai.backups.intro' => 'If your main provider does not answer, because it is rate limited or slow, the next one here is tried, in order. Allowing a feature allows it for every provider in the list, and the dialog names them all.',
-			'settings.ai.backups.remove' => 'Remove',
-			'settings.ai.backups.add' => 'Add a backup provider',
+			'settings.ai.addAi' => 'Add an AI provider',
+			'settings.ai.order' => 'They are tried in this order. If one does not answer, the next is used.',
+			'settings.ai.modelHint' => 'Pick a model, or type an id',
+			'settings.ai.loadModels' => 'Load this provider\'s models',
+			'settings.ai.loadingModels' => 'Loading…',
+			'settings.ai.modelsLoaded' => ({required Object n}) => '${n} models loaded.',
+			'settings.ai.modelsNone' => 'That provider listed no models.',
 			'settings.appearance.palette.system' => 'System',
 			'settings.appearance.palette.midnight' => 'Midnight',
 			'settings.appearance.palette.slate' => 'Slate',
@@ -4047,11 +4048,11 @@ extension on Translations {
 			'local.addShare' => 'Add a network share',
 			'local.shares' => 'Network shares',
 			'local.pickedFolders' => 'Folders you picked',
+			_ => null,
+		} ?? switch (path) {
 			'local.onDevice' => 'On this device',
 			'local.noVideos' => 'No videos found on this device.',
 			'local.addFolderShort' => 'Add a folder',
-			_ => null,
-		} ?? switch (path) {
 			'local.addShareShort' => 'Add a share',
 			'local.scanDevice' => 'Scan this device',
 			'local.forgetFolder' => 'Forget this folder',

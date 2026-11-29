@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -87,19 +88,27 @@ class GuideUrlsController extends AsyncNotifier<List<String>> {
       throw WhatsOnException(tr.whatsOn.guide.errors.tooMany(n: maxGuides));
     }
     final head = <int>[];
+    // Cancelled once the first bytes are in, so the rest of a tens-of-
+    // megabytes file is not downloaded. (Draining the stream instead threw
+    // "already listened to" after the loop, which nothing caught, and the
+    // button stayed on "Checking" for good: seen on the first Windows run,
+    // 2026-11-29.)
+    final cancel = CancelToken();
     try {
-      final r = await ref
-          .read(guideDioProvider)
-          .get<ResponseBody>(
-            trimmed,
-            options: Options(responseType: ResponseType.stream),
-          );
-      await for (final chunk in r.data!.stream) {
-        head.addAll(chunk);
-        if (head.length >= 512) break;
-      }
-      // Stops the rest of a tens-of-megabytes file from downloading.
-      r.data!.stream.drain<void>().ignore();
+      await () async {
+        final r = await ref
+            .read(guideDioProvider)
+            .get<ResponseBody>(
+              trimmed,
+              cancelToken: cancel,
+              options: Options(responseType: ResponseType.stream),
+            );
+        await for (final chunk in r.data!.stream) {
+          head.addAll(chunk);
+          if (head.length >= 512) break;
+        }
+      }().timeout(const Duration(seconds: 30));
+      cancel.cancel('enough read');
     } on DioException catch (e) {
       final status = e.response?.statusCode;
       throw WhatsOnException(
@@ -107,6 +116,9 @@ class GuideUrlsController extends AsyncNotifier<List<String>> {
             ? tr.whatsOn.guide.errors.unreachable
             : tr.whatsOn.guide.errors.status(status: status),
       );
+    } on TimeoutException {
+      cancel.cancel('too slow');
+      throw WhatsOnException(tr.whatsOn.guide.errors.unreachable);
     }
     if (!looksLikeGuide(head)) {
       throw WhatsOnException(tr.whatsOn.guide.errors.notAGuide);

@@ -213,7 +213,7 @@ about 16 s on a desktop); the first download on mobile data and on Wi-Fi;
 removing the guide deletes the cached file; a wrong address and an HTML page
 are refused in words; with a provider set up, the consent names every
 provider in the chain, and a refused consent still gives name-matched
-channels; backup providers: stop the main one (bad key) and check the next
+channels; several providers: break the first one (bad key) and check the next
 answers and that the same dialog covered it.
 
 architecture.md §21.6. Not yet run against a real AI

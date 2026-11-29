@@ -1,10 +1,16 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:relay_player/data/ai/ai_provider.dart';
 import 'package:relay_player/features/ai/ai_controller.dart';
 import 'package:relay_player/data/ai/fallback_client.dart';
 import 'package:relay_player/data/ai/text_client.dart';
 import 'package:relay_player/data/guide/xmltv_guide.dart';
+import 'package:relay_player/data/whats_on/web_result.dart';
+import 'package:relay_player/features/whats_on/guide_store.dart';
 
 /// The guide search (xmltv_guide.dart) and the provider fallback
 /// (fallback_client.dart), each with a control that fails when the rule is
@@ -158,6 +164,63 @@ void main() {
     });
   });
 
+  group('adding a guide address', () {
+    // Regression: the check read the first bytes and then drained the stream,
+    // which threw, and the Settings button stayed on "Checking" for good
+    // (first Windows run, 2026-11-29).
+    ProviderContainer withBody(Stream<Uint8List> body, {int status = 200}) {
+      FlutterSecureStorage.setMockInitialValues({});
+      final dio = Dio()
+        ..httpClientAdapter = _Adapter(
+          ResponseBody(body, status, headers: {'content-type': ['text/xml']}),
+        );
+      final c = ProviderContainer(
+        overrides: [guideDioProvider.overrideWithValue(dio)],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    Stream<Uint8List> big(String head) async* {
+      yield Uint8List.fromList(head.codeUnits);
+      for (var i = 0; i < 50; i++) {
+        yield Uint8List(65536); // the rest of a large file
+      }
+    }
+
+    test('a big guide is accepted from its first bytes, and finishes', () async {
+      final c = withBody(big('<?xml version="1.0"?><tv>'));
+      await c.read(guideUrlsProvider.future);
+      await c
+          .read(guideUrlsProvider.notifier)
+          .add('https://guide.example/us.xml')
+          .timeout(const Duration(seconds: 10));
+      expect(c.read(guideUrlsProvider).value, ['https://guide.example/us.xml']);
+    });
+
+    test('a web page is refused in words, not left waiting', () async {
+      final c = withBody(big('<html><body>Sign in'));
+      await c.read(guideUrlsProvider.future);
+      await expectLater(
+        c
+            .read(guideUrlsProvider.notifier)
+            .add('https://guide.example/page')
+            .timeout(const Duration(seconds: 10)),
+        throwsA(isA<WhatsOnException>()),
+      );
+      expect(c.read(guideUrlsProvider).value, isEmpty);
+    });
+
+    test('something that is not an address is refused', () async {
+      final c = withBody(big('<tv>'));
+      await c.read(guideUrlsProvider.future);
+      await expectLater(
+        c.read(guideUrlsProvider.notifier).add('not a url'),
+        throwsA(isA<WhatsOnException>()),
+      );
+    });
+  });
+
   group('provider fallback', () {
     test('the next provider answers when the first fails', () async {
       final c = FallbackTextClient([
@@ -265,4 +328,17 @@ class _Granted extends AiConsentController {
   final Map<String, String> _g;
   @override
   Map<String, String> build() => _g;
+}
+
+class _Adapter implements HttpClientAdapter {
+  _Adapter(this._body);
+  final ResponseBody _body;
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async => _body;
+  @override
+  void close({bool force = false}) {}
 }

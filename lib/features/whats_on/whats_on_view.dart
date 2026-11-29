@@ -171,7 +171,18 @@ class _EventCard extends ConsumerWidget {
     final loc = MaterialLocalizations.of(context);
     final found = ref.watch(whatsOnChannelsProvider(query)).value;
     final matches = found?.byKey[event.channelKey];
+    // Exactly one of the person's channels carries it: the card opens it. With
+    // several, choosing for them would be a silent guess, so they pick from
+    // the chips; with none there is nothing of theirs to open (§21: nothing
+    // here points anywhere but their own sources).
+    final only = matches != null && matches.length == 1 ? matches.single : null;
     return RelaySurface(
+      onTap: only == null
+          ? null
+          : () => context.push(
+              '/live/${only.account.id}/${only.channel.streamId}',
+              extra: only.channel.name,
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

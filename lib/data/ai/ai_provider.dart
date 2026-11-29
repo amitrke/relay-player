@@ -8,14 +8,30 @@ import '../../i18n/strings.g.dart';
 /// config"). They differ only in where they live and what the setup form
 /// pre-fills. Anthropic and Gemini speak their own formats and need their own
 /// clients, which are not built yet.
+///
+/// **Models: a default that is known to work, not a blank.** A person should
+/// not have to know a model's id. Each preset that has one names a default
+/// ([model]) and the setup form offers it in a drop-down, with a button that
+/// loads the provider's own list ([model_list.dart]) for the rest, so a
+/// written-down id going stale costs a better choice rather than a failure.
+/// The defaults are only ones that were actually run:
+///
+/// - NVIDIA's `nvidia/nemotron-3-ultra-550b-a55b`: free hosted tier, run for
+///   What's on's channel step in the 2026-11-29 eval (found every known
+///   match, 50 to 100 s per lookup, one read timeout at 180 s).
+/// - OpenRouter's `openrouter/free`: a router that picks a free model per
+///   request, run in the 2026-11-28 What's on pass and the 2026-10-09 AI
+///   search runs; because it varies, answers vary too, and it was the source
+///   of the intermittent "ran out thinking" replies (text_client.dart).
+///
+/// OpenAI's and Ollama's are the ones the form already pre-filled. Gemini and
+/// "Other" have none, since nothing was run against them.
 enum AiPreset {
-  openRouter(
-    'https://openrouter.ai/api/v1',
-    // Deliberately empty. OpenRouter's catalogue, and which models are free,
-    // changes often, and a model id written down here would go stale and fail
-    // with a confusing "not found".
-    '',
+  nvidia(
+    'https://integrate.api.nvidia.com/v1',
+    'nvidia/nemotron-3-ultra-550b-a55b',
   ),
+  openRouter('https://openrouter.ai/api/v1', 'openrouter/free'),
   openAi('https://api.openai.com/v1', 'gpt-4o-mini'),
 
   /// Google's OpenAI-compatible endpoint, which serves everything but What's
@@ -24,13 +40,20 @@ enum AiPreset {
   /// Google renames and retires models often enough that a written-down id
   /// would go stale.
   gemini('https://generativelanguage.googleapis.com/v1beta/openai', ''),
+
   ollama('http://localhost:11434/v1', 'llama3.1'),
   custom('', '');
 
   const AiPreset(this.baseUrl, this.model);
 
   final String baseUrl;
+
+  /// The default model: one that was run (see the enum's comment), or empty.
   final String model;
+
+  /// Whether this preset's models are listed with prices and the free ones
+  /// should come first: OpenRouter's `/models` marks each with its cost.
+  bool get listsPrices => this == openRouter;
 
   /// Product names stay as they are in every language; only "Other" is a
   /// word (§12.3).
@@ -38,6 +61,7 @@ enum AiPreset {
     openRouter => 'OpenRouter',
     openAi => 'OpenAI',
     gemini => 'Google Gemini',
+    nvidia => 'NVIDIA',
     ollama => 'Ollama',
     custom => tr.ai.presetOther,
   };
@@ -47,6 +71,7 @@ enum AiPreset {
     openRouter => tr.ai.hintOpenRouter,
     openAi => null,
     gemini => tr.ai.hintGemini,
+    nvidia => tr.ai.hintNvidia,
     ollama => tr.ai.hintOllama,
     custom => tr.ai.hintCustom,
   };

@@ -128,11 +128,15 @@ class AiSetupController extends AsyncNotifier<AiSetup?> {
   }
 }
 
-/// Providers tried after the main one, in order, when it does not answer.
+/// The providers after the first, tried in order when the one before does
+/// not answer. The person sees one list ("AI providers", any number, the order
+/// they were added); the first is [aiSetupProvider] and the rest are here,
+/// which is only how it is stored: [add] and [removeProvider] treat them as
+/// one list.
 ///
 /// §9 describes several configured providers; until 2026-11-29 only one could
 /// be set. Free and rate-limited models fail often enough that a lookup should
-/// try the next one before it gives up (fallback_client.dart). Each backup is
+/// try the next one before it gives up (fallback_client.dart). Each one is
 /// tried with a one-word request before it is saved, like the main provider,
 /// and keeps its key in secure storage under its position. They are **not** in
 /// §17's transfer bundle: a backup is a convenience, not something worth
@@ -144,9 +148,6 @@ final aiBackupsProvider =
 
 class AiBackupsController extends AsyncNotifier<List<AiSetup>> {
   static const _storage = FlutterSecureStorage();
-
-  /// A limit: each one is another party that may be sent the data.
-  static const maxBackups = 3;
 
   @override
   Future<List<AiSetup>> build() async {
@@ -174,14 +175,17 @@ class AiBackupsController extends AsyncNotifier<List<AiSetup>> {
     return out;
   }
 
-  /// Tries [config] and adds it after the others. Throws [AiException] with a
-  /// message fit to show, including when the same provider and model is
-  /// already in the chain, which would only ask the same thing twice.
+  /// Tries [config] and adds it after the others; the first one added becomes
+  /// the main provider. Throws [AiException] with a message fit to show,
+  /// including when the same provider and model is already in the list, which
+  /// would only ask the same thing twice.
   Future<void> add(AiProviderConfig config, String? key) async {
     final trimmedKey = key?.trim();
     final current = state.value ?? const <AiSetup>[];
-    if (current.length >= maxBackups) {
-      throw AiException(tr.ai.errors.tooManyBackups(n: maxBackups));
+    final main = await ref.read(aiSetupProvider.future);
+    if (main == null) {
+      await ref.read(aiSetupProvider.notifier).save(config, key);
+      return;
     }
     if (config.baseUrl.isEmpty || config.model.isEmpty) {
       throw AiException(tr.ai.errors.fillIn);
@@ -189,8 +193,7 @@ class AiBackupsController extends AsyncNotifier<List<AiSetup>> {
     if (!config.isLocal && (trimmedKey == null || trimmedKey.isEmpty)) {
       throw AiException(tr.ai.errors.needsKey);
     }
-    final main = ref.read(aiSetupProvider).value;
-    final same = [?main, ...current].any(
+    final same = [main, ...current].any(
       (s) =>
           s.config.baseUrl == config.baseUrl && s.config.model == config.model,
     );
@@ -215,11 +218,30 @@ class AiBackupsController extends AsyncNotifier<List<AiSetup>> {
     ]);
   }
 
-  Future<void> removeAt(int index) async {
-    final current = [...?state.value];
-    if (index < 0 || index >= current.length) return;
-    current.removeAt(index);
-    await _write(current);
+  /// Removes the provider at [index] of the whole list (0 is the main one).
+  /// Removing the main one promotes the next, so the person's list stays a
+  /// list; removing the last one leaves none, and with it the consents given
+  /// (§9.3), as before.
+  Future<void> removeProvider(int index) async {
+    final backups = [...?state.value];
+    if (index == 0) {
+      final main = ref.read(aiSetupProvider).value;
+      if (backups.isEmpty) {
+        await ref.read(aiSetupProvider.notifier).remove();
+        return;
+      }
+      final next = backups.removeAt(0);
+      await ref.read(aiSetupProvider.notifier).restore(next.config, next.apiKey);
+      await _write(backups);
+      if (main != null) {
+        await ref.read(aiConsentProvider.notifier).forget(main.config);
+      }
+      return;
+    }
+    if (index < 0 || index > backups.length) return;
+    final removed = backups.removeAt(index - 1);
+    await _write(backups);
+    await ref.read(aiConsentProvider.notifier).forget(removed.config);
   }
 
   Future<void> clear() => _write(const []);
@@ -336,6 +358,14 @@ class AiConsentController extends Notifier<Map<String, String>> {
       _write({...state}..remove(keyFor(feature, config)));
 
   Future<void> clear() => _write(const {});
+
+  /// Drops every grant for [config]'s host, for a provider that was removed:
+  /// without this, adding the same provider again later would be allowed
+  /// silently by a consent given for the one removed.
+  Future<void> forget(AiProviderConfig config) => _write({
+    for (final e in state.entries)
+      if (!e.key.endsWith('|${config.host}')) e.key: e.value,
+  });
 
   Future<void> _write(Map<String, String> next) async {
     state = next;

@@ -296,8 +296,9 @@
       "partsFailed": "No se pudieron buscar {failed} de {parts} partes, así que parte de tu biblioteca no se revisó. Puede que el proveedor esté limitando las solicitudes"
     },
     "presetOther": "Otro",
-    "hintOpenRouter": "Los identificadores de modelo están en openrouter.ai/models. Los gratuitos terminan en \":free\".",
-    "hintGemini": "Consigue una clave en Google AI Studio y escribe el nombre de un modelo de su lista. Con Gemini, Qué dan puede buscar en Google si no se añade una guía de TV.",
+    "hintOpenRouter": "Por defecto se usa el enrutador gratuito de OpenRouter, que elige un modelo gratuito en cada petición. Cargar modelos lista el resto, los gratuitos primero.",
+    "hintGemini": "Consigue una clave en Google AI Studio y luego usa Cargar modelos para elegir uno. Con Gemini, Qué dan puede buscar en Google si no se añade una guía de TV.",
+    "hintNvidia": "Consigue una clave en build.nvidia.com. Por defecto hay un modelo Nemotron gratuito; Cargar modelos lista el resto. Los modelos alojados gratuitos tienen límites de uso y pueden tardar en responder.",
     "hintOllama": "Usa la dirección de tu ordenador en esta red, por ejemplo http://192.168.1.20:11434/v1. Nada sale de tu red.",
     "hintCustom": "Cualquier servicio que use el formato de chat de OpenAI.",
     "feature": {
@@ -329,7 +330,6 @@
       "searchFailed": "La búsqueda falló.",
       "noSignal": "Mira antes una película, para que haya algo en lo que basar las sugerencias.",
       "noPicks": "Esta vez el modelo no eligió nada.",
-      "tooManyBackups": "Puedes tener como máximo {n} proveedores de respaldo.",
       "alreadyAdded": "Ese proveedor y modelo ya están configurados."
     },
     "consentTitle": "¿Enviar datos a {provider}?",
@@ -498,12 +498,13 @@
       "notAllowed": "Aún no está permitido. Se te preguntará la primera vez.",
       "switchOff": "Desactivar",
       "allow": "Permitir",
-      "backups": {
-        "title": "Proveedores de respaldo",
-        "intro": "Si tu proveedor principal no responde, por límites o lentitud, se prueba el siguiente de esta lista, en orden. Permitir una función la permite para todos los proveedores de la lista, y el diálogo los nombra a todos.",
-        "remove": "Quitar",
-        "add": "Añadir un proveedor de respaldo"
-      }
+      "addAi": "Añadir un proveedor de IA",
+      "order": "Se prueban en este orden. Si uno no responde, se usa el siguiente.",
+      "modelHint": "Elige un modelo o escribe un id",
+      "loadModels": "Cargar los modelos de este proveedor",
+      "loadingModels": "Cargando…",
+      "modelsLoaded": "{n} modelos cargados.",
+      "modelsNone": "Ese proveedor no listó modelos."
     },
     "appearance": {
       "palette": {

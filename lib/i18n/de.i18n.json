@@ -296,8 +296,9 @@
       "partsFailed": "{failed} von {parts} Teilen konnten nicht durchsucht werden, daher wurde ein Teil deiner Mediathek nicht angesehen. Der Anbieter begrenzt vielleicht die Anfragen"
     },
     "presetOther": "Andere",
-    "hintOpenRouter": "Modell-IDs stehen unter openrouter.ai/models. Kostenlose enden auf \":free\".",
-    "hintGemini": "Hol dir einen Schlüssel in Google AI Studio und gib den Namen eines Modells aus der Liste ein. Mit Gemini kann Was läuft selbst bei Google suchen, wenn kein TV-Guide hinzugefügt ist.",
+    "hintOpenRouter": "Standard ist der kostenlose Router von OpenRouter, der pro Anfrage ein kostenloses Modell wählt. „Modelle laden“ listet den Rest, kostenlose zuerst.",
+    "hintGemini": "Hol dir einen Schlüssel in Google AI Studio und wähle dann mit „Modelle laden“ eines aus. Mit Gemini kann Was läuft selbst bei Google suchen, wenn kein TV-Guide hinzugefügt ist.",
+    "hintNvidia": "Hol dir einen Schlüssel auf build.nvidia.com. Standard ist ein kostenloses Nemotron-Modell; „Modelle laden“ listet den Rest. Kostenlose gehostete Modelle haben Nutzungsgrenzen und antworten manchmal langsam.",
     "hintOllama": "Verwende die Adresse deines Computers in diesem Netzwerk, zum Beispiel http://192.168.1.20:11434/v1. Nichts verlässt dein Netzwerk.",
     "hintCustom": "Jeder Dienst, der das Chat-Format von OpenAI spricht.",
     "feature": {
@@ -329,7 +330,6 @@
       "searchFailed": "Die Suche ist fehlgeschlagen.",
       "noSignal": "Schau zuerst einen Film, damit es etwas gibt, worauf Vorschläge aufbauen können.",
       "noPicks": "Das Modell hat diesmal nichts ausgewählt.",
-      "tooManyBackups": "Du kannst höchstens {n} Ersatzanbieter haben.",
       "alreadyAdded": "Dieser Anbieter mit diesem Modell ist schon eingerichtet."
     },
     "consentTitle": "Daten an {provider} senden?",
@@ -498,12 +498,13 @@
       "notAllowed": "Noch nicht erlaubt. Du wirst beim ersten Mal gefragt.",
       "switchOff": "Ausschalten",
       "allow": "Erlauben",
-      "backups": {
-        "title": "Ersatzanbieter",
-        "intro": "Antwortet dein Hauptanbieter nicht, etwa wegen Begrenzung oder Langsamkeit, wird der nächste hier der Reihe nach versucht. Eine Funktion zu erlauben gilt für alle Anbieter der Liste, und der Dialog nennt sie alle.",
-        "remove": "Entfernen",
-        "add": "Ersatzanbieter hinzufügen"
-      }
+      "addAi": "KI-Anbieter hinzufügen",
+      "order": "Sie werden in dieser Reihenfolge versucht. Antwortet einer nicht, wird der nächste genutzt.",
+      "modelHint": "Modell wählen oder ID eingeben",
+      "loadModels": "Modelle dieses Anbieters laden",
+      "loadingModels": "Wird geladen…",
+      "modelsLoaded": "{n} Modelle geladen.",
+      "modelsNone": "Dieser Anbieter hat keine Modelle aufgelistet."
     },
     "appearance": {
       "palette": {
