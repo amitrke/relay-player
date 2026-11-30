@@ -1029,6 +1029,7 @@ class Translations$xtream$en {
 	late final Translations$xtream$addLine$en addLine = Translations$xtream$addLine$en.internal(_root);
 	late final Translations$xtream$picker$en picker = Translations$xtream$picker$en.internal(_root);
 	late final Translations$xtream$channels$en channels = Translations$xtream$channels$en.internal(_root);
+	late final Translations$xtream$groupCheck$en groupCheck = Translations$xtream$groupCheck$en.internal(_root);
 	late final Translations$xtream$check$en check = Translations$xtream$check$en.internal(_root);
 	late final Translations$xtream$hidden$en hidden = Translations$xtream$hidden$en.internal(_root);
 	late final Translations$xtream$setup$en setup = Translations$xtream$setup$en.internal(_root);
@@ -2826,6 +2827,66 @@ class Translations$xtream$channels$en {
 	String someTicked({required Object picked, required Object total}) => '${picked} of ${total} ticked. Only these stay; channels added later stay hidden until you tick them.';
 }
 
+// Path: xtream.groupCheck
+class Translations$xtream$groupCheck$en {
+	Translations$xtream$groupCheck$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Check these channels'
+	String get open => 'Check these channels';
+
+	/// en: 'Check channels'
+	String get title => 'Check channels';
+
+	/// en: '{n} channels in {m} categories. Each plays muted for a few seconds, one at a time, on your subscription's connection, so this can take a while: roughly {minutes} minutes. You can stop and carry on later, and results are kept until you close the app.'
+	String intro({required Object n, required Object m, required Object minutes}) => '${n} channels in ${m} categories. Each plays muted for a few seconds, one at a time, on your subscription\'s connection, so this can take a while: roughly ${minutes} minutes. You can stop and carry on later, and results are kept until you close the app.';
+
+	/// en: 'Reading the channel lists, {n} of {total}'
+	String loading({required Object n, required Object total}) => 'Reading the channel lists, ${n} of ${total}';
+
+	/// en: '{n} categories could not be read and are skipped.'
+	String loadFailed({required Object n}) => '${n} categories could not be read and are skipped.';
+
+	/// en: 'Read them again'
+	String get retry => 'Read them again';
+
+	/// en: 'Start checking'
+	String get start => 'Start checking';
+
+	/// en: 'Resume, {n} left'
+	String resume({required Object n}) => 'Resume, ${n} left';
+
+	/// en: 'Every channel has been checked.'
+	String get allDone => 'Every channel has been checked.';
+
+	/// en: 'Keep only the working channels'
+	String get keep => 'Keep only the working channels';
+
+	/// en: '{ok} work, {bad} do not, {left} to check'
+	String row({required Object ok, required Object bad, required Object left}) => '${ok} work, ${bad} do not, ${left} to check';
+
+	/// en: 'Keep only the working channels?'
+	String get confirmTitle => 'Keep only the working channels?';
+
+	/// en: 'Keeps {kept} working channels and removes {removed}. {dropped} categories with nothing working are taken out. Categories not fully checked are left as they are. A narrowed category is a fixed list: channels your provider adds later stay hidden until you tick them.'
+	String confirmBody({required Object kept, required Object removed, required Object dropped}) => 'Keeps ${kept} working channels and removes ${removed}. ${dropped} categories with nothing working are taken out. Categories not fully checked are left as they are. A narrowed category is a fixed list: channels your provider adds later stay hidden until you tick them.';
+
+	/// en: 'Keep working'
+	String get confirm => 'Keep working';
+
+	/// en: 'Cancel'
+	String get cancel => 'Cancel';
+
+	/// en: 'Kept the working channels. {n} categories with none were taken out.'
+	String applied({required Object n}) => 'Kept the working channels. ${n} categories with none were taken out.';
+
+	/// en: 'Nothing to check: tick some categories first.'
+	String get nothing => 'Nothing to check: tick some categories first.';
+}
+
 // Path: xtream.check
 class Translations$xtream$check$en {
 	Translations$xtream$check$en.internal(this._root);
@@ -2978,8 +3039,8 @@ class Translations$xtream$watch$en {
 	/// en: 'What do you watch?'
 	String get title => 'What do you watch?';
 
-	/// en: 'Pick a few. You can change this any time.'
-	String get sub => 'Pick a few. You can change this any time.';
+	/// en: 'Pick the countries you want. Everything else is left out, and you can change it any time.'
+	String get sub => 'Pick the countries you want. Everything else is left out, and you can change it any time.';
 
 	/// en: 'Countries and languages'
 	String get regions => 'Countries and languages';
@@ -4184,6 +4245,23 @@ extension on Translations {
 			'xtream.channels.none' => 'Your provider lists no channels in this category.',
 			'xtream.channels.allTicked' => ({required Object n}) => 'All ${n} channels ticked. Channels your provider adds later show up by themselves.',
 			'xtream.channels.someTicked' => ({required Object picked, required Object total}) => '${picked} of ${total} ticked. Only these stay; channels added later stay hidden until you tick them.',
+			'xtream.groupCheck.open' => 'Check these channels',
+			'xtream.groupCheck.title' => 'Check channels',
+			'xtream.groupCheck.intro' => ({required Object n, required Object m, required Object minutes}) => '${n} channels in ${m} categories. Each plays muted for a few seconds, one at a time, on your subscription\'s connection, so this can take a while: roughly ${minutes} minutes. You can stop and carry on later, and results are kept until you close the app.',
+			'xtream.groupCheck.loading' => ({required Object n, required Object total}) => 'Reading the channel lists, ${n} of ${total}',
+			'xtream.groupCheck.loadFailed' => ({required Object n}) => '${n} categories could not be read and are skipped.',
+			'xtream.groupCheck.retry' => 'Read them again',
+			'xtream.groupCheck.start' => 'Start checking',
+			'xtream.groupCheck.resume' => ({required Object n}) => 'Resume, ${n} left',
+			'xtream.groupCheck.allDone' => 'Every channel has been checked.',
+			'xtream.groupCheck.keep' => 'Keep only the working channels',
+			'xtream.groupCheck.row' => ({required Object ok, required Object bad, required Object left}) => '${ok} work, ${bad} do not, ${left} to check',
+			'xtream.groupCheck.confirmTitle' => 'Keep only the working channels?',
+			'xtream.groupCheck.confirmBody' => ({required Object kept, required Object removed, required Object dropped}) => 'Keeps ${kept} working channels and removes ${removed}. ${dropped} categories with nothing working are taken out. Categories not fully checked are left as they are. A narrowed category is a fixed list: channels your provider adds later stay hidden until you tick them.',
+			'xtream.groupCheck.confirm' => 'Keep working',
+			'xtream.groupCheck.cancel' => 'Cancel',
+			'xtream.groupCheck.applied' => ({required Object n}) => 'Kept the working channels. ${n} categories with none were taken out.',
+			'xtream.groupCheck.nothing' => 'Nothing to check: tick some categories first.',
 			'xtream.check.start' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Check ${n} channel', other: 'Check ${n} channels', ), 
 			'xtream.check.stop' => 'Stop checking',
 			'xtream.check.progress' => ({required Object n, required Object total}) => 'Checking ${n} of ${total}',
@@ -4252,7 +4330,7 @@ extension on Translations {
 			'xtream.kinds.music' => 'Music',
 			'xtream.kinds.entertainment' => 'Entertainment',
 			'xtream.watch.title' => 'What do you watch?',
-			'xtream.watch.sub' => 'Pick a few. You can change this any time.',
+			'xtream.watch.sub' => 'Pick the countries you want. Everything else is left out, and you can change it any time.',
 			'xtream.watch.regions' => 'Countries and languages',
 			'xtream.watch.kinds' => 'Kinds of channel',
 			'xtream.watch.more' => ({required Object n}) => 'Show all ${n}',

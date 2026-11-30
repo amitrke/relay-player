@@ -788,6 +788,25 @@
       "allTicked": "Los {n} canales marcados. Los canales que tu proveedor añada después aparecerán solos.",
       "someTicked": "{picked} de {total} marcados. Solo se quedan estos; los canales añadidos después siguen ocultos hasta que los marques."
     },
+    "groupCheck": {
+      "open": "Comprobar estos canales",
+      "title": "Comprobar canales",
+      "intro": "{n} canales en {m} categorías. Cada uno se reproduce sin sonido unos segundos, uno a uno, con la conexión de tu suscripción, así que puede tardar: unos {minutes} minutos. Puedes parar y seguir más tarde, y los resultados se conservan hasta que cierres la app.",
+      "loading": "Leyendo las listas de canales, {n} de {total}",
+      "loadFailed": "No se pudieron leer {n} categorías y se omiten.",
+      "retry": "Leerlas de nuevo",
+      "start": "Empezar a comprobar",
+      "resume": "Continuar, quedan {n}",
+      "allDone": "Se han comprobado todos los canales.",
+      "keep": "Conservar solo los canales que funcionan",
+      "row": "{ok} funcionan, {bad} no, {left} por comprobar",
+      "confirmTitle": "¿Conservar solo los canales que funcionan?",
+      "confirmBody": "Conserva {kept} canales que funcionan y quita {removed}. Se quitan {dropped} categorías sin ninguno que funcione. Las categorías sin comprobar del todo se dejan como están. Una categoría reducida es una lista fija: los canales que tu proveedor añada después seguirán ocultos hasta que los marques.",
+      "confirm": "Conservar los que funcionan",
+      "cancel": "Cancelar",
+      "applied": "Se conservaron los canales que funcionan. Se quitaron {n} categorías sin ninguno.",
+      "nothing": "Nada que comprobar: marca primero algunas categorías."
+    },
     "check": {
       "start": {
         "one": "Comprobar {n} canal",
@@ -878,7 +897,7 @@
     },
     "watch": {
       "title": "¿Qué ves?",
-      "sub": "Elige unos cuantos. Puedes cambiarlo cuando quieras.",
+      "sub": "Elige los países que quieres. Todo lo demás se queda fuera, y puedes cambiarlo cuando quieras.",
       "regions": "Países e idiomas",
       "kinds": "Tipos de canal",
       "more": "Ver los {n}",

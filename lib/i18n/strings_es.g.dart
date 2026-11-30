@@ -563,6 +563,7 @@ class _Translations$xtream$es extends Translations$xtream$en {
 	@override late final _Translations$xtream$addLine$es addLine = _Translations$xtream$addLine$es._(_root);
 	@override late final _Translations$xtream$picker$es picker = _Translations$xtream$picker$es._(_root);
 	@override late final _Translations$xtream$channels$es channels = _Translations$xtream$channels$es._(_root);
+	@override late final _Translations$xtream$groupCheck$es groupCheck = _Translations$xtream$groupCheck$es._(_root);
 	@override late final _Translations$xtream$check$es check = _Translations$xtream$check$es._(_root);
 	@override late final _Translations$xtream$hidden$es hidden = _Translations$xtream$hidden$es._(_root);
 	@override late final _Translations$xtream$setup$es setup = _Translations$xtream$setup$es._(_root);
@@ -1471,6 +1472,32 @@ class _Translations$xtream$channels$es extends Translations$xtream$channels$en {
 	@override String someTicked({required Object picked, required Object total}) => '${picked} de ${total} marcados. Solo se quedan estos; los canales añadidos después siguen ocultos hasta que los marques.';
 }
 
+// Path: xtream.groupCheck
+class _Translations$xtream$groupCheck$es extends Translations$xtream$groupCheck$en {
+	_Translations$xtream$groupCheck$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get open => 'Comprobar estos canales';
+	@override String get title => 'Comprobar canales';
+	@override String intro({required Object n, required Object m, required Object minutes}) => '${n} canales en ${m} categorías. Cada uno se reproduce sin sonido unos segundos, uno a uno, con la conexión de tu suscripción, así que puede tardar: unos ${minutes} minutos. Puedes parar y seguir más tarde, y los resultados se conservan hasta que cierres la app.';
+	@override String loading({required Object n, required Object total}) => 'Leyendo las listas de canales, ${n} de ${total}';
+	@override String loadFailed({required Object n}) => 'No se pudieron leer ${n} categorías y se omiten.';
+	@override String get retry => 'Leerlas de nuevo';
+	@override String get start => 'Empezar a comprobar';
+	@override String resume({required Object n}) => 'Continuar, quedan ${n}';
+	@override String get allDone => 'Se han comprobado todos los canales.';
+	@override String get keep => 'Conservar solo los canales que funcionan';
+	@override String row({required Object ok, required Object bad, required Object left}) => '${ok} funcionan, ${bad} no, ${left} por comprobar';
+	@override String get confirmTitle => '¿Conservar solo los canales que funcionan?';
+	@override String confirmBody({required Object kept, required Object removed, required Object dropped}) => 'Conserva ${kept} canales que funcionan y quita ${removed}. Se quitan ${dropped} categorías sin ninguno que funcione. Las categorías sin comprobar del todo se dejan como están. Una categoría reducida es una lista fija: los canales que tu proveedor añada después seguirán ocultos hasta que los marques.';
+	@override String get confirm => 'Conservar los que funcionan';
+	@override String get cancel => 'Cancelar';
+	@override String applied({required Object n}) => 'Se conservaron los canales que funcionan. Se quitaron ${n} categorías sin ninguno.';
+	@override String get nothing => 'Nada que comprobar: marca primero algunas categorías.';
+}
+
 // Path: xtream.check
 class _Translations$xtream$check$es extends Translations$xtream$check$en {
 	_Translations$xtream$check$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -1556,7 +1583,7 @@ class _Translations$xtream$watch$es extends Translations$xtream$watch$en {
 
 	// Translations
 	@override String get title => '¿Qué ves?';
-	@override String get sub => 'Elige unos cuantos. Puedes cambiarlo cuando quieras.';
+	@override String get sub => 'Elige los países que quieres. Todo lo demás se queda fuera, y puedes cambiarlo cuando quieras.';
 	@override String get regions => 'Países e idiomas';
 	@override String get kinds => 'Tipos de canal';
 	@override String more({required Object n}) => 'Ver los ${n}';
@@ -2483,6 +2510,23 @@ extension on TranslationsEs {
 			'xtream.channels.none' => 'Tu proveedor no tiene canales en esta categoría.',
 			'xtream.channels.allTicked' => ({required Object n}) => 'Los ${n} canales marcados. Los canales que tu proveedor añada después aparecerán solos.',
 			'xtream.channels.someTicked' => ({required Object picked, required Object total}) => '${picked} de ${total} marcados. Solo se quedan estos; los canales añadidos después siguen ocultos hasta que los marques.',
+			'xtream.groupCheck.open' => 'Comprobar estos canales',
+			'xtream.groupCheck.title' => 'Comprobar canales',
+			'xtream.groupCheck.intro' => ({required Object n, required Object m, required Object minutes}) => '${n} canales en ${m} categorías. Cada uno se reproduce sin sonido unos segundos, uno a uno, con la conexión de tu suscripción, así que puede tardar: unos ${minutes} minutos. Puedes parar y seguir más tarde, y los resultados se conservan hasta que cierres la app.',
+			'xtream.groupCheck.loading' => ({required Object n, required Object total}) => 'Leyendo las listas de canales, ${n} de ${total}',
+			'xtream.groupCheck.loadFailed' => ({required Object n}) => 'No se pudieron leer ${n} categorías y se omiten.',
+			'xtream.groupCheck.retry' => 'Leerlas de nuevo',
+			'xtream.groupCheck.start' => 'Empezar a comprobar',
+			'xtream.groupCheck.resume' => ({required Object n}) => 'Continuar, quedan ${n}',
+			'xtream.groupCheck.allDone' => 'Se han comprobado todos los canales.',
+			'xtream.groupCheck.keep' => 'Conservar solo los canales que funcionan',
+			'xtream.groupCheck.row' => ({required Object ok, required Object bad, required Object left}) => '${ok} funcionan, ${bad} no, ${left} por comprobar',
+			'xtream.groupCheck.confirmTitle' => '¿Conservar solo los canales que funcionan?',
+			'xtream.groupCheck.confirmBody' => ({required Object kept, required Object removed, required Object dropped}) => 'Conserva ${kept} canales que funcionan y quita ${removed}. Se quitan ${dropped} categorías sin ninguno que funcione. Las categorías sin comprobar del todo se dejan como están. Una categoría reducida es una lista fija: los canales que tu proveedor añada después seguirán ocultos hasta que los marques.',
+			'xtream.groupCheck.confirm' => 'Conservar los que funcionan',
+			'xtream.groupCheck.cancel' => 'Cancelar',
+			'xtream.groupCheck.applied' => ({required Object n}) => 'Se conservaron los canales que funcionan. Se quitaron ${n} categorías sin ninguno.',
+			'xtream.groupCheck.nothing' => 'Nada que comprobar: marca primero algunas categorías.',
 			'xtream.check.start' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Comprobar ${n} canal', other: 'Comprobar ${n} canales', ), 
 			'xtream.check.stop' => 'Dejar de comprobar',
 			'xtream.check.progress' => ({required Object n, required Object total}) => 'Comprobando ${n} de ${total}',
@@ -2551,7 +2595,7 @@ extension on TranslationsEs {
 			'xtream.kinds.music' => 'Música',
 			'xtream.kinds.entertainment' => 'Entretenimiento',
 			'xtream.watch.title' => '¿Qué ves?',
-			'xtream.watch.sub' => 'Elige unos cuantos. Puedes cambiarlo cuando quieras.',
+			'xtream.watch.sub' => 'Elige los países que quieres. Todo lo demás se queda fuera, y puedes cambiarlo cuando quieras.',
 			'xtream.watch.regions' => 'Países e idiomas',
 			'xtream.watch.kinds' => 'Tipos de canal',
 			'xtream.watch.more' => ({required Object n}) => 'Ver los ${n}',

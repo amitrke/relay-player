@@ -12,7 +12,9 @@ import '../../data/xtream/category_groups.dart';
 import '../../data/xtream/hidden_words.dart';
 import '../../data/xtream/xtream_account_store.dart';
 import '../../data/xtream/xtream_client.dart';
+import 'channel_checker.dart';
 import 'channel_picker_screen.dart';
+import 'group_check_screen.dart';
 import 'hidden_words_controller.dart';
 import 'hidden_words_sheet.dart';
 import 'setup_steps.dart';
@@ -129,6 +131,10 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
   /// Set when the selection is changed by hand in Fine-tune, so a chip tapped
   /// afterwards asks before replacing it.
   bool _handEdited = false;
+
+  /// The chips have been set from the selection already chosen (see
+  /// [_seedFacets]).
+  bool _facetsSeeded = false;
 
   /// Something has changed since the last write. Set by every change to
   /// [_selected] or [_picks]; cleared by [_persist].
@@ -313,6 +319,85 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
         _handEdited = true;
         _dirty = true;
       });
+
+  /// Switches the chips on for the places whose categories are *all* chosen, so
+  /// someone coming back to a choice made earlier (USA, Canada and India, say)
+  /// sees those chips on rather than a screen that looks untouched, and can add
+  /// a country with one tap. Until 2026-11-29 the chips were reachable only on
+  /// the way in, and a returning person got the list alone.
+  ///
+  /// Whether the selection is exactly what those chips reach decides if the
+  /// next chip asks before replacing it: a category ticked on its own, or a
+  /// place only partly chosen, is not something a chip can stand for, and
+  /// replacing it silently would be the surprise [_confirmReplace] exists to
+  /// prevent. Only when no chip is on yet, so a person's own chips are never
+  /// overwritten by a guess.
+  void _seedFacets(List<XtreamCategory> visible) {
+    if (_regions.isNotEmpty || _kinds.isNotEmpty) return;
+    if (_facetsSeeded && !_handEdited) return;
+    _facetsSeeded = true;
+    final chosen = _current;
+    if (chosen.isEmpty) return;
+    final byRegion = <String, List<XtreamCategory>>{};
+    for (final c in visible) {
+      final r = regionOf(c.name);
+      if (r != null) byRegion.putIfAbsent(r, () => []).add(c);
+    }
+    for (final e in byRegion.entries) {
+      if (e.value.every((c) => chosen.contains(c.id))) _regions.add(e.key);
+    }
+    final reached = {
+      for (final c in categoriesForFacets<XtreamCategory>(
+        visible,
+        (c) => c.name,
+        regionCodes: _regions,
+        kindCodes: const {},
+      ))
+        c.id,
+    };
+    _handEdited =
+        reached.length != chosen.length || !reached.containsAll(chosen);
+  }
+
+  /// Checks every channel of the ticked categories in one run (live only), then
+  /// applies what the person chose to keep. The screen it opens is
+  /// group_check_screen.dart; this only hands it the categories and takes the
+  /// [KeepWorkingPlan] back, the way [_pickChannels] takes a channel list.
+  Future<void> _checkGroup() async {
+    final account = _account;
+    final list = _lastList;
+    if (account == null || list == null) return;
+    final chosen = _current;
+    final categories = [
+      for (final c in list)
+        if (chosen.contains(c.id)) c,
+    ];
+    final plan = await context.push<KeepWorkingPlan>(
+      '/advanced/xtream/${account.id}/check',
+      extra: GroupCheckArgs(categories: categories),
+    );
+    if (plan == null || !mounted) return;
+    setState(() {
+      final picks = {..._currentPicks};
+      for (final id in plan.whole) {
+        picks.remove(id);
+      }
+      for (final e in plan.picks.entries) {
+        picks[e.key] = e.value;
+      }
+      for (final id in plan.dropped) {
+        picks.remove(id);
+      }
+      _picks = picks;
+      _selected = {
+        for (final id in chosen)
+          if (!plan.dropped.contains(id)) id,
+      };
+      _handEdited = true;
+      _dirty = true;
+      _note = tr.xtream.groupCheck.applied(n: plan.dropped.length);
+    });
+  }
 
   /// Turns a chip on or off and sets the selection to what the chips reach.
   /// After a change by hand in Fine-tune it asks first, since the chips
@@ -656,7 +741,7 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
           _hiddenNote(hiddenCount),
         if (_showPattern && _fineTune) _patternRow(visible),
         Expanded(child: content),
-        if (_fineTune && _chipsFirst) _fineTuneFooter(chosen.length),
+        if (_fineTune) _fineTuneFooter(chosen.length),
       ],
     );
   }
@@ -791,6 +876,7 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
   Widget _facetsView(List<XtreamCategory> visible, Set<String> chosen) {
     final t = RelayTheme.of(context);
     final f = RelayLayout.of(context);
+    _seedFacets(visible);
 
     final regionCounts = <String, int>{};
     var unplaced = 0;
@@ -936,17 +1022,34 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
                 ),
               ),
               const SizedBox(width: 10),
-              RelayFocusHalo(
-                borderRadius: BorderRadius.circular(10),
-                child: RelayTextButton(
-                  label: tr.xtream.watch.fineTune,
-                  onPressed: () => setState(() => _fineTune = true),
+              Flexible(
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    if (_isLive && chosen.isNotEmpty)
+                      RelayFocusHalo(
+                        borderRadius: BorderRadius.circular(10),
+                        child: RelayTextButton(
+                          label: tr.xtream.groupCheck.open,
+                          onPressed: _checkGroup,
+                        ),
+                      ),
+                    RelayFocusHalo(
+                      borderRadius: BorderRadius.circular(10),
+                      child: RelayTextButton(
+                        label: tr.xtream.watch.fineTune,
+                        onPressed: () => setState(() => _fineTune = true),
+                      ),
+                    ),
+                    RelayButton(
+                      label: tr.xtream.watch.next,
+                      onPressed: _save,
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(width: 6),
-              RelayButton(
-                label: tr.xtream.watch.next,
-                onPressed: _save,
               ),
             ],
           ),
@@ -955,8 +1058,10 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
     );
   }
 
-  /// Under Fine-tune, when the screen opened on the chips: the way back to
-  /// them, and the same Continue, so leaving Fine-tune is not only Back.
+  /// Under Fine-tune: the way back to the chips, and the same Continue, so
+  /// leaving Fine-tune is not only Back. Shown whichever way the screen opened
+  /// (until 2026-11-29 only when it opened on the chips, so a person coming back
+  /// to adjust a choice had no way to the countries).
   Widget _fineTuneFooter(int chosenCount) {
     final t = RelayTheme.of(context);
     final f = RelayLayout.of(context);
@@ -974,21 +1079,40 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
               style: TextStyle(color: t.ink, fontSize: 13.5),
             ),
           ),
-          RelayFocusHalo(
-            borderRadius: BorderRadius.circular(10),
-            child: RelayTextButton(
-              label: tr.xtream.watch.chips,
-              onPressed: () => setState(() {
-                _fineTune = false;
-                _open = null;
-                _selectedOnly = false;
-              }),
+          Flexible(
+            // Wraps: with the check beside the other two the row is wider than
+            // a phone.
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                if (_isLive && chosenCount > 0)
+                  RelayFocusHalo(
+                    borderRadius: BorderRadius.circular(10),
+                    child: RelayTextButton(
+                      label: tr.xtream.groupCheck.open,
+                      onPressed: _checkGroup,
+                    ),
+                  ),
+                RelayFocusHalo(
+                  borderRadius: BorderRadius.circular(10),
+                  child: RelayTextButton(
+                    label: tr.xtream.watch.chips,
+                    onPressed: () => setState(() {
+                      _fineTune = false;
+                      _open = null;
+                      _selectedOnly = false;
+                    }),
+                  ),
+                ),
+                RelayButton(
+                  label: tr.xtream.watch.next,
+                  onPressed: _save,
+                ),
+              ],
             ),
-          ),
-          const SizedBox(width: 6),
-          RelayButton(
-            label: tr.xtream.watch.next,
-            onPressed: _save,
           ),
         ],
       ),

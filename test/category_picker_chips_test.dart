@@ -149,6 +149,44 @@ void main() {
     expect(find.text(tr.xtream.watch.count(n: 2)), findsOneWidget);
   });
 
+  testWidgets('coming back to a choice, the countries are one tap away and '
+      'show what is already chosen', (tester) async {
+    // All of DE (ids 1, 3, 4): opens on the list, as before.
+    await pump(tester, chosen: const ['1', '3', '4']);
+    expect(find.text(tr.xtream.watch.title), findsNothing);
+
+    await tester.tap(find.text(tr.xtream.watch.chips));
+    await tester.pumpAndSettle();
+    expect(find.text(tr.xtream.watch.title), findsOneWidget);
+    expect(find.text(tr.xtream.watch.count(n: 3)), findsOneWidget);
+
+    // Adding a country keeps the one already on and asks nothing: the
+    // selection was exactly what the DE chip reaches.
+    await tester.tap(chip(tr.xtream.regions['uk']!));
+    await tester.pumpAndSettle();
+    expect(find.text(tr.xtream.watch.replaceTitle), findsNothing);
+    expect(find.text(tr.xtream.watch.count(n: 4)), findsOneWidget);
+
+    // And a country can be taken away the same way, leaving only the other.
+    await tester.tap(chip(tr.xtream.regions['de']!));
+    await tester.pumpAndSettle();
+    expect(find.text(tr.xtream.watch.count(n: 1)), findsOneWidget);
+    await tester.tap(find.text(tr.xtream.watch.next));
+    await tester.pumpAndSettle();
+    expect(saved.single.liveCategoryIds, ['2']);
+  });
+
+  testWidgets('a half-chosen country is not turned into a chip without asking',
+      (tester) async {
+    // Only one of DE's three: no chip can stand for that.
+    await pump(tester, chosen: const ['1']);
+    await tester.tap(find.text(tr.xtream.watch.chips));
+    await tester.pumpAndSettle();
+    await tester.tap(chip(tr.xtream.regions['uk']!));
+    await tester.pumpAndSettle();
+    expect(find.text(tr.xtream.watch.replaceTitle), findsOneWidget);
+  });
+
   testWidgets('a choice made earlier opens on the list, as before',
       (tester) async {
     await pump(tester, chosen: const ['1']);

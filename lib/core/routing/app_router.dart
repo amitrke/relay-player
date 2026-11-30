@@ -13,6 +13,7 @@ import '../../features/advanced_sources/category_picker_screen.dart';
 import '../../features/advanced_sources/connected_screen.dart';
 import '../../features/advanced_sources/setup_review_screen.dart';
 import '../../features/advanced_sources/channel_picker_screen.dart';
+import '../../features/advanced_sources/group_check_screen.dart';
 import '../../features/advanced_sources/xtream_series_screen.dart';
 import '../../data/xtream/xtream_account_store.dart';
 import '../../data/xtream/xtream_client.dart';
@@ -190,6 +191,18 @@ final routerProvider = Provider<GoRouter>((ref) {
                 name: tr.xtream.picker.channels,
                 picked: const [],
               ),
+        ),
+      ),
+      GoRoute(
+        // Every channel of the chosen categories, checked in one run. Its
+        // result (a KeepWorkingPlan) comes back through pop, like the channel
+        // picker's, and the category screen applies it.
+        path: '/advanced/xtream/:accountId/check',
+        builder: (_, state) => GroupCheckScreen(
+          accountId: state.pathParameters['accountId']!,
+          args:
+              state.extra as GroupCheckArgs? ??
+              const GroupCheckArgs(categories: []),
         ),
       ),
       GoRoute(

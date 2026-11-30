@@ -224,3 +224,89 @@ List<XtreamChannel> sortByHealth(
   });
   return [for (final (_, c) in indexed) c];
 }
+
+/// What "keep only the working channels" would do to a set of categories, from
+/// the results the checker has so far (the group check, 2026-11-29).
+///
+/// A category is acted on only when **every** channel in it has a verdict.
+/// One that was only half checked is left exactly as it is, because the
+/// channels not tried yet are unknown, not failed, and removing them on a
+/// guess is the one mistake this screen must not make. Of the categories that
+/// are fully checked:
+/// - all working: the category is kept whole, and any narrowing it had is
+///   cleared, so a channel the provider adds later still appears;
+/// - some working: narrowed to those, a fixed list (the picker says so);
+/// - none working: the category is dropped. An empty narrowing would mean
+///   "keep it whole", which is the opposite of what the check found.
+class KeepWorkingPlan {
+  const KeepWorkingPlan({
+    this.picks = const {},
+    this.whole = const {},
+    this.dropped = const {},
+    this.untouched = 0,
+    this.kept = 0,
+    this.removed = 0,
+  });
+
+  /// Category id to the stream ids to keep (a narrowed category).
+  final Map<String, List<String>> picks;
+
+  /// Categories that are kept whole: every channel works.
+  final Set<String> whole;
+
+  /// Categories to take out of the selection: nothing in them works.
+  final Set<String> dropped;
+
+  /// Categories with channels not checked yet, left as they were.
+  final int untouched;
+
+  /// Channels kept and removed across the categories acted on.
+  final int kept;
+  final int removed;
+
+  bool get changesAnything => picks.isNotEmpty || dropped.isNotEmpty;
+}
+
+/// [KeepWorkingPlan] for [byCategory] (category id to its channels, hidden words
+/// already applied) given [checkOf].
+KeepWorkingPlan planKeepWorking(
+  Map<String, List<XtreamChannel>> byCategory,
+  ChannelCheck? Function(XtreamChannel) checkOf,
+) {
+  final picks = <String, List<String>>{};
+  final whole = <String>{};
+  final dropped = <String>{};
+  var untouched = 0;
+  var kept = 0;
+  var removed = 0;
+  for (final e in byCategory.entries) {
+    final channels = e.value;
+    // An empty category has nothing to check and nothing to keep or drop.
+    if (channels.isEmpty) continue;
+    if (channels.any((c) => checkOf(c) == null)) {
+      untouched++;
+      continue;
+    }
+    final ok = [
+      for (final c in channels)
+        if (checkOf(c)!.works) c.streamId,
+    ];
+    kept += ok.length;
+    removed += channels.length - ok.length;
+    if (ok.isEmpty) {
+      dropped.add(e.key);
+    } else if (ok.length == channels.length) {
+      whole.add(e.key);
+    } else {
+      picks[e.key] = ok;
+    }
+  }
+  return KeepWorkingPlan(
+    picks: picks,
+    whole: whole,
+    dropped: dropped,
+    untouched: untouched,
+    kept: kept,
+    removed: removed,
+  );
+}

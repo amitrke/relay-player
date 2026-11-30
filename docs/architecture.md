@@ -333,6 +333,39 @@ unchanged; what changed is the first thing the picker shows.
 - **When it opens:** in setup, and whenever nothing is chosen yet. Someone
   coming back from Settings to a choice they already made lands on the list,
   as before.
+  **Reachable from the list too, and it shows what is chosen (2026-11-29).**
+  Until then the way back to the chips existed only when the screen had opened
+  on them, so someone returning to a choice had to untick by hand to change
+  countries. The footer under Fine-tune now always offers the chips, and on
+  opening them a country's chip is on when *all* its categories are chosen. If
+  the selection is exactly what those chips reach, the next chip adds or removes
+  a country without asking; if a category was ticked on its own or a country is
+  only part chosen, the next chip asks before replacing, as above. So "USA,
+  Canada and India and nothing else" is three taps, and adding a fourth is one.
+  Checked against the category names of one real line (466): 11 USA, 8 Canada
+  and 49 India categories placed, 259 unplaced (not all of them countries).
+  14 "Bollywood" categories were unplaced and now count as India; that reverses
+  the earlier choice to treat the word as not a place.
+- **Check a whole choice in one run (2026-11-29).** Checking which channels
+  play (#48) existed only inside one category, so "just Canada" meant eight
+  categories and eight presses of Check. The picker footer now has *Check these
+  channels*, which opens one screen that reads the channel list of each ticked
+  category in turn (never the whole line, so §4.1 holds), runs the same
+  one-connection checker over all of them, and ends in *Keep only the working
+  channels*. Results are the same store as the per-category screen, so neither
+  repeats the other's work, and Start only plays channels with no verdict yet,
+  which makes Stop then Resume cheap. Keeping acts only on categories checked
+  all the way through: all working keeps the category whole, some working
+  narrows it to those (a fixed list, as the channel picker already says), none
+  working takes the category out of the selection. A half-checked category is
+  left alone, because an unknown channel is not a failed one. It asks before
+  it removes anything, and what it does is written when the picker is left,
+  like every other change there.
+  **Time is the cost and is not measured.** One channel at a time is §4's
+  rule, so at roughly 4 to 14 s a channel (the checker's 2 s play, 1.5 s gap and
+  12 s timeout) a hundred and fifty channels is on the order of ten to thirty
+  minutes. The screen says so up front, from eight seconds a channel, which is
+  a guess. Not yet timed on a phone or a TV.
 - **The region and kind are guesses from names** (`category_facets.dart`),
   like the language guess under §12 Search. A short code counts only as a
   whole leading word or a part of its own, in capitals, so "IT" in an English

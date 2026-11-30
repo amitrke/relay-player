@@ -788,6 +788,25 @@
       "allTicked": "Alle {n} Sender gewählt. Sender, die dein Anbieter später hinzufügt, erscheinen von selbst.",
       "someTicked": "{picked} von {total} gewählt. Nur diese bleiben; später hinzugefügte Sender bleiben verborgen, bis du sie wählst."
     },
+    "groupCheck": {
+      "open": "Diese Sender prüfen",
+      "title": "Sender prüfen",
+      "intro": "{n} Sender in {m} Kategorien. Jeder läuft einige Sekunden stumm, einer nach dem anderen, über die Verbindung deines Abos. Das kann dauern: etwa {minutes} Minuten. Du kannst anhalten und später weitermachen; die Ergebnisse bleiben, bis du die App schließt.",
+      "loading": "Senderlisten werden gelesen, {n} von {total}",
+      "loadFailed": "{n} Kategorien konnten nicht gelesen werden und werden übersprungen.",
+      "retry": "Erneut lesen",
+      "start": "Prüfung starten",
+      "resume": "Fortsetzen, noch {n}",
+      "allDone": "Alle Sender wurden geprüft.",
+      "keep": "Nur funktionierende Sender behalten",
+      "row": "{ok} funktionieren, {bad} nicht, {left} offen",
+      "confirmTitle": "Nur funktionierende Sender behalten?",
+      "confirmBody": "Behält {kept} funktionierende Sender und entfernt {removed}. {dropped} Kategorien ohne funktionierende Sender werden entfernt. Nicht vollständig geprüfte Kategorien bleiben, wie sie sind. Eine eingeschränkte Kategorie ist eine feste Liste: Sender, die dein Anbieter später hinzufügt, bleiben verborgen, bis du sie ankreuzt.",
+      "confirm": "Funktionierende behalten",
+      "cancel": "Abbrechen",
+      "applied": "Funktionierende Sender behalten. {n} Kategorien ohne welche wurden entfernt.",
+      "nothing": "Nichts zu prüfen: Wähle zuerst Kategorien aus."
+    },
     "check": {
       "start": {
         "one": "{n} Sender prüfen",
@@ -878,7 +897,7 @@
     },
     "watch": {
       "title": "Was schaust du?",
-      "sub": "Wähle ein paar aus. Du kannst das jederzeit ändern.",
+      "sub": "Wähle die Länder, die du willst. Alles andere bleibt draußen, und du kannst es jederzeit ändern.",
       "regions": "Länder und Sprachen",
       "kinds": "Arten von Sendern",
       "more": "Alle {n} anzeigen",

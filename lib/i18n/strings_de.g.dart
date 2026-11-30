@@ -563,6 +563,7 @@ class _Translations$xtream$de extends Translations$xtream$en {
 	@override late final _Translations$xtream$addLine$de addLine = _Translations$xtream$addLine$de._(_root);
 	@override late final _Translations$xtream$picker$de picker = _Translations$xtream$picker$de._(_root);
 	@override late final _Translations$xtream$channels$de channels = _Translations$xtream$channels$de._(_root);
+	@override late final _Translations$xtream$groupCheck$de groupCheck = _Translations$xtream$groupCheck$de._(_root);
 	@override late final _Translations$xtream$check$de check = _Translations$xtream$check$de._(_root);
 	@override late final _Translations$xtream$hidden$de hidden = _Translations$xtream$hidden$de._(_root);
 	@override late final _Translations$xtream$setup$de setup = _Translations$xtream$setup$de._(_root);
@@ -1471,6 +1472,32 @@ class _Translations$xtream$channels$de extends Translations$xtream$channels$en {
 	@override String someTicked({required Object picked, required Object total}) => '${picked} von ${total} gewählt. Nur diese bleiben; später hinzugefügte Sender bleiben verborgen, bis du sie wählst.';
 }
 
+// Path: xtream.groupCheck
+class _Translations$xtream$groupCheck$de extends Translations$xtream$groupCheck$en {
+	_Translations$xtream$groupCheck$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get open => 'Diese Sender prüfen';
+	@override String get title => 'Sender prüfen';
+	@override String intro({required Object n, required Object m, required Object minutes}) => '${n} Sender in ${m} Kategorien. Jeder läuft einige Sekunden stumm, einer nach dem anderen, über die Verbindung deines Abos. Das kann dauern: etwa ${minutes} Minuten. Du kannst anhalten und später weitermachen; die Ergebnisse bleiben, bis du die App schließt.';
+	@override String loading({required Object n, required Object total}) => 'Senderlisten werden gelesen, ${n} von ${total}';
+	@override String loadFailed({required Object n}) => '${n} Kategorien konnten nicht gelesen werden und werden übersprungen.';
+	@override String get retry => 'Erneut lesen';
+	@override String get start => 'Prüfung starten';
+	@override String resume({required Object n}) => 'Fortsetzen, noch ${n}';
+	@override String get allDone => 'Alle Sender wurden geprüft.';
+	@override String get keep => 'Nur funktionierende Sender behalten';
+	@override String row({required Object ok, required Object bad, required Object left}) => '${ok} funktionieren, ${bad} nicht, ${left} offen';
+	@override String get confirmTitle => 'Nur funktionierende Sender behalten?';
+	@override String confirmBody({required Object kept, required Object removed, required Object dropped}) => 'Behält ${kept} funktionierende Sender und entfernt ${removed}. ${dropped} Kategorien ohne funktionierende Sender werden entfernt. Nicht vollständig geprüfte Kategorien bleiben, wie sie sind. Eine eingeschränkte Kategorie ist eine feste Liste: Sender, die dein Anbieter später hinzufügt, bleiben verborgen, bis du sie ankreuzt.';
+	@override String get confirm => 'Funktionierende behalten';
+	@override String get cancel => 'Abbrechen';
+	@override String applied({required Object n}) => 'Funktionierende Sender behalten. ${n} Kategorien ohne welche wurden entfernt.';
+	@override String get nothing => 'Nichts zu prüfen: Wähle zuerst Kategorien aus.';
+}
+
 // Path: xtream.check
 class _Translations$xtream$check$de extends Translations$xtream$check$en {
 	_Translations$xtream$check$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -1556,7 +1583,7 @@ class _Translations$xtream$watch$de extends Translations$xtream$watch$en {
 
 	// Translations
 	@override String get title => 'Was schaust du?';
-	@override String get sub => 'Wähle ein paar aus. Du kannst das jederzeit ändern.';
+	@override String get sub => 'Wähle die Länder, die du willst. Alles andere bleibt draußen, und du kannst es jederzeit ändern.';
 	@override String get regions => 'Länder und Sprachen';
 	@override String get kinds => 'Arten von Sendern';
 	@override String more({required Object n}) => 'Alle ${n} anzeigen';
@@ -2483,6 +2510,23 @@ extension on TranslationsDe {
 			'xtream.channels.none' => 'Dein Anbieter listet in dieser Kategorie keine Sender.',
 			'xtream.channels.allTicked' => ({required Object n}) => 'Alle ${n} Sender gewählt. Sender, die dein Anbieter später hinzufügt, erscheinen von selbst.',
 			'xtream.channels.someTicked' => ({required Object picked, required Object total}) => '${picked} von ${total} gewählt. Nur diese bleiben; später hinzugefügte Sender bleiben verborgen, bis du sie wählst.',
+			'xtream.groupCheck.open' => 'Diese Sender prüfen',
+			'xtream.groupCheck.title' => 'Sender prüfen',
+			'xtream.groupCheck.intro' => ({required Object n, required Object m, required Object minutes}) => '${n} Sender in ${m} Kategorien. Jeder läuft einige Sekunden stumm, einer nach dem anderen, über die Verbindung deines Abos. Das kann dauern: etwa ${minutes} Minuten. Du kannst anhalten und später weitermachen; die Ergebnisse bleiben, bis du die App schließt.',
+			'xtream.groupCheck.loading' => ({required Object n, required Object total}) => 'Senderlisten werden gelesen, ${n} von ${total}',
+			'xtream.groupCheck.loadFailed' => ({required Object n}) => '${n} Kategorien konnten nicht gelesen werden und werden übersprungen.',
+			'xtream.groupCheck.retry' => 'Erneut lesen',
+			'xtream.groupCheck.start' => 'Prüfung starten',
+			'xtream.groupCheck.resume' => ({required Object n}) => 'Fortsetzen, noch ${n}',
+			'xtream.groupCheck.allDone' => 'Alle Sender wurden geprüft.',
+			'xtream.groupCheck.keep' => 'Nur funktionierende Sender behalten',
+			'xtream.groupCheck.row' => ({required Object ok, required Object bad, required Object left}) => '${ok} funktionieren, ${bad} nicht, ${left} offen',
+			'xtream.groupCheck.confirmTitle' => 'Nur funktionierende Sender behalten?',
+			'xtream.groupCheck.confirmBody' => ({required Object kept, required Object removed, required Object dropped}) => 'Behält ${kept} funktionierende Sender und entfernt ${removed}. ${dropped} Kategorien ohne funktionierende Sender werden entfernt. Nicht vollständig geprüfte Kategorien bleiben, wie sie sind. Eine eingeschränkte Kategorie ist eine feste Liste: Sender, die dein Anbieter später hinzufügt, bleiben verborgen, bis du sie ankreuzt.',
+			'xtream.groupCheck.confirm' => 'Funktionierende behalten',
+			'xtream.groupCheck.cancel' => 'Abbrechen',
+			'xtream.groupCheck.applied' => ({required Object n}) => 'Funktionierende Sender behalten. ${n} Kategorien ohne welche wurden entfernt.',
+			'xtream.groupCheck.nothing' => 'Nichts zu prüfen: Wähle zuerst Kategorien aus.',
 			'xtream.check.start' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Sender prüfen', other: '${n} Sender prüfen', ), 
 			'xtream.check.stop' => 'Prüfung beenden',
 			'xtream.check.progress' => ({required Object n, required Object total}) => 'Prüfe ${n} von ${total}',
@@ -2551,7 +2595,7 @@ extension on TranslationsDe {
 			'xtream.kinds.music' => 'Musik',
 			'xtream.kinds.entertainment' => 'Unterhaltung',
 			'xtream.watch.title' => 'Was schaust du?',
-			'xtream.watch.sub' => 'Wähle ein paar aus. Du kannst das jederzeit ändern.',
+			'xtream.watch.sub' => 'Wähle die Länder, die du willst. Alles andere bleibt draußen, und du kannst es jederzeit ändern.',
 			'xtream.watch.regions' => 'Länder und Sprachen',
 			'xtream.watch.kinds' => 'Arten von Sendern',
 			'xtream.watch.more' => ({required Object n}) => 'Alle ${n} anzeigen',

@@ -106,6 +106,58 @@ void main() {
     expect(engine.calls.last, 'stop');
   });
 
+  group('keep only the working channels, across categories', () {
+    const yes = ChannelCheck.working(Duration(seconds: 1));
+    const no = ChannelCheck.failed(ChannelFailure.timeout);
+
+    XtreamChannel inCat(String id, String cat) =>
+        XtreamChannel(streamId: id, name: 'Channel $id', categoryId: cat);
+
+    test('narrows, drops and keeps whole according to what each category '
+        'showed', () {
+      final checks = {'a': yes, 'b': no, 'c': no, 'd': no, 'e': yes};
+      final plan = planKeepWorking({
+        '1': [inCat('a', '1'), inCat('b', '1')],
+        '2': [inCat('c', '2'), inCat('d', '2')],
+        '3': [inCat('e', '3')],
+      }, (c) => checks[c.streamId]);
+      expect(plan.picks, {
+        '1': ['a'],
+      });
+      expect(plan.dropped, {'2'});
+      expect(plan.whole, {'3'});
+      expect(plan.kept, 2);
+      expect(plan.removed, 3);
+      expect(plan.untouched, 0);
+    });
+
+    test('a category not checked all the way is left alone, not guessed at',
+        () {
+      // 'g' has no verdict: the unknown is not a failure.
+      final checks = {'f': no, 'h': yes};
+      final plan = planKeepWorking({
+        '1': [inCat('f', '1'), inCat('g', '1')],
+        '2': [inCat('h', '2')],
+      }, (c) => checks[c.streamId]);
+      expect(plan.picks, isEmpty);
+      expect(plan.dropped, isEmpty);
+      expect(plan.whole, {'2'});
+      expect(plan.untouched, 1);
+      // Control: with the missing verdict in, the same category is acted on.
+      final full = planKeepWorking({
+        '1': [inCat('f', '1'), inCat('g', '1')],
+      }, (c) => {'f': no, 'g': no}[c.streamId]);
+      expect(full.dropped, {'1'});
+    });
+
+    test('an empty category and an empty set change nothing', () {
+      expect(planKeepWorking({}, (_) => null).changesAnything, isFalse);
+      final plan = planKeepWorking({'1': const []}, (_) => null);
+      expect(plan.changesAnything, isFalse);
+      expect(plan.untouched, 0);
+    });
+  });
+
   test('sorts working first, untried next, failed last, keeping the panel '
       'order within each', () {
     final checks = {

@@ -563,6 +563,7 @@ class _Translations$xtream$fr extends Translations$xtream$en {
 	@override late final _Translations$xtream$addLine$fr addLine = _Translations$xtream$addLine$fr._(_root);
 	@override late final _Translations$xtream$picker$fr picker = _Translations$xtream$picker$fr._(_root);
 	@override late final _Translations$xtream$channels$fr channels = _Translations$xtream$channels$fr._(_root);
+	@override late final _Translations$xtream$groupCheck$fr groupCheck = _Translations$xtream$groupCheck$fr._(_root);
 	@override late final _Translations$xtream$check$fr check = _Translations$xtream$check$fr._(_root);
 	@override late final _Translations$xtream$hidden$fr hidden = _Translations$xtream$hidden$fr._(_root);
 	@override late final _Translations$xtream$setup$fr setup = _Translations$xtream$setup$fr._(_root);
@@ -1471,6 +1472,32 @@ class _Translations$xtream$channels$fr extends Translations$xtream$channels$en {
 	@override String someTicked({required Object picked, required Object total}) => '${picked} sur ${total} cochées. Seules celles-ci restent ; les chaînes ajoutées plus tard restent masquées jusqu’à ce que vous les cochiez.';
 }
 
+// Path: xtream.groupCheck
+class _Translations$xtream$groupCheck$fr extends Translations$xtream$groupCheck$en {
+	_Translations$xtream$groupCheck$fr._(TranslationsFr root) : this._root = root, super.internal(root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get open => 'Vérifier ces chaînes';
+	@override String get title => 'Vérifier les chaînes';
+	@override String intro({required Object n, required Object m, required Object minutes}) => '${n} chaînes dans ${m} catégories. Chacune est lue sans le son quelques secondes, une à la fois, sur la connexion de votre abonnement. Cela peut être long : environ ${minutes} minutes. Vous pouvez arrêter et reprendre plus tard ; les résultats sont gardés jusqu\'à la fermeture de l\'app.';
+	@override String loading({required Object n, required Object total}) => 'Lecture des listes de chaînes, ${n} sur ${total}';
+	@override String loadFailed({required Object n}) => '${n} catégories n\'ont pas pu être lues et sont ignorées.';
+	@override String get retry => 'Les relire';
+	@override String get start => 'Lancer la vérification';
+	@override String resume({required Object n}) => 'Reprendre, ${n} restantes';
+	@override String get allDone => 'Toutes les chaînes ont été vérifiées.';
+	@override String get keep => 'Garder seulement les chaînes qui fonctionnent';
+	@override String row({required Object ok, required Object bad, required Object left}) => '${ok} fonctionnent, ${bad} non, ${left} à vérifier';
+	@override String get confirmTitle => 'Garder seulement les chaînes qui fonctionnent ?';
+	@override String confirmBody({required Object kept, required Object removed, required Object dropped}) => 'Garde ${kept} chaînes qui fonctionnent et en retire ${removed}. ${dropped} catégories sans aucune chaîne qui fonctionne sont retirées. Les catégories pas entièrement vérifiées restent telles quelles. Une catégorie réduite est une liste fixe : les chaînes que votre fournisseur ajoute plus tard restent masquées jusqu\'à ce que vous les cochiez.';
+	@override String get confirm => 'Garder celles qui fonctionnent';
+	@override String get cancel => 'Annuler';
+	@override String applied({required Object n}) => 'Chaînes qui fonctionnent gardées. ${n} catégories sans aucune ont été retirées.';
+	@override String get nothing => 'Rien à vérifier : cochez d\'abord des catégories.';
+}
+
 // Path: xtream.check
 class _Translations$xtream$check$fr extends Translations$xtream$check$en {
 	_Translations$xtream$check$fr._(TranslationsFr root) : this._root = root, super.internal(root);
@@ -1556,7 +1583,7 @@ class _Translations$xtream$watch$fr extends Translations$xtream$watch$en {
 
 	// Translations
 	@override String get title => 'Que regardez-vous ?';
-	@override String get sub => 'Choisissez-en quelques-uns. Vous pourrez changer à tout moment.';
+	@override String get sub => 'Choisissez les pays voulus. Tout le reste est écarté, et vous pourrez changer à tout moment.';
 	@override String get regions => 'Pays et langues';
 	@override String get kinds => 'Types de chaîne';
 	@override String more({required Object n}) => 'Tout afficher (${n})';
@@ -2483,6 +2510,23 @@ extension on TranslationsFr {
 			'xtream.channels.none' => 'Votre fournisseur ne liste aucune chaîne dans cette catégorie.',
 			'xtream.channels.allTicked' => ({required Object n}) => 'Les ${n} chaînes cochées. Les chaînes que votre fournisseur ajoute plus tard apparaissent toutes seules.',
 			'xtream.channels.someTicked' => ({required Object picked, required Object total}) => '${picked} sur ${total} cochées. Seules celles-ci restent ; les chaînes ajoutées plus tard restent masquées jusqu’à ce que vous les cochiez.',
+			'xtream.groupCheck.open' => 'Vérifier ces chaînes',
+			'xtream.groupCheck.title' => 'Vérifier les chaînes',
+			'xtream.groupCheck.intro' => ({required Object n, required Object m, required Object minutes}) => '${n} chaînes dans ${m} catégories. Chacune est lue sans le son quelques secondes, une à la fois, sur la connexion de votre abonnement. Cela peut être long : environ ${minutes} minutes. Vous pouvez arrêter et reprendre plus tard ; les résultats sont gardés jusqu\'à la fermeture de l\'app.',
+			'xtream.groupCheck.loading' => ({required Object n, required Object total}) => 'Lecture des listes de chaînes, ${n} sur ${total}',
+			'xtream.groupCheck.loadFailed' => ({required Object n}) => '${n} catégories n\'ont pas pu être lues et sont ignorées.',
+			'xtream.groupCheck.retry' => 'Les relire',
+			'xtream.groupCheck.start' => 'Lancer la vérification',
+			'xtream.groupCheck.resume' => ({required Object n}) => 'Reprendre, ${n} restantes',
+			'xtream.groupCheck.allDone' => 'Toutes les chaînes ont été vérifiées.',
+			'xtream.groupCheck.keep' => 'Garder seulement les chaînes qui fonctionnent',
+			'xtream.groupCheck.row' => ({required Object ok, required Object bad, required Object left}) => '${ok} fonctionnent, ${bad} non, ${left} à vérifier',
+			'xtream.groupCheck.confirmTitle' => 'Garder seulement les chaînes qui fonctionnent ?',
+			'xtream.groupCheck.confirmBody' => ({required Object kept, required Object removed, required Object dropped}) => 'Garde ${kept} chaînes qui fonctionnent et en retire ${removed}. ${dropped} catégories sans aucune chaîne qui fonctionne sont retirées. Les catégories pas entièrement vérifiées restent telles quelles. Une catégorie réduite est une liste fixe : les chaînes que votre fournisseur ajoute plus tard restent masquées jusqu\'à ce que vous les cochiez.',
+			'xtream.groupCheck.confirm' => 'Garder celles qui fonctionnent',
+			'xtream.groupCheck.cancel' => 'Annuler',
+			'xtream.groupCheck.applied' => ({required Object n}) => 'Chaînes qui fonctionnent gardées. ${n} catégories sans aucune ont été retirées.',
+			'xtream.groupCheck.nothing' => 'Rien à vérifier : cochez d\'abord des catégories.',
 			'xtream.check.start' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Vérifier ${n} chaîne', other: 'Vérifier ${n} chaînes', ), 
 			'xtream.check.stop' => 'Arrêter la vérification',
 			'xtream.check.progress' => ({required Object n, required Object total}) => 'Vérification ${n} sur ${total}',
@@ -2551,7 +2595,7 @@ extension on TranslationsFr {
 			'xtream.kinds.music' => 'Musique',
 			'xtream.kinds.entertainment' => 'Divertissement',
 			'xtream.watch.title' => 'Que regardez-vous ?',
-			'xtream.watch.sub' => 'Choisissez-en quelques-uns. Vous pourrez changer à tout moment.',
+			'xtream.watch.sub' => 'Choisissez les pays voulus. Tout le reste est écarté, et vous pourrez changer à tout moment.',
 			'xtream.watch.regions' => 'Pays et langues',
 			'xtream.watch.kinds' => 'Types de chaîne',
 			'xtream.watch.more' => ({required Object n}) => 'Tout afficher (${n})',

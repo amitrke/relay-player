@@ -32,6 +32,9 @@ void main() {
       expect(regionOf('Latin America Sports'), 'latam');
       expect(regionOf('IND | ORIYA'), 'in');
       expect(regionOf('Tamil Movies'), 'in');
+      // No country in the name, but the word is India's (2026-11-29).
+      expect(regionOf('24/7 BOLLYWOOD MOVIES'), 'in');
+      expect(regionOf('CineMania Bollywood Action'), 'in');
     });
 
     test('a code longer than four letters is still a code', () {
@@ -44,7 +47,10 @@ void main() {
     });
 
     test('a name that says no place gives none', () {
-      for (final name in ['24/7 Classics', 'BOLLYWOOD (2016-2018)', 'Music']) {
+      // "BOLLYWOOD (2016-2018)" stood here until 2026-11-29, when the word
+      // became India's: on one real line 14 such categories were missing from
+      // the India chip.
+      for (final name in ['24/7 Classics', 'HITS (2016-2018)', 'Music']) {
         expect(regionOf(name), isNull, reason: name);
       }
     });

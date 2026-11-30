@@ -788,6 +788,25 @@
       "allTicked": "Les {n} chaînes cochées. Les chaînes que votre fournisseur ajoute plus tard apparaissent toutes seules.",
       "someTicked": "{picked} sur {total} cochées. Seules celles-ci restent ; les chaînes ajoutées plus tard restent masquées jusqu’à ce que vous les cochiez."
     },
+    "groupCheck": {
+      "open": "Vérifier ces chaînes",
+      "title": "Vérifier les chaînes",
+      "intro": "{n} chaînes dans {m} catégories. Chacune est lue sans le son quelques secondes, une à la fois, sur la connexion de votre abonnement. Cela peut être long : environ {minutes} minutes. Vous pouvez arrêter et reprendre plus tard ; les résultats sont gardés jusqu'à la fermeture de l'app.",
+      "loading": "Lecture des listes de chaînes, {n} sur {total}",
+      "loadFailed": "{n} catégories n'ont pas pu être lues et sont ignorées.",
+      "retry": "Les relire",
+      "start": "Lancer la vérification",
+      "resume": "Reprendre, {n} restantes",
+      "allDone": "Toutes les chaînes ont été vérifiées.",
+      "keep": "Garder seulement les chaînes qui fonctionnent",
+      "row": "{ok} fonctionnent, {bad} non, {left} à vérifier",
+      "confirmTitle": "Garder seulement les chaînes qui fonctionnent ?",
+      "confirmBody": "Garde {kept} chaînes qui fonctionnent et en retire {removed}. {dropped} catégories sans aucune chaîne qui fonctionne sont retirées. Les catégories pas entièrement vérifiées restent telles quelles. Une catégorie réduite est une liste fixe : les chaînes que votre fournisseur ajoute plus tard restent masquées jusqu'à ce que vous les cochiez.",
+      "confirm": "Garder celles qui fonctionnent",
+      "cancel": "Annuler",
+      "applied": "Chaînes qui fonctionnent gardées. {n} catégories sans aucune ont été retirées.",
+      "nothing": "Rien à vérifier : cochez d'abord des catégories."
+    },
     "check": {
       "start": {
         "one": "Vérifier {n} chaîne",
@@ -878,7 +897,7 @@
     },
     "watch": {
       "title": "Que regardez-vous ?",
-      "sub": "Choisissez-en quelques-uns. Vous pourrez changer à tout moment.",
+      "sub": "Choisissez les pays voulus. Tout le reste est écarté, et vous pourrez changer à tout moment.",
       "regions": "Pays et langues",
       "kinds": "Types de chaîne",
       "more": "Tout afficher ({n})",

@@ -788,6 +788,25 @@
       "allTicked": "All {n} channels ticked. Channels your provider adds later show up by themselves.",
       "someTicked": "{picked} of {total} ticked. Only these stay; channels added later stay hidden until you tick them."
     },
+    "groupCheck": {
+      "open": "Check these channels",
+      "title": "Check channels",
+      "intro": "{n} channels in {m} categories. Each plays muted for a few seconds, one at a time, on your subscription's connection, so this can take a while: roughly {minutes} minutes. You can stop and carry on later, and results are kept until you close the app.",
+      "loading": "Reading the channel lists, {n} of {total}",
+      "loadFailed": "{n} categories could not be read and are skipped.",
+      "retry": "Read them again",
+      "start": "Start checking",
+      "resume": "Resume, {n} left",
+      "allDone": "Every channel has been checked.",
+      "keep": "Keep only the working channels",
+      "row": "{ok} work, {bad} do not, {left} to check",
+      "confirmTitle": "Keep only the working channels?",
+      "confirmBody": "Keeps {kept} working channels and removes {removed}. {dropped} categories with nothing working are taken out. Categories not fully checked are left as they are. A narrowed category is a fixed list: channels your provider adds later stay hidden until you tick them.",
+      "confirm": "Keep working",
+      "cancel": "Cancel",
+      "applied": "Kept the working channels. {n} categories with none were taken out.",
+      "nothing": "Nothing to check: tick some categories first."
+    },
     "check": {
       "start": {
         "one": "Check {n} channel",
@@ -878,7 +897,7 @@
     },
     "watch": {
       "title": "What do you watch?",
-      "sub": "Pick a few. You can change this any time.",
+      "sub": "Pick the countries you want. Everything else is left out, and you can change it any time.",
       "regions": "Countries and languages",
       "kinds": "Kinds of channel",
       "more": "Show all {n}",
