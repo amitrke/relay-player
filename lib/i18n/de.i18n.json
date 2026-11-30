@@ -33,6 +33,27 @@
       "title": "Als Nächstes",
       "playingIn": "Wiedergabe in {seconds} s",
       "playNow": "Jetzt abspielen"
+    },
+    "stats": {
+      "title": "Wiedergabe-Infos",
+      "show": "Wiedergabe-Infos zeigen",
+      "hide": "Wiedergabe-Infos ausblenden",
+      "waiting": "Warte auf den Player…",
+      "video": "Video",
+      "audio": "Audio",
+      "container": "Container",
+      "decoder": "Decoder",
+      "software": "Software",
+      "hardware": "{name}, Hardware",
+      "output": "Ausgabe",
+      "buffer": "Puffer",
+      "network": "Netzwerk",
+      "dropped": "Verworfene Bilder",
+      "droppedValue": "{output} bei der Ausgabe, {decoder} beim Decodieren",
+      "channels": {
+        "one": "{n} Kanal",
+        "other": "{n} Kanäle"
+      }
     }
   },
   "languages(map)": {
@@ -238,6 +259,7 @@
       "numbered": "Kategorie {n}",
       "other": "Sonstige"
     },
+    "nowUntil": "{title} · bis {time}",
     "noPanel": "Noch kein IPTV-Abo eingerichtet.",
     "addOne": "Hinzufügen",
     "noCategories": "Noch keine Sender ausgewählt.\nDein Anbieter hat Zehntausende, daher lädt Subnext Player nur die, die du auswählst.",
@@ -275,7 +297,9 @@
       "partsFailed": "{failed} von {parts} Teilen konnten nicht durchsucht werden, daher wurde ein Teil deiner Mediathek nicht angesehen. Der Anbieter begrenzt vielleicht die Anfragen"
     },
     "presetOther": "Andere",
-    "hintOpenRouter": "Modell-IDs stehen unter openrouter.ai/models. Kostenlose enden auf \":free\".",
+    "hintOpenRouter": "Standard ist der kostenlose Router von OpenRouter, der pro Anfrage ein kostenloses Modell wählt. „Modelle laden“ listet den Rest, kostenlose zuerst.",
+    "hintGemini": "Hol dir einen Schlüssel in Google AI Studio und wähle dann mit „Modelle laden“ eines aus. Mit Gemini kann Was läuft selbst bei Google suchen, wenn kein TV-Guide hinzugefügt ist.",
+    "hintNvidia": "Hol dir einen Schlüssel auf build.nvidia.com. Standard ist ein kostenloses Nemotron-Modell; „Modelle laden“ listet den Rest. Kostenlose gehostete Modelle haben Nutzungsgrenzen und antworten manchmal langsam.",
     "hintOllama": "Verwende die Adresse deines Computers in diesem Netzwerk, zum Beispiel http://192.168.1.20:11434/v1. Nichts verlässt dein Netzwerk.",
     "hintCustom": "Jeder Dienst, der das Chat-Format von OpenAI spricht.",
     "feature": {
@@ -284,7 +308,9 @@
       "naturalSearchTiming": "Eine große Mediathek wird in mehreren Anfragen mit je einigen hundert Titeln gesendet, eine Suche stellt also mehr als eine.",
       "recommendations": "Empfehlungen",
       "recommendationsSends": "Die Filme, die du zuletzt gesehen hast, sowie Titel und Jahre dessen, was du in deiner Mediathek noch nicht gesehen hast.",
-      "recommendationsTiming": "Vorschläge werden kurz nach dem Öffnen der App im Hintergrund vorbereitet, aber nur, wenn sich geändert hat, was du gesehen hast, oder sie älter als einen Tag sind, also nicht bei jedem Start."
+      "recommendationsTiming": "Vorschläge werden kurz nach dem Öffnen der App im Hintergrund vorbereitet, aber nur, wenn sich geändert hat, was du gesehen hast, oder sie älter als einen Tag sind, also nicht bei jedem Start.",
+      "whatsOn": "Was läuft",
+      "whatsOnSends": "Die Namen der Sender in deinem TV-Guide und deiner eigenen Sender, die dazu passen könnten, damit gewählt werden kann, welche von deinen sie ausstrahlen. Mit Gemini und ohne Guide auch dein Suchtext, den Google durchsucht. Sonst nichts über deine Sender oder Quellen."
     },
     "errors": {
       "ranOutThinking": "Dem Modell ist beim Nachdenken der Platz für die Antwort ausgegangen, und es hat nie geantwortet. Ein Modell, das nicht erst „nachdenkt“, funktioniert besser.",
@@ -304,7 +330,8 @@
       "searchOff": "Die Suche in natürlicher Sprache ist für diesen Anbieter ausgeschaltet.",
       "searchFailed": "Die Suche ist fehlgeschlagen.",
       "noSignal": "Schau zuerst einen Film, damit es etwas gibt, worauf Vorschläge aufbauen können.",
-      "noPicks": "Das Modell hat diesmal nichts ausgewählt."
+      "noPicks": "Das Modell hat diesmal nichts ausgewählt.",
+      "alreadyAdded": "Dieser Anbieter mit diesem Modell ist schon eingerichtet."
     },
     "consentTitle": "Daten an {provider} senden?",
     "consentBody": "{feature} sendet Folgendes an {provider}: {sends}",
@@ -342,6 +369,65 @@
     "backToResults": "Zurück zu den Ergebnissen",
     "askAi": "KI fragen",
     "becauseYouWatched": "Weil du gesehen hast: "
+  },
+  "whatsOn": {
+    "chip": "Was läuft",
+    "searching": "Wird gesucht…",
+    "nothingFound": "Zu \"{query}\" wurde nichts gefunden.",
+    "noTimes": "Zu „{query}“ gab es Seiten, aber keine nannte Zeit und Sender für eine kommende Ausstrahlung.",
+    "why": {
+      "unreadable": "Die Antwort der KI war nicht lesbar.",
+      "noneListed": "Die KI fand auf diesen Seiten keine kommende Ausstrahlung mit Zeit und Sender.",
+      "dropped": "Die KI nannte {n}, und die Prüfungen ließen sie weg: {reasons}.",
+      "missing": "{n} ohne Sender",
+      "noZone": "{n} ohne Zeitzone",
+      "badTime": "{n} mit unmöglicher Zeit",
+      "noSource": "{n} nicht von einer gefundenen Seite",
+      "over": "{n} schon vorbei oder lange begonnen",
+      "tooFar": "{n} mehr als einen Monat entfernt"
+    },
+    "lookedUp": "Online gefunden um {time}. Die Zeiten stammen von den verlinkten Seiten; prüfe sie, bevor du dich darauf verlässt.",
+    "checkLocal": "Das ist die landesweite Zeit. Dein lokaler Sender zeigt es vielleicht zu einer anderen Zeit, schau ins lokale Programm.",
+    "foundOn": "Gefunden auf {site}",
+    "onYourChannels": "AUF DEINEN SENDERN",
+    "noBrowser": "Für diese Seite konnte kein Browser geöffnet werden.",
+    "groundedBy": "Mit Google gesucht",
+    "startedAgo": "hat vor {n} Min. begonnen",
+    "mayBeOver": "hat vor {n} Min. begonnen, vielleicht vorbei",
+    "inMinutes": "in {n} Min.",
+    "inHours": "in {n} Std.",
+    "inDays": {
+      "one": "in {n} Tag",
+      "other": "in {n} Tagen"
+    },
+    "errors": {
+      "notSetUp": "Was läuft braucht eine TV-Guide-Adresse oder Google Gemini als KI-Anbieter unter Einstellungen, KI-Funktionen.",
+      "notAllowed": "Was läuft ist unter Einstellungen, KI-Funktionen ausgeschaltet."
+    },
+    "guide": {
+      "title": "TV-Guide für Was läuft",
+      "intro": "Was läuft liest kommende Sendungen aus einem XMLTV-Guide, den du hinzufügst (eine .xml- oder .xml.gz-Adresse). Die App liefert keinen mit. Die Zeiten stammen aus dem Guide, die Suche läuft auf diesem Gerät.",
+      "addressLabel": "Guide-Adresse",
+      "size": "Ein landesweiter Guide kann zig Megabyte groß sein. Er wird hier geladen und alle paar Stunden aktualisiert, also nutze WLAN.",
+      "add": "Prüfen und hinzufügen",
+      "checking": "Wird geprüft…",
+      "remove": "Entfernen",
+      "credit": "Aus deinem TV-Guide",
+      "fromYourGuide": "Aus deinem TV-Guide",
+      "lookedUp": "Um {time} aus deinem TV-Guide gelesen. Guides ändern sich; prüfe eine Zeit, bevor du dich darauf verlässt.",
+      "onYourChannelsAi": "AUF DEINEN SENDERN (VON KI GEWÄHLT)",
+      "errors": {
+        "badAddress": "Das ist keine Webadresse.",
+        "alreadyAdded": "Dieser Guide ist schon hinzugefügt.",
+        "tooMany": "Du kannst höchstens {n} Guides hinzufügen.",
+        "unreachable": "Diese Adresse ist nicht erreichbar. Prüfe sie und deine Verbindung.",
+        "status": "Die Adresse hat mit einem Fehler geantwortet (HTTP {status}).",
+        "notAGuide": "Diese Adresse sieht nicht nach einem XMLTV-Guide aus."
+      }
+    },
+    "chooseChannel": "Auf welchem Sender öffnen?",
+    "noChannelOfYours": "Keiner deiner Sender zeigt das. Prüfe, ob die Kategorie dieses Senders in Live-TV ausgewählt ist.",
+    "stillMatching": "Wird noch mit deinen Sendern abgeglichen…"
   },
   "settings": {
     "about": {
@@ -410,12 +496,19 @@
       "keySaved": "Schlüssel gespeichert",
       "remove": "Anbieter entfernen",
       "maySend": "Was gesendet werden darf",
-      "localNoConsent": "Dieser Anbieter ist in deinem eigenen Netzwerk, also erreicht nichts Dritte, und es ist keine Einwilligung nötig.",
+      "localNoConsent": "Dieser Anbieter liegt in deinem eigenen Netzwerk, daher erreicht nichts Dritte und es ist keine Einwilligung nötig.",
       "sendsTo": "Sendet an {provider}: {sends}",
       "allowedOn": "Erlaubt am {date}",
       "notAllowed": "Noch nicht erlaubt. Du wirst beim ersten Mal gefragt.",
       "switchOff": "Ausschalten",
-      "allow": "Erlauben"
+      "allow": "Erlauben",
+      "addAi": "KI-Anbieter hinzufügen",
+      "order": "Sie werden in dieser Reihenfolge versucht. Antwortet einer nicht, wird der nächste genutzt.",
+      "modelHint": "Modell wählen oder ID eingeben",
+      "loadModels": "Modelle dieses Anbieters laden",
+      "loadingModels": "Wird geladen…",
+      "modelsLoaded": "{n} Modelle geladen.",
+      "modelsNone": "Dieser Anbieter hat keine Modelle aufgelistet."
     },
     "appearance": {
       "palette": {
@@ -649,16 +742,17 @@
     "picker": {
       "patternNone": "Dieses Muster hat nichts gefunden.",
       "title": "Kategorien: {catalogue}",
-      "save": "Speichern",
+      "done": "Fertig",
       "noMatch": "Nichts passt zu „{query}“.",
       "noneChosen": "Noch nichts ausgewählt.",
       "search": "Alle Kategorien durchsuchen",
+      "searchChannels": "Sendernamen suchen",
       "chosen": "Ausgewählt {n}",
       "hideWords": "Wörter ausblenden",
       "hideCount": "Ausgeblendet {n}",
       "pattern": "Muster",
-      "untickedOne": "„{name}“ wurde abgewählt, weil „{word}“ es ausblendet. Speichern, um das zu behalten.",
-      "untickedMany": "{n} ausgewählte Kategorien, die „{word}“ ausblendet, wurden abgewählt. Speichern, um das zu behalten.",
+      "untickedOne": "„{name}“ abgewählt, weil „{word}“ es ausblendet.",
+      "untickedMany": "{n} gewählte Kategorien abgewählt, die „{word}“ ausblendet.",
       "showingHidden": "Angezeigt werden die Kategorien, die deine ausgeblendeten Wörter auslassen.",
       "hiddenCount": "{n} durch deine Wörter ausgeblendet.",
       "hideAgain": "Wieder ausblenden",
@@ -678,7 +772,10 @@
         "one": "{n} Kategorie",
         "other": "{n} Kategorien"
       },
-      "channels": "Sender"
+      "channels": "Sender",
+      "scopeCategories": "Kategorien",
+      "scopeChannels": "Sender",
+      "fetchingChannels": "Alle Sender deines Abos werden geladen, damit sie durchsucht werden können. Das passiert einmal, solange dieser Bildschirm offen ist, und bei einem großen Abo sind es mehrere Megabyte."
     },
     "channels": {
       "done": "Fertig",
@@ -689,10 +786,48 @@
       "clear": "Abwählen",
       "clearShown": "Angezeigte abwählen",
       "none": "Dein Anbieter listet in dieser Kategorie keine Sender.",
-      "wholeTitle": "Ganze Kategorie · {n} Sender",
-      "wholeSub": "Neue Sender deines Anbieters erscheinen von selbst.",
-      "someTitle": "Nur die angehakten · {picked} von {total}",
-      "someSub": "Später hinzugefügte Sender bleiben verborgen, bis du sie anhakst."
+      "allTicked": "Alle {n} Sender gewählt. Sender, die dein Anbieter später hinzufügt, erscheinen von selbst.",
+      "someTicked": "{picked} von {total} gewählt. Nur diese bleiben; später hinzugefügte Sender bleiben verborgen, bis du sie wählst."
+    },
+    "groupCheck": {
+      "open": "Diese Sender prüfen",
+      "title": "Sender prüfen",
+      "intro": "{n} Sender in {m} Kategorien. Jeder läuft einige Sekunden stumm, einer nach dem anderen, über die Verbindung deines Abos. Das kann dauern: etwa {minutes} Minuten. Du kannst anhalten und später weitermachen; die Ergebnisse bleiben, bis du die App schließt.",
+      "loading": "Senderlisten werden gelesen, {n} von {total}",
+      "loadFailed": "{n} Kategorien konnten nicht gelesen werden und werden übersprungen.",
+      "retry": "Erneut lesen",
+      "start": "Prüfung starten",
+      "resume": "Fortsetzen, noch {n}",
+      "allDone": "Alle Sender wurden geprüft.",
+      "keep": "Nur funktionierende Sender behalten",
+      "row": "{ok} funktionieren, {bad} nicht, {left} offen",
+      "confirmTitle": "Nur funktionierende Sender behalten?",
+      "confirmBody": "Behält {kept} funktionierende Sender und entfernt {removed}. {dropped} Kategorien ohne funktionierende Sender werden entfernt. Nicht vollständig geprüfte Kategorien bleiben, wie sie sind. Eine eingeschränkte Kategorie ist eine feste Liste: Sender, die dein Anbieter später hinzufügt, bleiben verborgen, bis du sie ankreuzt.",
+      "confirm": "Funktionierende behalten",
+      "cancel": "Abbrechen",
+      "applied": "Funktionierende Sender behalten. {n} Kategorien ohne welche wurden entfernt.",
+      "nothing": "Nichts zu prüfen: Wähle zuerst Kategorien aus."
+    },
+    "check": {
+      "start": {
+        "one": "{n} Sender prüfen",
+        "other": "{n} Sender prüfen"
+      },
+      "stop": "Prüfung beenden",
+      "progress": "Prüfe {n} von {total}",
+      "note": "Jeder Sender läuft ein paar Sekunden stumm, einer nach dem anderen, über die Verbindung deines Abos.",
+      "keepWorking": {
+        "one": "Den {n} behalten, der geht",
+        "other": "Die {n} behalten, die gehen"
+      },
+      "works": "Geht · {seconds} s",
+      "noPicture": "Kein Bild",
+      "failed": "Fehler",
+      "ended": "Abgebrochen",
+      "showAll": "Alle",
+      "showWorking": "Gehen",
+      "showFailed": "Gehen nicht",
+      "play": "{name} abspielen"
     },
     "hidden": {
       "title": "Wörter ausblenden",
@@ -763,7 +898,7 @@
     },
     "watch": {
       "title": "Was schaust du?",
-      "sub": "Wähle ein paar aus. Du kannst das jederzeit ändern.",
+      "sub": "Wähle die Länder, die du willst. Alles andere bleibt draußen, und du kannst es jederzeit ändern.",
       "regions": "Länder und Sprachen",
       "kinds": "Arten von Sendern",
       "more": "Alle {n} anzeigen",
@@ -802,8 +937,7 @@
       "neverShowNone": "Nichts ausgeblendet",
       "edit": "Bearbeiten",
       "later": "Du kannst das alles später unter Einstellungen, Erweiterte Quellen ändern.",
-      "open": "Live-TV öffnen",
-      "link": "Was du siehst"
+      "open": "Live-TV öffnen"
     }
   },
   "transfer": {
@@ -886,7 +1020,7 @@
       "tmdb": "TMDB-Schlüssel",
       "tmdbSub": "Dein eigener Schlüssel für die Filter nach Genre, Bewertung und Sprache.",
       "ai": "KI-Anbieter",
-      "aiSub": "Der Anbieter, sein Modell und dein Schlüssel.",
+      "aiSub": "Die KI-Anbieter, die du hinzugefügt hast, mit Modellen und Schlüsseln, in der Reihenfolge, in der sie versucht werden.",
       "settings": {
         "one": "{n} Einstellung",
         "other": "{n} Einstellungen"
@@ -903,6 +1037,12 @@
       "newer": "Dieses Paket stammt aus einer neueren Version der App. Aktualisiere dieses Gerät und versuch es erneut.",
       "trackers": "Wiedergabe-Tracking",
       "trackersSub": "Deine Anmeldungen bei Trakt, Simkl, AniList und MyAnimeList. Sie hier anzunehmen heißt zuzustimmen, dass auch auf diesem Gerät Gesehenes gesendet wird.",
+      "guides": "TV-Guides",
+      "guidesSub": "Die Guide-Adressen, die du für „Was läuft“ hinzugefügt hast. Eine Adresse kann einen Login enthalten, deshalb geht sie nur an ein Gerät, das du freigibst.",
+      "guideCount": {
+        "one": "{n} Guide",
+        "other": "{n} Guides"
+      },
       "services": {
         "one": "{n} Dienst",
         "other": "{n} Dienste"

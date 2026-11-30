@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../core/theme/relay_theme.dart';
 import '../../data/ai/ai_provider.dart';
+import '../../data/ai/fallback_client.dart';
 import '../../data/ai/natural_search.dart';
 import '../../data/ai/text_client.dart';
 import '../../domain/models/catalog_item.dart';
@@ -17,6 +19,8 @@ import '../../i18n/strings.g.dart';
 const _kProvider = 'ai.provider';
 const _kConsent = 'ai.consent';
 const _kKey = 'ai.key';
+const _kBackups = 'ai.backups';
+String _backupKeyName(int i) => 'ai.backupKey.$i';
 
 /// A configured provider with its key joined back in.
 class AiSetup {
@@ -117,9 +121,167 @@ class AiSetupController extends AsyncNotifier<AiSetup?> {
     await ref.read(aiConsentProvider.notifier).clear();
     // The picks were made by this provider and mean nothing without it.
     await ref.read(appSettingsStoreProvider).setString('ai.recs', '');
+    // Backups only mean something behind a main provider, and the consent
+    // just cleared covered them too.
+    await ref.read(aiBackupsProvider.notifier).clear();
     state = const AsyncData(null);
   }
 }
+
+/// The providers after the first, tried in order when the one before does
+/// not answer. The person sees one list ("AI providers", any number, the order
+/// they were added); the first is [aiSetupProvider] and the rest are here,
+/// which is only how it is stored: [add] and [removeProvider] treat them as
+/// one list.
+///
+/// §9 describes several configured providers; until 2026-11-29 only one could
+/// be set. Free and rate-limited models fail often enough that a lookup should
+/// try the next one before it gives up (fallback_client.dart). Each one is
+/// tried with a one-word request before it is saved, like the main provider,
+/// and keeps its key in secure storage under its position. They travel in
+/// §17's bundle with the main provider, in order (changed 2026-11-29: they were
+/// left out at first, which left a device that received the settings with no
+/// fallback until the others were typed in again).
+final aiBackupsProvider =
+    AsyncNotifierProvider<AiBackupsController, List<AiSetup>>(
+      AiBackupsController.new,
+    );
+
+class AiBackupsController extends AsyncNotifier<List<AiSetup>> {
+  static const _storage = FlutterSecureStorage();
+
+  @override
+  Future<List<AiSetup>> build() async {
+    final raw = ref.read(appSettingsStoreProvider).getString(_kBackups);
+    if (raw == null || raw.isEmpty) return const [];
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(raw);
+    } on FormatException {
+      return const [];
+    }
+    if (decoded is! List) return const [];
+    final out = <AiSetup>[];
+    for (final (i, item) in decoded.indexed) {
+      if (item is! Map) continue;
+      final config = AiProviderConfig.fromJson({
+        for (final e in item.entries)
+          if (e.key is String && e.value is String)
+            e.key as String: e.value as String,
+      });
+      if (config == null) continue;
+      final key = await _storage.read(key: _backupKeyName(i));
+      out.add(AiSetup(config, key == null || key.isEmpty ? null : key));
+    }
+    return out;
+  }
+
+  /// Tries [config] and adds it after the others; the first one added becomes
+  /// the main provider. Throws [AiException] with a message fit to show,
+  /// including when the same provider and model is already in the list, which
+  /// would only ask the same thing twice.
+  Future<void> add(AiProviderConfig config, String? key) async {
+    final trimmedKey = key?.trim();
+    final current = state.value ?? const <AiSetup>[];
+    final main = await ref.read(aiSetupProvider.future);
+    if (main == null) {
+      await ref.read(aiSetupProvider.notifier).save(config, key);
+      return;
+    }
+    if (config.baseUrl.isEmpty || config.model.isEmpty) {
+      throw AiException(tr.ai.errors.fillIn);
+    }
+    if (!config.isLocal && (trimmedKey == null || trimmedKey.isEmpty)) {
+      throw AiException(tr.ai.errors.needsKey);
+    }
+    final same = [main, ...current].any(
+      (s) =>
+          s.config.baseUrl == config.baseUrl && s.config.model == config.model,
+    );
+    if (same) throw AiException(tr.ai.errors.alreadyAdded);
+
+    await OpenAiCompatibleClient(
+      baseUrl: config.baseUrl,
+      model: config.model,
+      apiKey: trimmedKey,
+      extraBody: config.requestExtras,
+    ).complete(
+      system: 'Reply with the single word OK.',
+      user: 'ping',
+      maxTokens: 8,
+    );
+    await _write([
+      ...current,
+      AiSetup(
+        config,
+        trimmedKey == null || trimmedKey.isEmpty ? null : trimmedKey,
+      ),
+    ]);
+  }
+
+  /// Removes the provider at [index] of the whole list (0 is the main one).
+  /// Removing the main one promotes the next, so the person's list stays a
+  /// list; removing the last one leaves none, and with it the consents given
+  /// (§9.3), as before.
+  Future<void> removeProvider(int index) async {
+    final backups = [...?state.value];
+    if (index == 0) {
+      final main = ref.read(aiSetupProvider).value;
+      if (backups.isEmpty) {
+        await ref.read(aiSetupProvider.notifier).remove();
+        return;
+      }
+      final next = backups.removeAt(0);
+      await ref.read(aiSetupProvider.notifier).restore(next.config, next.apiKey);
+      await _write(backups);
+      if (main != null) {
+        await ref.read(aiConsentProvider.notifier).forget(main.config);
+      }
+      return;
+    }
+    if (index < 0 || index > backups.length) return;
+    final removed = backups.removeAt(index - 1);
+    await _write(backups);
+    await ref.read(aiConsentProvider.notifier).forget(removed.config);
+  }
+
+  Future<void> clear() => _write(const []);
+
+  /// Replaces the providers after the first with ones that arrived from another
+  /// device (§17), untried like [AiSetupController.restore] and with no consent.
+  Future<void> restoreAll(List<AiSetup> next) => _write(next);
+
+  /// Rewrites the list and every key by position, so a removal in the middle
+  /// leaves no key under a stale number.
+  Future<void> _write(List<AiSetup> next) async {
+    final previous = state.value?.length ?? 0;
+    await ref
+        .read(appSettingsStoreProvider)
+        .setString(
+          _kBackups,
+          jsonEncode([for (final s in next) s.config.toJson()]),
+        );
+    for (var i = 0; i < next.length; i++) {
+      final k = next[i].apiKey;
+      if (k == null) {
+        await _storage.delete(key: _backupKeyName(i));
+      } else {
+        await _storage.write(key: _backupKeyName(i), value: k);
+      }
+    }
+    for (var i = next.length; i < previous; i++) {
+      await _storage.delete(key: _backupKeyName(i));
+    }
+    state = AsyncData(next);
+  }
+}
+
+/// Every provider that may be asked, main first.
+final aiChainProvider = Provider<List<AiSetup>>((ref) {
+  final main = ref.watch(aiSetupProvider).value;
+  if (main == null) return const [];
+  return [main, ...?ref.watch(aiBackupsProvider).value];
+});
 
 final aiClientProvider = Provider<TextGenerationClient?>((ref) {
   final setup = ref.watch(aiSetupProvider).value;
@@ -131,6 +293,41 @@ final aiClientProvider = Provider<TextGenerationClient?>((ref) {
     extraBody: setup.config.requestExtras,
   );
 });
+
+/// The client for [feature]: the main provider, then each backup the person
+/// has allowed that feature to send to, tried in that order
+/// (fallback_client.dart).
+///
+/// With no backup this is exactly [aiClientProvider], so a test that
+/// overrides that still holds. A backup without consent is skipped, not asked
+/// about here: consent is the dialog's job ([ensureAiConsent] grants every
+/// provider in the chain at once, naming them all).
+final aiFeatureClientProvider =
+    Provider.family<TextGenerationClient?, AiFeature>((ref, feature) {
+      final main = ref.watch(aiClientProvider);
+      if (main == null) return null;
+      final chain = ref.watch(aiChainProvider);
+      ref.watch(aiConsentProvider);
+      final consent = ref.read(aiConsentProvider.notifier);
+      final backups = [
+        for (final s in chain.skip(1))
+          if (consent.allows(feature, s.config)) s,
+      ];
+      if (backups.isEmpty) return main;
+      return FallbackTextClient([
+        FallbackLink(chain.first.config.displayName, main),
+        for (final s in backups)
+          FallbackLink(
+            s.config.displayName,
+            OpenAiCompatibleClient(
+              baseUrl: s.config.baseUrl,
+              model: s.config.model,
+              apiKey: s.apiKey,
+              extraBody: s.config.requestExtras,
+            ),
+          ),
+      ]);
+    });
 
 /// Which feature has been allowed to send which kind of data to which provider
 /// (section 9.3, `AiConsentRecord`): one grant per feature and provider, so
@@ -167,6 +364,14 @@ class AiConsentController extends Notifier<Map<String, String>> {
 
   Future<void> clear() => _write(const {});
 
+  /// Drops every grant for [config]'s host, for a provider that was removed:
+  /// without this, adding the same provider again later would be allowed
+  /// silently by a consent given for the one removed.
+  Future<void> forget(AiProviderConfig config) => _write({
+    for (final e in state.entries)
+      if (!e.key.endsWith('|${config.host}')) e.key: e.value,
+  });
+
   Future<void> _write(Map<String, String> next) async {
     state = next;
     await ref.read(appSettingsStoreProvider).setStringMap(_kConsent, next);
@@ -186,7 +391,15 @@ Future<bool> ensureAiConsent(
   final config = ref.read(aiSetupProvider).value?.config;
   if (config == null) return false;
   final consent = ref.read(aiConsentProvider.notifier);
-  if (consent.allows(feature, config)) return true;
+  // Backups are asked for in the same dialog, by name, so the person agrees
+  // to every provider their data may reach, not only the first.
+  final everyone = [
+    config,
+    for (final s in ref.read(aiBackupsProvider).value ?? const <AiSetup>[])
+      s.config,
+  ];
+  if (everyone.every((c) => consent.allows(feature, c))) return true;
+  final names = everyone.map((c) => c.displayName).join(', ');
 
   final t = RelayTheme.of(context);
   final allow = await showDialog<bool>(
@@ -195,7 +408,7 @@ Future<bool> ensureAiConsent(
       backgroundColor: t.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       title: Text(
-        tr.ai.consentTitle(provider: config.displayName),
+        tr.ai.consentTitle(provider: names),
         style: TextStyle(
           color: t.ink,
           fontSize: 18,
@@ -206,7 +419,7 @@ Future<bool> ensureAiConsent(
         [
           tr.ai.consentBody(
             feature: feature.label,
-            provider: config.displayName,
+            provider: names,
             sends: feature.dataSent,
           ),
           ?feature.timing,
@@ -233,7 +446,9 @@ Future<bool> ensureAiConsent(
     ),
   );
   if (allow != true) return false;
-  await consent.grant(feature, config);
+  for (final c in everyone) {
+    if (!consent.allows(feature, c)) await consent.grant(feature, c);
+  }
   return true;
 }
 
@@ -332,7 +547,9 @@ final aiSearchProvider = StreamProvider.autoDispose
       retry: (_, _) => null,
       (ref, query) {
         final setup = ref.watch(aiSetupProvider).value;
-        final client = ref.watch(aiClientProvider);
+        final client = ref.watch(
+          aiFeatureClientProvider(AiFeature.naturalSearch),
+        );
         if (setup == null || client == null) {
           throw AiException(tr.ai.errors.notSetUp);
         }

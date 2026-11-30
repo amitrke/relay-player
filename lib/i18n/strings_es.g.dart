@@ -87,6 +87,7 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$liveTv$es liveTv = _Translations$liveTv$es._(_root);
 	@override late final _Translations$ai$es ai = _Translations$ai$es._(_root);
 	@override late final _Translations$search$es search = _Translations$search$es._(_root);
+	@override late final _Translations$whatsOn$es whatsOn = _Translations$whatsOn$es._(_root);
 	@override late final _Translations$settings$es settings = _Translations$settings$es._(_root);
 	@override late final _Translations$onboarding$es onboarding = _Translations$onboarding$es._(_root);
 	@override late final _Translations$addSource$es addSource = _Translations$addSource$es._(_root);
@@ -146,6 +147,7 @@ class _Translations$player$es extends Translations$player$en {
 	@override String get off => 'Desactivados';
 	@override String trackNumber({required Object n}) => 'Pista ${n}';
 	@override late final _Translations$player$upNext$es upNext = _Translations$player$upNext$es._(_root);
+	@override late final _Translations$player$stats$es stats = _Translations$player$stats$es._(_root);
 }
 
 // Path: subtitleSize
@@ -302,6 +304,7 @@ class _Translations$liveTv$es extends Translations$liveTv$en {
 
 	// Translations
 	@override late final _Translations$liveTv$group$es group = _Translations$liveTv$group$es._(_root);
+	@override String nowUntil({required Object title, required Object time}) => '${title} · hasta las ${time}';
 	@override String get noPanel => 'Aún no hay ninguna suscripción de IPTV.';
 	@override String get addOne => 'Añadir uno';
 	@override String get noCategories => 'Aún no has elegido canales.\nTu proveedor tiene decenas de miles, así que Subnext Player solo carga los que eliges.';
@@ -327,7 +330,9 @@ class _Translations$ai$es extends Translations$ai$en {
 	@override late final _Translations$ai$picks$es picks = _Translations$ai$picks$es._(_root);
 	@override late final _Translations$ai$search$es search = _Translations$ai$search$es._(_root);
 	@override String get presetOther => 'Otro';
-	@override String get hintOpenRouter => 'Los identificadores de modelo están en openrouter.ai/models. Los gratuitos terminan en ":free".';
+	@override String get hintOpenRouter => 'Por defecto se usa el enrutador gratuito de OpenRouter, que elige un modelo gratuito en cada petición. Cargar modelos lista el resto, los gratuitos primero.';
+	@override String get hintGemini => 'Consigue una clave en Google AI Studio y luego usa Cargar modelos para elegir uno. Con Gemini, Qué dan puede buscar en Google si no se añade una guía de TV.';
+	@override String get hintNvidia => 'Consigue una clave en build.nvidia.com. Por defecto hay un modelo Nemotron gratuito; Cargar modelos lista el resto. Los modelos alojados gratuitos tienen límites de uso y pueden tardar en responder.';
 	@override String get hintOllama => 'Usa la dirección de tu ordenador en esta red, por ejemplo http://192.168.1.20:11434/v1. Nada sale de tu red.';
 	@override String get hintCustom => 'Cualquier servicio que use el formato de chat de OpenAI.';
 	@override late final _Translations$ai$feature$es feature = _Translations$ai$feature$es._(_root);
@@ -354,6 +359,39 @@ class _Translations$search$es extends Translations$search$en {
 	@override String get backToResults => 'Volver a los resultados';
 	@override String get askAi => 'Preguntar a la IA';
 	@override String get becauseYouWatched => 'Porque viste ';
+}
+
+// Path: whatsOn
+class _Translations$whatsOn$es extends Translations$whatsOn$en {
+	_Translations$whatsOn$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get chip => 'Qué dan';
+	@override String get searching => 'Buscando…';
+	@override String nothingFound({required Object query}) => 'No apareció nada para "${query}".';
+	@override String noTimes({required Object query}) => 'Aparecieron páginas para "${query}", pero ninguna daba una hora y una cadena para una emisión próxima.';
+	@override late final _Translations$whatsOn$why$es why = _Translations$whatsOn$why$es._(_root);
+	@override String lookedUp({required Object time}) => 'Encontrado en línea a las ${time}. Las horas vienen de las páginas enlazadas; compruébalas antes de fiarte.';
+	@override String get checkLocal => 'Es la hora nacional. Tu emisora local puede emitirlo a otra hora, así que consulta la programación local.';
+	@override String foundOn({required Object site}) => 'Encontrado en ${site}';
+	@override String get onYourChannels => 'EN TUS CANALES';
+	@override String get noBrowser => 'No se pudo abrir un navegador para esa página.';
+	@override String get groundedBy => 'Buscado con Google';
+	@override String startedAgo({required Object n}) => 'empezó hace ${n} min';
+	@override String mayBeOver({required Object n}) => 'empezó hace ${n} min, puede que haya terminado';
+	@override String inMinutes({required Object n}) => 'en ${n} min';
+	@override String inHours({required Object n}) => 'en ${n} h';
+	@override String inDays({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: 'en ${n} día',
+		other: 'en ${n} días',
+	);
+	@override late final _Translations$whatsOn$errors$es errors = _Translations$whatsOn$errors$es._(_root);
+	@override late final _Translations$whatsOn$guide$es guide = _Translations$whatsOn$guide$es._(_root);
+	@override String get chooseChannel => '¿En qué canal abrirlo?';
+	@override String get noChannelOfYours => 'Ninguno de tus canales lo emite. Comprueba que la categoría de ese canal esté seleccionada en TV en directo.';
+	@override String get stillMatching => 'Aún se está relacionando con tus canales…';
 }
 
 // Path: settings
@@ -526,6 +564,8 @@ class _Translations$xtream$es extends Translations$xtream$en {
 	@override late final _Translations$xtream$addLine$es addLine = _Translations$xtream$addLine$es._(_root);
 	@override late final _Translations$xtream$picker$es picker = _Translations$xtream$picker$es._(_root);
 	@override late final _Translations$xtream$channels$es channels = _Translations$xtream$channels$es._(_root);
+	@override late final _Translations$xtream$groupCheck$es groupCheck = _Translations$xtream$groupCheck$es._(_root);
+	@override late final _Translations$xtream$check$es check = _Translations$xtream$check$es._(_root);
 	@override late final _Translations$xtream$hidden$es hidden = _Translations$xtream$hidden$es._(_root);
 	@override late final _Translations$xtream$setup$es setup = _Translations$xtream$setup$es._(_root);
 	@override late final _Translations$xtream$connected$es connected = _Translations$xtream$connected$es._(_root);
@@ -742,6 +782,34 @@ class _Translations$player$upNext$es extends Translations$player$upNext$en {
 	@override String get playNow => 'Reproducir ahora';
 }
 
+// Path: player.stats
+class _Translations$player$stats$es extends Translations$player$stats$en {
+	_Translations$player$stats$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Información de reproducción';
+	@override String get show => 'Mostrar información de reproducción';
+	@override String get hide => 'Ocultar información de reproducción';
+	@override String get waiting => 'Esperando al reproductor…';
+	@override String get video => 'Vídeo';
+	@override String get audio => 'Audio';
+	@override String get container => 'Contenedor';
+	@override String get decoder => 'Decodificador';
+	@override String get software => 'Software';
+	@override String hardware({required Object name}) => '${name}, hardware';
+	@override String get output => 'Salida';
+	@override String get buffer => 'Búfer';
+	@override String get network => 'Red';
+	@override String get dropped => 'Fotogramas perdidos';
+	@override String droppedValue({required Object output, required Object decoder}) => '${output} en la salida, ${decoder} al decodificar';
+	@override String channels({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: '${n} canal',
+		other: '${n} canales',
+	);
+}
+
 // Path: downloads.errors
 class _Translations$downloads$errors$es extends Translations$downloads$errors$en {
 	_Translations$downloads$errors$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -930,6 +998,8 @@ class _Translations$ai$feature$es extends Translations$ai$feature$en {
 	@override String get recommendations => 'Recomendaciones';
 	@override String get recommendationsSends => 'Las películas que has visto recientemente, y los títulos y años de lo que aún no has visto en tu biblioteca.';
 	@override String get recommendationsTiming => 'Las sugerencias se preparan en segundo plano poco después de abrir la app, pero solo cuando ha cambiado lo que has visto o tienen más de un día, así que no hay una solicitud en cada inicio.';
+	@override String get whatsOn => 'Qué dan';
+	@override String get whatsOnSends => 'Los nombres de los canales de tu guía de TV y de tus propios canales que podrían coincidir, para elegir cuáles de los tuyos los emiten. Con Gemini y sin guía añadida, también tu texto de búsqueda, que Google busca. Nada más sobre tus canales o fuentes.';
 }
 
 // Path: ai.errors
@@ -957,6 +1027,7 @@ class _Translations$ai$errors$es extends Translations$ai$errors$en {
 	@override String get searchFailed => 'La búsqueda falló.';
 	@override String get noSignal => 'Mira antes una película, para que haya algo en lo que basar las sugerencias.';
 	@override String get noPicks => 'Esta vez el modelo no eligió nada.';
+	@override String get alreadyAdded => 'Ese proveedor y modelo ya están configurados.';
 }
 
 // Path: search.filters
@@ -986,6 +1057,56 @@ class _Translations$search$filters$es extends Translations$search$filters$en {
 	@override String get clearAll => 'Borrar filtros';
 	@override String chip({required Object label, required Object value}) => '${label}: ${value}';
 	@override String get any => 'Cualquiera';
+}
+
+// Path: whatsOn.why
+class _Translations$whatsOn$why$es extends Translations$whatsOn$why$en {
+	_Translations$whatsOn$why$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get unreadable => 'No se pudo leer la respuesta de la IA.';
+	@override String get noneListed => 'La IA no encontró en esas páginas ninguna emisión próxima con hora y cadena.';
+	@override String dropped({required Object n, required Object reasons}) => 'La IA dio ${n}, y las comprobaciones las dejaron fuera: ${reasons}.';
+	@override String missing({required Object n}) => '${n} sin cadena';
+	@override String noZone({required Object n}) => '${n} sin zona horaria';
+	@override String badTime({required Object n}) => '${n} con una hora imposible';
+	@override String noSource({required Object n}) => '${n} no salían de una página encontrada';
+	@override String over({required Object n}) => '${n} ya terminadas o empezadas hace mucho';
+	@override String tooFar({required Object n}) => '${n} a más de un mes';
+}
+
+// Path: whatsOn.errors
+class _Translations$whatsOn$errors$es extends Translations$whatsOn$errors$en {
+	_Translations$whatsOn$errors$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get notSetUp => 'Qué dan necesita la dirección de una guía de TV, o Google Gemini como proveedor de IA, en Ajustes, Funciones de IA.';
+	@override String get notAllowed => 'Qué dan está desactivado en Ajustes, Funciones de IA.';
+}
+
+// Path: whatsOn.guide
+class _Translations$whatsOn$guide$es extends Translations$whatsOn$guide$en {
+	_Translations$whatsOn$guide$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Guía de TV para Qué dan';
+	@override String get intro => 'Qué dan lee las próximas emisiones de una guía XMLTV que añadas (una dirección .xml o .xml.gz). La app no incluye ninguna. Las horas vienen de la guía y la búsqueda se hace en este dispositivo.';
+	@override String get addressLabel => 'Dirección de la guía';
+	@override String get size => 'Una guía nacional puede pesar decenas de megabytes. Se descarga aquí y se actualiza cada pocas horas, así que usa Wi-Fi.';
+	@override String get add => 'Comprobar y añadir';
+	@override String get checking => 'Comprobando…';
+	@override String get remove => 'Quitar';
+	@override String get credit => 'De tu guía de TV';
+	@override String get fromYourGuide => 'De tu guía de TV';
+	@override String lookedUp({required Object time}) => 'Leído de tu guía de TV a las ${time}. Las guías cambian; comprueba una hora antes de fiarte de ella.';
+	@override String get onYourChannelsAi => 'EN TUS CANALES (ELEGIDOS POR IA)';
+	@override late final _Translations$whatsOn$guide$errors$es errors = _Translations$whatsOn$guide$errors$es._(_root);
 }
 
 // Path: settings.about
@@ -1090,6 +1211,13 @@ class _Translations$settings$ai$es extends Translations$settings$ai$en {
 	@override String get notAllowed => 'Aún no está permitido. Se te preguntará la primera vez.';
 	@override String get switchOff => 'Desactivar';
 	@override String get allow => 'Permitir';
+	@override String get addAi => 'Añadir un proveedor de IA';
+	@override String get order => 'Se prueban en este orden. Si uno no responde, se usa el siguiente.';
+	@override String get modelHint => 'Elige un modelo o escribe un id';
+	@override String get loadModels => 'Cargar los modelos de este proveedor';
+	@override String get loadingModels => 'Cargando…';
+	@override String modelsLoaded({required Object n}) => '${n} modelos cargados.';
+	@override String get modelsNone => 'Ese proveedor no listó modelos.';
 }
 
 // Path: settings.appearance
@@ -1290,16 +1418,17 @@ class _Translations$xtream$picker$es extends Translations$xtream$picker$en {
 	// Translations
 	@override String get patternNone => 'Ese patrón no coincidió con nada.';
 	@override String title({required Object catalogue}) => 'Categorías de ${catalogue}';
-	@override String get save => 'Guardar';
+	@override String get done => 'Listo';
 	@override String noMatch({required Object query}) => 'Nada coincide con «${query}».';
 	@override String get noneChosen => 'Aún no has elegido nada.';
 	@override String get search => 'Buscar en todas las categorías';
+	@override String get searchChannels => 'Buscar nombres de canales';
 	@override String chosen({required Object n}) => 'Elegidas ${n}';
 	@override String get hideWords => 'Ocultar palabras';
 	@override String hideCount({required Object n}) => 'Ocultas ${n}';
 	@override String get pattern => 'Patrón';
-	@override String untickedOne({required Object name, required Object word}) => 'Se desmarcó «${name}», que oculta «${word}». Guarda para conservarlo.';
-	@override String untickedMany({required Object n, required Object word}) => 'Se desmarcaron ${n} categorías elegidas que oculta «${word}». Guarda para conservarlo.';
+	@override String untickedOne({required Object name, required Object word}) => 'Se desmarcó "${name}", que "${word}" oculta.';
+	@override String untickedMany({required Object n, required Object word}) => 'Se desmarcaron ${n} categorías elegidas que "${word}" oculta.';
 	@override String get showingHidden => 'Se muestran las categorías que dejan fuera tus palabras ocultas.';
 	@override String hiddenCount({required Object n}) => '${n} ocultas por tus palabras.';
 	@override String get hideAgain => 'Volver a ocultar';
@@ -1320,6 +1449,9 @@ class _Translations$xtream$picker$es extends Translations$xtream$picker$en {
 		other: '${n} categorías',
 	);
 	@override String get channels => 'Canales';
+	@override String get scopeCategories => 'Categorías';
+	@override String get scopeChannels => 'Canales';
+	@override String get fetchingChannels => 'Obteniendo todos los canales de tu suscripción para poder buscarlos. Ocurre una vez mientras esta pantalla está abierta, y en una suscripción grande son varios megabytes.';
 }
 
 // Path: xtream.channels
@@ -1337,10 +1469,62 @@ class _Translations$xtream$channels$es extends Translations$xtream$channels$en {
 	@override String get clear => 'Desmarcar';
 	@override String get clearShown => 'Desmarcar los mostrados';
 	@override String get none => 'Tu proveedor no tiene canales en esta categoría.';
-	@override String wholeTitle({required Object n}) => 'Categoría completa · ${n} canales';
-	@override String get wholeSub => 'Los canales nuevos que añada tu proveedor aparecen solos.';
-	@override String someTitle({required Object picked, required Object total}) => 'Solo los que marque · ${picked} de ${total}';
-	@override String get someSub => 'Los canales añadidos más tarde quedan ocultos hasta que los marques.';
+	@override String allTicked({required Object n}) => 'Los ${n} canales marcados. Los canales que tu proveedor añada después aparecerán solos.';
+	@override String someTicked({required Object picked, required Object total}) => '${picked} de ${total} marcados. Solo se quedan estos; los canales añadidos después siguen ocultos hasta que los marques.';
+}
+
+// Path: xtream.groupCheck
+class _Translations$xtream$groupCheck$es extends Translations$xtream$groupCheck$en {
+	_Translations$xtream$groupCheck$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get open => 'Comprobar estos canales';
+	@override String get title => 'Comprobar canales';
+	@override String intro({required Object n, required Object m, required Object minutes}) => '${n} canales en ${m} categorías. Cada uno se reproduce sin sonido unos segundos, uno a uno, con la conexión de tu suscripción, así que puede tardar: unos ${minutes} minutos. Puedes parar y seguir más tarde, y los resultados se conservan hasta que cierres la app.';
+	@override String loading({required Object n, required Object total}) => 'Leyendo las listas de canales, ${n} de ${total}';
+	@override String loadFailed({required Object n}) => 'No se pudieron leer ${n} categorías y se omiten.';
+	@override String get retry => 'Leerlas de nuevo';
+	@override String get start => 'Empezar a comprobar';
+	@override String resume({required Object n}) => 'Continuar, quedan ${n}';
+	@override String get allDone => 'Se han comprobado todos los canales.';
+	@override String get keep => 'Conservar solo los canales que funcionan';
+	@override String row({required Object ok, required Object bad, required Object left}) => '${ok} funcionan, ${bad} no, ${left} por comprobar';
+	@override String get confirmTitle => '¿Conservar solo los canales que funcionan?';
+	@override String confirmBody({required Object kept, required Object removed, required Object dropped}) => 'Conserva ${kept} canales que funcionan y quita ${removed}. Se quitan ${dropped} categorías sin ninguno que funcione. Las categorías sin comprobar del todo se dejan como están. Una categoría reducida es una lista fija: los canales que tu proveedor añada después seguirán ocultos hasta que los marques.';
+	@override String get confirm => 'Conservar los que funcionan';
+	@override String get cancel => 'Cancelar';
+	@override String applied({required Object n}) => 'Se conservaron los canales que funcionan. Se quitaron ${n} categorías sin ninguno.';
+	@override String get nothing => 'Nada que comprobar: marca primero algunas categorías.';
+}
+
+// Path: xtream.check
+class _Translations$xtream$check$es extends Translations$xtream$check$en {
+	_Translations$xtream$check$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String start({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: 'Comprobar ${n} canal',
+		other: 'Comprobar ${n} canales',
+	);
+	@override String get stop => 'Dejar de comprobar';
+	@override String progress({required Object n, required Object total}) => 'Comprobando ${n} de ${total}';
+	@override String get note => 'Cada canal se reproduce sin sonido unos segundos, de uno en uno, con la conexión de tu suscripción.';
+	@override String keepWorking({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: 'Quedarse con el ${n} que funciona',
+		other: 'Quedarse con los ${n} que funcionan',
+	);
+	@override String works({required Object seconds}) => 'Funciona · ${seconds} s';
+	@override String get noPicture => 'Sin imagen';
+	@override String get failed => 'Error';
+	@override String get ended => 'Se detuvo';
+	@override String get showAll => 'Todos';
+	@override String get showWorking => 'Funcionan';
+	@override String get showFailed => 'No funcionan';
+	@override String play({required Object name}) => 'Reproducir ${name}';
 }
 
 // Path: xtream.hidden
@@ -1400,7 +1584,7 @@ class _Translations$xtream$watch$es extends Translations$xtream$watch$en {
 
 	// Translations
 	@override String get title => '¿Qué ves?';
-	@override String get sub => 'Elige unos cuantos. Puedes cambiarlo cuando quieras.';
+	@override String get sub => 'Elige los países que quieres. Todo lo demás se queda fuera, y puedes cambiarlo cuando quieras.';
 	@override String get regions => 'Países e idiomas';
 	@override String get kinds => 'Tipos de canal';
 	@override String more({required Object n}) => 'Ver los ${n}';
@@ -1447,7 +1631,6 @@ class _Translations$xtream$review$es extends Translations$xtream$review$en {
 	@override String get edit => 'Editar';
 	@override String get later => 'Puedes cambiar todo esto más tarde en Ajustes, Fuentes avanzadas.';
 	@override String get open => 'Abrir TV en directo';
-	@override String get link => 'Lo que ves';
 }
 
 // Path: transfer.receive
@@ -1558,7 +1741,7 @@ class _Translations$transfer$item$es extends Translations$transfer$item$en {
 	@override String get tmdb => 'Clave de TMDB';
 	@override String get tmdbSub => 'Tu propia clave para los filtros de género, valoración e idioma.';
 	@override String get ai => 'Proveedor de IA';
-	@override String get aiSub => 'El proveedor, su modelo y tu clave.';
+	@override String get aiSub => 'Los proveedores de IA que añadiste, con sus modelos y claves, en el orden en que se prueban.';
 	@override String settings({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} ajuste',
 		other: '${n} ajustes',
@@ -1575,6 +1758,12 @@ class _Translations$transfer$item$es extends Translations$transfer$item$en {
 	@override String get newer => 'Ese paquete es de una versión más reciente de la app. Actualiza este dispositivo e inténtalo de nuevo.';
 	@override String get trackers => 'Seguimiento de lo visto';
 	@override String get trackersSub => 'Tus inicios de sesión en Trakt, Simkl, AniList y MyAnimeList. Aceptarlos aquí es aceptar enviar también lo que veas en este dispositivo.';
+	@override String get guides => 'Guías de TV';
+	@override String get guidesSub => 'Las direcciones de guía que añadiste para «Qué hay». Una dirección puede incluir un acceso, así que solo va a un dispositivo que apruebes.';
+	@override String guideCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: '${n} guía',
+		other: '${n} guías',
+	);
 	@override String services({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} servicio',
 		other: '${n} servicios',
@@ -1646,6 +1835,21 @@ class _Translations$seerr$errors$es extends Translations$seerr$errors$en {
 	@override String get alreadyRequested => 'Eso ya se ha solicitado.';
 }
 
+// Path: whatsOn.guide.errors
+class _Translations$whatsOn$guide$errors$es extends Translations$whatsOn$guide$errors$en {
+	_Translations$whatsOn$guide$errors$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get badAddress => 'Eso no es una dirección web.';
+	@override String get alreadyAdded => 'Esa guía ya está añadida.';
+	@override String tooMany({required Object n}) => 'Puedes añadir como máximo ${n} guías.';
+	@override String get unreachable => 'No se pudo acceder a esa dirección. Revísala y tu conexión.';
+	@override String status({required Object status}) => 'Esa dirección respondió con un error (HTTP ${status}).';
+	@override String get notAGuide => 'Esa dirección no parece una guía XMLTV.';
+}
+
 // Path: settings.metadata.errors
 class _Translations$settings$metadata$errors$es extends Translations$settings$metadata$errors$en {
 	_Translations$settings$metadata$errors$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -1710,6 +1914,22 @@ extension on TranslationsEs {
 			'player.upNext.title' => 'A continuación',
 			'player.upNext.playingIn' => ({required Object seconds}) => 'Se reproduce en ${seconds} s',
 			'player.upNext.playNow' => 'Reproducir ahora',
+			'player.stats.title' => 'Información de reproducción',
+			'player.stats.show' => 'Mostrar información de reproducción',
+			'player.stats.hide' => 'Ocultar información de reproducción',
+			'player.stats.waiting' => 'Esperando al reproductor…',
+			'player.stats.video' => 'Vídeo',
+			'player.stats.audio' => 'Audio',
+			'player.stats.container' => 'Contenedor',
+			'player.stats.decoder' => 'Decodificador',
+			'player.stats.software' => 'Software',
+			'player.stats.hardware' => ({required Object name}) => '${name}, hardware',
+			'player.stats.output' => 'Salida',
+			'player.stats.buffer' => 'Búfer',
+			'player.stats.network' => 'Red',
+			'player.stats.dropped' => 'Fotogramas perdidos',
+			'player.stats.droppedValue' => ({required Object output, required Object decoder}) => '${output} en la salida, ${decoder} al decodificar',
+			'player.stats.channels' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} canal', other: '${n} canales', ), 
 			'languages.en' => 'Inglés',
 			'languages.es' => 'Español',
 			'languages.fr' => 'Francés',
@@ -1848,6 +2068,7 @@ extension on TranslationsEs {
 			'liveTv.group.favourites' => 'Favoritos',
 			'liveTv.group.numbered' => ({required Object n}) => 'Categoría ${n}',
 			'liveTv.group.other' => 'Otros',
+			'liveTv.nowUntil' => ({required Object title, required Object time}) => '${title} · hasta las ${time}',
 			'liveTv.noPanel' => 'Aún no hay ninguna suscripción de IPTV.',
 			'liveTv.addOne' => 'Añadir uno',
 			'liveTv.noCategories' => 'Aún no has elegido canales.\nTu proveedor tiene decenas de miles, así que Subnext Player solo carga los que eliges.',
@@ -1876,7 +2097,9 @@ extension on TranslationsEs {
 			'ai.search.searchAgain' => 'Buscar de nuevo',
 			'ai.search.partsFailed' => ({required Object failed, required Object parts}) => 'No se pudieron buscar ${failed} de ${parts} partes, así que parte de tu biblioteca no se revisó. Puede que el proveedor esté limitando las solicitudes',
 			'ai.presetOther' => 'Otro',
-			'ai.hintOpenRouter' => 'Los identificadores de modelo están en openrouter.ai/models. Los gratuitos terminan en ":free".',
+			'ai.hintOpenRouter' => 'Por defecto se usa el enrutador gratuito de OpenRouter, que elige un modelo gratuito en cada petición. Cargar modelos lista el resto, los gratuitos primero.',
+			'ai.hintGemini' => 'Consigue una clave en Google AI Studio y luego usa Cargar modelos para elegir uno. Con Gemini, Qué dan puede buscar en Google si no se añade una guía de TV.',
+			'ai.hintNvidia' => 'Consigue una clave en build.nvidia.com. Por defecto hay un modelo Nemotron gratuito; Cargar modelos lista el resto. Los modelos alojados gratuitos tienen límites de uso y pueden tardar en responder.',
 			'ai.hintOllama' => 'Usa la dirección de tu ordenador en esta red, por ejemplo http://192.168.1.20:11434/v1. Nada sale de tu red.',
 			'ai.hintCustom' => 'Cualquier servicio que use el formato de chat de OpenAI.',
 			'ai.feature.naturalSearch' => 'Búsqueda en lenguaje natural',
@@ -1885,6 +2108,8 @@ extension on TranslationsEs {
 			'ai.feature.recommendations' => 'Recomendaciones',
 			'ai.feature.recommendationsSends' => 'Las películas que has visto recientemente, y los títulos y años de lo que aún no has visto en tu biblioteca.',
 			'ai.feature.recommendationsTiming' => 'Las sugerencias se preparan en segundo plano poco después de abrir la app, pero solo cuando ha cambiado lo que has visto o tienen más de un día, así que no hay una solicitud en cada inicio.',
+			'ai.feature.whatsOn' => 'Qué dan',
+			'ai.feature.whatsOnSends' => 'Los nombres de los canales de tu guía de TV y de tus propios canales que podrían coincidir, para elegir cuáles de los tuyos los emiten. Con Gemini y sin guía añadida, también tu texto de búsqueda, que Google busca. Nada más sobre tus canales o fuentes.',
 			'ai.errors.ranOutThinking' => 'El modelo se quedó sin espacio de respuesta mientras pensaba y nunca dio una respuesta. Funcionará mejor un modelo que no «piense» antes.',
 			'ai.errors.empty' => 'El modelo devolvió una respuesta vacía.',
 			'ai.errors.rejectedKey' => ({required Object suffix}) => 'El proveedor rechazó esa clave${suffix}.',
@@ -1903,6 +2128,7 @@ extension on TranslationsEs {
 			'ai.errors.searchFailed' => 'La búsqueda falló.',
 			'ai.errors.noSignal' => 'Mira antes una película, para que haya algo en lo que basar las sugerencias.',
 			'ai.errors.noPicks' => 'Esta vez el modelo no eligió nada.',
+			'ai.errors.alreadyAdded' => 'Ese proveedor y modelo ya están configurados.',
 			'ai.consentTitle' => ({required Object provider}) => '¿Enviar datos a ${provider}?',
 			'ai.consentBody' => ({required Object feature, required Object provider, required Object sends}) => '${feature} enviará esto a ${provider}: ${sends}',
 			'ai.consentTail' => 'Va directamente de este dispositivo a ellos, nunca a través de nosotros. Puedes volver a desactivarlo en Ajustes, Funciones de IA.',
@@ -1935,6 +2161,52 @@ extension on TranslationsEs {
 			'search.backToResults' => 'Volver a los resultados',
 			'search.askAi' => 'Preguntar a la IA',
 			'search.becauseYouWatched' => 'Porque viste ',
+			'whatsOn.chip' => 'Qué dan',
+			'whatsOn.searching' => 'Buscando…',
+			'whatsOn.nothingFound' => ({required Object query}) => 'No apareció nada para "${query}".',
+			'whatsOn.noTimes' => ({required Object query}) => 'Aparecieron páginas para "${query}", pero ninguna daba una hora y una cadena para una emisión próxima.',
+			'whatsOn.why.unreadable' => 'No se pudo leer la respuesta de la IA.',
+			'whatsOn.why.noneListed' => 'La IA no encontró en esas páginas ninguna emisión próxima con hora y cadena.',
+			'whatsOn.why.dropped' => ({required Object n, required Object reasons}) => 'La IA dio ${n}, y las comprobaciones las dejaron fuera: ${reasons}.',
+			'whatsOn.why.missing' => ({required Object n}) => '${n} sin cadena',
+			'whatsOn.why.noZone' => ({required Object n}) => '${n} sin zona horaria',
+			'whatsOn.why.badTime' => ({required Object n}) => '${n} con una hora imposible',
+			'whatsOn.why.noSource' => ({required Object n}) => '${n} no salían de una página encontrada',
+			'whatsOn.why.over' => ({required Object n}) => '${n} ya terminadas o empezadas hace mucho',
+			'whatsOn.why.tooFar' => ({required Object n}) => '${n} a más de un mes',
+			'whatsOn.lookedUp' => ({required Object time}) => 'Encontrado en línea a las ${time}. Las horas vienen de las páginas enlazadas; compruébalas antes de fiarte.',
+			'whatsOn.checkLocal' => 'Es la hora nacional. Tu emisora local puede emitirlo a otra hora, así que consulta la programación local.',
+			'whatsOn.foundOn' => ({required Object site}) => 'Encontrado en ${site}',
+			'whatsOn.onYourChannels' => 'EN TUS CANALES',
+			'whatsOn.noBrowser' => 'No se pudo abrir un navegador para esa página.',
+			'whatsOn.groundedBy' => 'Buscado con Google',
+			'whatsOn.startedAgo' => ({required Object n}) => 'empezó hace ${n} min',
+			'whatsOn.mayBeOver' => ({required Object n}) => 'empezó hace ${n} min, puede que haya terminado',
+			'whatsOn.inMinutes' => ({required Object n}) => 'en ${n} min',
+			'whatsOn.inHours' => ({required Object n}) => 'en ${n} h',
+			'whatsOn.inDays' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'en ${n} día', other: 'en ${n} días', ), 
+			'whatsOn.errors.notSetUp' => 'Qué dan necesita la dirección de una guía de TV, o Google Gemini como proveedor de IA, en Ajustes, Funciones de IA.',
+			'whatsOn.errors.notAllowed' => 'Qué dan está desactivado en Ajustes, Funciones de IA.',
+			'whatsOn.guide.title' => 'Guía de TV para Qué dan',
+			'whatsOn.guide.intro' => 'Qué dan lee las próximas emisiones de una guía XMLTV que añadas (una dirección .xml o .xml.gz). La app no incluye ninguna. Las horas vienen de la guía y la búsqueda se hace en este dispositivo.',
+			'whatsOn.guide.addressLabel' => 'Dirección de la guía',
+			'whatsOn.guide.size' => 'Una guía nacional puede pesar decenas de megabytes. Se descarga aquí y se actualiza cada pocas horas, así que usa Wi-Fi.',
+			'whatsOn.guide.add' => 'Comprobar y añadir',
+			'whatsOn.guide.checking' => 'Comprobando…',
+			'whatsOn.guide.remove' => 'Quitar',
+			'whatsOn.guide.credit' => 'De tu guía de TV',
+			'whatsOn.guide.fromYourGuide' => 'De tu guía de TV',
+			'whatsOn.guide.lookedUp' => ({required Object time}) => 'Leído de tu guía de TV a las ${time}. Las guías cambian; comprueba una hora antes de fiarte de ella.',
+			'whatsOn.guide.onYourChannelsAi' => 'EN TUS CANALES (ELEGIDOS POR IA)',
+			'whatsOn.guide.errors.badAddress' => 'Eso no es una dirección web.',
+			'whatsOn.guide.errors.alreadyAdded' => 'Esa guía ya está añadida.',
+			'whatsOn.guide.errors.tooMany' => ({required Object n}) => 'Puedes añadir como máximo ${n} guías.',
+			'whatsOn.guide.errors.unreachable' => 'No se pudo acceder a esa dirección. Revísala y tu conexión.',
+			'whatsOn.guide.errors.status' => ({required Object status}) => 'Esa dirección respondió con un error (HTTP ${status}).',
+			'whatsOn.guide.errors.notAGuide' => 'Esa dirección no parece una guía XMLTV.',
+			'whatsOn.chooseChannel' => '¿En qué canal abrirlo?',
+			'whatsOn.noChannelOfYours' => 'Ninguno de tus canales lo emite. Comprueba que la categoría de ese canal esté seleccionada en TV en directo.',
+			'whatsOn.stillMatching' => 'Aún se está relacionando con tus canales…',
 			'settings.about.versionLoading' => 'Versión …',
 			'settings.about.version' => ({required Object version, required Object build}) => 'Versión ${version} (${build})',
 			'settings.about.privacyPolicy' => 'Política de privacidad',
@@ -1996,6 +2268,13 @@ extension on TranslationsEs {
 			'settings.ai.notAllowed' => 'Aún no está permitido. Se te preguntará la primera vez.',
 			'settings.ai.switchOff' => 'Desactivar',
 			'settings.ai.allow' => 'Permitir',
+			'settings.ai.addAi' => 'Añadir un proveedor de IA',
+			'settings.ai.order' => 'Se prueban en este orden. Si uno no responde, se usa el siguiente.',
+			'settings.ai.modelHint' => 'Elige un modelo o escribe un id',
+			'settings.ai.loadModels' => 'Cargar los modelos de este proveedor',
+			'settings.ai.loadingModels' => 'Cargando…',
+			'settings.ai.modelsLoaded' => ({required Object n}) => '${n} modelos cargados.',
+			'settings.ai.modelsNone' => 'Ese proveedor no listó modelos.',
 			'settings.appearance.palette.system' => 'Sistema',
 			'settings.appearance.palette.midnight' => 'Medianoche',
 			'settings.appearance.palette.slate' => 'Pizarra',
@@ -2117,6 +2396,8 @@ extension on TranslationsEs {
 			'local.settingsAndroid' => 'los ajustes de Android',
 			'local.intro' => 'Reproduce vídeos guardados en este dispositivo.\nSubnext Player solo pide acceso a los vídeos, nunca a todos los archivos.',
 			'local.allowAccess' => 'Permitir acceso a los vídeos',
+			_ => null,
+		} ?? switch (path) {
 			'local.pickFolderInstead' => 'O elige una carpeta',
 			'local.addShare' => 'Añadir un recurso de red',
 			'local.shares' => 'Recursos de red',
@@ -2192,19 +2473,18 @@ extension on TranslationsEs {
 			'xtream.addLine.hide' => 'Ocultar',
 			'xtream.addLine.defaultName' => 'Suscripción de TV',
 			'xtream.picker.patternNone' => 'Ese patrón no coincidió con nada.',
-			_ => null,
-		} ?? switch (path) {
 			'xtream.picker.title' => ({required Object catalogue}) => 'Categorías de ${catalogue}',
-			'xtream.picker.save' => 'Guardar',
+			'xtream.picker.done' => 'Listo',
 			'xtream.picker.noMatch' => ({required Object query}) => 'Nada coincide con «${query}».',
 			'xtream.picker.noneChosen' => 'Aún no has elegido nada.',
 			'xtream.picker.search' => 'Buscar en todas las categorías',
+			'xtream.picker.searchChannels' => 'Buscar nombres de canales',
 			'xtream.picker.chosen' => ({required Object n}) => 'Elegidas ${n}',
 			'xtream.picker.hideWords' => 'Ocultar palabras',
 			'xtream.picker.hideCount' => ({required Object n}) => 'Ocultas ${n}',
 			'xtream.picker.pattern' => 'Patrón',
-			'xtream.picker.untickedOne' => ({required Object name, required Object word}) => 'Se desmarcó «${name}», que oculta «${word}». Guarda para conservarlo.',
-			'xtream.picker.untickedMany' => ({required Object n, required Object word}) => 'Se desmarcaron ${n} categorías elegidas que oculta «${word}». Guarda para conservarlo.',
+			'xtream.picker.untickedOne' => ({required Object name, required Object word}) => 'Se desmarcó "${name}", que "${word}" oculta.',
+			'xtream.picker.untickedMany' => ({required Object n, required Object word}) => 'Se desmarcaron ${n} categorías elegidas que "${word}" oculta.',
 			'xtream.picker.showingHidden' => 'Se muestran las categorías que dejan fuera tus palabras ocultas.',
 			'xtream.picker.hiddenCount' => ({required Object n}) => '${n} ocultas por tus palabras.',
 			'xtream.picker.hideAgain' => 'Volver a ocultar',
@@ -2219,6 +2499,9 @@ extension on TranslationsEs {
 			'xtream.picker.pickedChosen' => ({required Object n}) => '${n} elegidos',
 			'xtream.picker.categories' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} categoría', other: '${n} categorías', ), 
 			'xtream.picker.channels' => 'Canales',
+			'xtream.picker.scopeCategories' => 'Categorías',
+			'xtream.picker.scopeChannels' => 'Canales',
+			'xtream.picker.fetchingChannels' => 'Obteniendo todos los canales de tu suscripción para poder buscarlos. Ocurre una vez mientras esta pantalla está abierta, y en una suscripción grande son varios megabytes.',
 			'xtream.channels.done' => 'Listo',
 			'xtream.channels.search' => 'Buscar en esta categoría',
 			'xtream.channels.pickedOf' => ({required Object picked, required Object total}) => '${picked} de ${total}',
@@ -2227,10 +2510,38 @@ extension on TranslationsEs {
 			'xtream.channels.clear' => 'Desmarcar',
 			'xtream.channels.clearShown' => 'Desmarcar los mostrados',
 			'xtream.channels.none' => 'Tu proveedor no tiene canales en esta categoría.',
-			'xtream.channels.wholeTitle' => ({required Object n}) => 'Categoría completa · ${n} canales',
-			'xtream.channels.wholeSub' => 'Los canales nuevos que añada tu proveedor aparecen solos.',
-			'xtream.channels.someTitle' => ({required Object picked, required Object total}) => 'Solo los que marque · ${picked} de ${total}',
-			'xtream.channels.someSub' => 'Los canales añadidos más tarde quedan ocultos hasta que los marques.',
+			'xtream.channels.allTicked' => ({required Object n}) => 'Los ${n} canales marcados. Los canales que tu proveedor añada después aparecerán solos.',
+			'xtream.channels.someTicked' => ({required Object picked, required Object total}) => '${picked} de ${total} marcados. Solo se quedan estos; los canales añadidos después siguen ocultos hasta que los marques.',
+			'xtream.groupCheck.open' => 'Comprobar estos canales',
+			'xtream.groupCheck.title' => 'Comprobar canales',
+			'xtream.groupCheck.intro' => ({required Object n, required Object m, required Object minutes}) => '${n} canales en ${m} categorías. Cada uno se reproduce sin sonido unos segundos, uno a uno, con la conexión de tu suscripción, así que puede tardar: unos ${minutes} minutos. Puedes parar y seguir más tarde, y los resultados se conservan hasta que cierres la app.',
+			'xtream.groupCheck.loading' => ({required Object n, required Object total}) => 'Leyendo las listas de canales, ${n} de ${total}',
+			'xtream.groupCheck.loadFailed' => ({required Object n}) => 'No se pudieron leer ${n} categorías y se omiten.',
+			'xtream.groupCheck.retry' => 'Leerlas de nuevo',
+			'xtream.groupCheck.start' => 'Empezar a comprobar',
+			'xtream.groupCheck.resume' => ({required Object n}) => 'Continuar, quedan ${n}',
+			'xtream.groupCheck.allDone' => 'Se han comprobado todos los canales.',
+			'xtream.groupCheck.keep' => 'Conservar solo los canales que funcionan',
+			'xtream.groupCheck.row' => ({required Object ok, required Object bad, required Object left}) => '${ok} funcionan, ${bad} no, ${left} por comprobar',
+			'xtream.groupCheck.confirmTitle' => '¿Conservar solo los canales que funcionan?',
+			'xtream.groupCheck.confirmBody' => ({required Object kept, required Object removed, required Object dropped}) => 'Conserva ${kept} canales que funcionan y quita ${removed}. Se quitan ${dropped} categorías sin ninguno que funcione. Las categorías sin comprobar del todo se dejan como están. Una categoría reducida es una lista fija: los canales que tu proveedor añada después seguirán ocultos hasta que los marques.',
+			'xtream.groupCheck.confirm' => 'Conservar los que funcionan',
+			'xtream.groupCheck.cancel' => 'Cancelar',
+			'xtream.groupCheck.applied' => ({required Object n}) => 'Se conservaron los canales que funcionan. Se quitaron ${n} categorías sin ninguno.',
+			'xtream.groupCheck.nothing' => 'Nada que comprobar: marca primero algunas categorías.',
+			'xtream.check.start' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Comprobar ${n} canal', other: 'Comprobar ${n} canales', ), 
+			'xtream.check.stop' => 'Dejar de comprobar',
+			'xtream.check.progress' => ({required Object n, required Object total}) => 'Comprobando ${n} de ${total}',
+			'xtream.check.note' => 'Cada canal se reproduce sin sonido unos segundos, de uno en uno, con la conexión de tu suscripción.',
+			'xtream.check.keepWorking' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Quedarse con el ${n} que funciona', other: 'Quedarse con los ${n} que funcionan', ), 
+			'xtream.check.works' => ({required Object seconds}) => 'Funciona · ${seconds} s',
+			'xtream.check.noPicture' => 'Sin imagen',
+			'xtream.check.failed' => 'Error',
+			'xtream.check.ended' => 'Se detuvo',
+			'xtream.check.showAll' => 'Todos',
+			'xtream.check.showWorking' => 'Funcionan',
+			'xtream.check.showFailed' => 'No funcionan',
+			'xtream.check.play' => ({required Object name}) => 'Reproducir ${name}',
 			'xtream.hidden.title' => 'Ocultar palabras',
 			'xtream.hidden.explain' => 'Las categorías o canales que contengan cualquiera de estas como palabra completa quedan fuera de las listas. «UK» oculta «UK News» pero no «Ukraine». Añade una frase como «south indian» para ocultarla como un todo. No distingue mayúsculas.',
 			'xtream.hidden.hint' => 'Un país, un idioma, una palabra',
@@ -2286,7 +2597,7 @@ extension on TranslationsEs {
 			'xtream.kinds.music' => 'Música',
 			'xtream.kinds.entertainment' => 'Entretenimiento',
 			'xtream.watch.title' => '¿Qué ves?',
-			'xtream.watch.sub' => 'Elige unos cuantos. Puedes cambiarlo cuando quieras.',
+			'xtream.watch.sub' => 'Elige los países que quieres. Todo lo demás se queda fuera, y puedes cambiarlo cuando quieras.',
 			'xtream.watch.regions' => 'Países e idiomas',
 			'xtream.watch.kinds' => 'Tipos de canal',
 			'xtream.watch.more' => ({required Object n}) => 'Ver los ${n}',
@@ -2315,7 +2626,6 @@ extension on TranslationsEs {
 			'xtream.review.edit' => 'Editar',
 			'xtream.review.later' => 'Puedes cambiar todo esto más tarde en Ajustes, Fuentes avanzadas.',
 			'xtream.review.open' => 'Abrir TV en directo',
-			'xtream.review.link' => 'Lo que ves',
 			'transfer.noNetwork' => 'Este dispositivo no está en una red Wi-Fi ni Ethernet. Conéctalo a la misma red que el otro dispositivo e inténtalo de nuevo.',
 			'transfer.cannotListen' => ({required Object error}) => 'No se pudo empezar a escuchar: ${error}',
 			'transfer.expired' => 'Ese código ha caducado. Vuelve a empezar para obtener uno nuevo.',
@@ -2384,7 +2694,7 @@ extension on TranslationsEs {
 			'transfer.item.tmdb' => 'Clave de TMDB',
 			'transfer.item.tmdbSub' => 'Tu propia clave para los filtros de género, valoración e idioma.',
 			'transfer.item.ai' => 'Proveedor de IA',
-			'transfer.item.aiSub' => 'El proveedor, su modelo y tu clave.',
+			'transfer.item.aiSub' => 'Los proveedores de IA que añadiste, con sus modelos y claves, en el orden en que se prueban.',
 			'transfer.item.settings' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} ajuste', other: '${n} ajustes', ), 
 			'transfer.item.accounts' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} cuenta', other: '${n} cuentas', ), 
 			'transfer.item.shares' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} recurso', other: '${n} recursos', ), 
@@ -2392,6 +2702,9 @@ extension on TranslationsEs {
 			'transfer.item.newer' => 'Ese paquete es de una versión más reciente de la app. Actualiza este dispositivo e inténtalo de nuevo.',
 			'transfer.item.trackers' => 'Seguimiento de lo visto',
 			'transfer.item.trackersSub' => 'Tus inicios de sesión en Trakt, Simkl, AniList y MyAnimeList. Aceptarlos aquí es aceptar enviar también lo que veas en este dispositivo.',
+			'transfer.item.guides' => 'Guías de TV',
+			'transfer.item.guidesSub' => 'Las direcciones de guía que añadiste para «Qué hay». Una dirección puede incluir un acceso, así que solo va a un dispositivo que apruebes.',
+			'transfer.item.guideCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} guía', other: '${n} guías', ), 
 			'transfer.item.services' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} servicio', other: '${n} servicios', ), 
 			'transfer.client.declined' => 'El otro dispositivo no aceptó los ajustes.',
 			'transfer.client.wrongCode' => 'El código no era correcto. Compruébalo con la otra pantalla.',

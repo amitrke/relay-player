@@ -13,6 +13,7 @@ import '../../features/advanced_sources/category_picker_screen.dart';
 import '../../features/advanced_sources/connected_screen.dart';
 import '../../features/advanced_sources/setup_review_screen.dart';
 import '../../features/advanced_sources/channel_picker_screen.dart';
+import '../../features/advanced_sources/group_check_screen.dart';
 import '../../features/advanced_sources/xtream_series_screen.dart';
 import '../../data/xtream/xtream_account_store.dart';
 import '../../data/xtream/xtream_client.dart';
@@ -156,8 +157,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
-        // The end of setting up a subscription, and Settings' way in to
-        // adjust one: Live TV, Movies, Series and Never show together.
+        // The end of setting up a subscription: Live TV, Movies, Series and
+        // Never show together. Settings linked here as "What you see" until
+        // 2026-11-28 (#48, xtream_accounts_pane.dart).
         path: '/advanced/xtream/:accountId/review',
         builder: (_, state) => SetupReviewScreen(
           accountId: state.pathParameters['accountId']!,
@@ -192,6 +194,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        // Every channel of the chosen categories, checked in one run. Its
+        // result (a KeepWorkingPlan) comes back through pop, like the channel
+        // picker's, and the category screen applies it.
+        path: '/advanced/xtream/:accountId/check',
+        builder: (_, state) => GroupCheckScreen(
+          accountId: state.pathParameters['accountId']!,
+          args:
+              state.extra as GroupCheckArgs? ??
+              const GroupCheckArgs(categories: []),
+        ),
+      ),
+      GoRoute(
         path: '/advanced/xtream/:accountId/series/:seriesId',
         builder: (_, state) => XtreamSeriesScreen(
           accountId: state.pathParameters['accountId']!,
@@ -219,6 +233,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => PlayerScreen.live(
           accountId: state.pathParameters['accountId']!,
           streamId: state.pathParameters['streamId']!,
+          // The channel's name, when the caller has it and the player might
+          // not (the channel picker's play button).
+          liveName: state.extra is String ? state.extra! as String : null,
         ),
       ),
       GoRoute(

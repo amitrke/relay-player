@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,7 +12,9 @@ import '../../data/xtream/category_groups.dart';
 import '../../data/xtream/hidden_words.dart';
 import '../../data/xtream/xtream_account_store.dart';
 import '../../data/xtream/xtream_client.dart';
+import 'channel_checker.dart';
 import 'channel_picker_screen.dart';
+import 'group_check_screen.dart';
 import 'hidden_words_controller.dart';
 import 'hidden_words_sheet.dart';
 import 'setup_steps.dart';
@@ -43,9 +47,30 @@ import '../../i18n/strings.g.dart';
 /// on hundreds of categories with Pattern and Hide words beside them, which is
 /// where it read as a tool for experts. The chips are a bulk selector in the
 /// §4.1 sense: they set ticks the person can see and change, nothing is
-/// chosen until one is tapped, and Save is still what commits. They open
+/// chosen until one is tapped, and leaving the screen is what commits. They open
 /// first in setup and when nothing is chosen yet; someone coming back to
 /// adjust a choice they made by hand lands on the list, as before.
+///
+/// **Saved on the way out, not by a Save button (#48, 2026-11-28).** Until
+/// then nothing was written until Save, and leaving any other way (Back, the
+/// remote's Back, Home) silently threw the choice away: someone tidying their
+/// channels reasonably took the ticks for the choice itself. Now the choice
+/// is written when the screen goes, however it goes, and when the app is
+/// hidden while it is open; the button says Done and only leaves.
+///
+/// Why on the way out and not on every tap: each save makes a new account,
+/// and Live TV refetches the chosen categories' channels for a new account
+/// (xtream_controller.dart). A tap-by-tap save would have the Live TV tab,
+/// still alive under Settings, ask the panel for every chosen category on
+/// every tick. One write per visit costs what Save always did. The price is
+/// that there is no longer a way to back out of a change except by undoing
+/// it, which the issue asked for.
+///
+/// **Search can look for channels, not only categories (#48).** For live,
+/// a second chip under the search box switches it to channel names across
+/// every category the hidden words leave in, and ticking a channel keeps it
+/// as the channel picker would. It is the one place the app fetches every
+/// channel on the line at once; see [XtreamClient.allLiveStreams].
 class CategoryPickerScreen extends ConsumerStatefulWidget {
   const CategoryPickerScreen({
     super.key,
@@ -58,7 +83,7 @@ class CategoryPickerScreen extends ConsumerStatefulWidget {
   final XtreamCatalogue catalogue;
 
   /// Step 3 of setting up a subscription ([SetupSteps]): opens on "What do
-  /// you watch?" whatever is already chosen, and Save goes on to the review.
+  /// you watch?" whatever is already chosen, and Continue goes on to the review.
   final bool setup;
 
   @override
@@ -74,7 +99,8 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
   Set<String>? _selected;
 
   /// Channels kept from a live category, by category id; see
-  /// [XtreamAccount.liveChannelPicks]. Held here until Save, like the selection.
+  /// [XtreamAccount.liveChannelPicks]. Held here until the screen is left, like
+  /// the selection.
   Map<String, List<String>>? _picks;
   String _query = '';
   String? _patternError;
@@ -106,12 +132,44 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
   /// afterwards asks before replacing it.
   bool _handEdited = false;
 
+  /// The chips have been set from the selection already chosen (see
+  /// [_seedFacets]).
+  bool _facetsSeeded = false;
+
+  /// Something has changed since the last write. Set by every change to
+  /// [_selected] or [_picks]; cleared by [_persist].
+  bool _dirty = false;
+
+  /// Search channel names instead of category names (live only).
+  bool _channelSearch = false;
+
+  /// The account as the screen opened, for the providers this screen watches.
+  /// [XtreamAccount] has no value equality, so after a save the fresh one is
+  /// a different key, and watching by it would refetch the category list
+  /// (and on a channel search, every channel on the line) mid-screen.
+  XtreamAccount? _opened;
+
+  /// What [_persist] writes on top of; the last account it wrote, after the
+  /// first. Held, with the notifier, so a write from [dispose] needs no
+  /// `ref`, which is not usable by then.
+  XtreamAccount? _base;
+  late final XtreamAccountsController _accounts;
+
+  /// The category list as last shown, for the order and names a write keeps.
+  List<XtreamCategory>? _lastList;
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    _accounts = ref.read(xtreamAccountsProvider.notifier);
+    _opened = _base = _account;
     final chosen = _account?.categoriesFor(widget.catalogue) ?? const [];
     _chipsFirst = widget.setup || chosen.isEmpty;
     _fineTune = !_chipsFirst;
+    // Hidden can be the last thing that happens before the system ends the
+    // process, so it is a way out of the screen too.
+    _lifecycle = AppLifecycleListener(onHide: () => unawaited(_persist()));
   }
 
   // Grouping is not free on hundreds of names, so it is done once per list.
@@ -122,6 +180,21 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
+    // The way out that is not a pop (setup's replacement, a route reset).
+    // Deferred past the teardown: a provider may not change while the tree
+    // is being built or unmounted, and the write ends in one. A pop has
+    // already written by now, so this usually finds nothing to do.
+    //
+    // Logged rather than thrown if it fails: nothing is left on screen to
+    // say so, and the one case seen is the whole provider scope going at
+    // once (a test's teardown, an app being torn down), where there is
+    // nowhere left to write to anyway.
+    scheduleMicrotask(
+      () => _persist().catchError(
+        (Object e) => debugPrint('Category picker: last write failed: $e'),
+      ),
+    );
     _search.dispose();
     _pattern.dispose();
     _scroll.dispose();
@@ -183,6 +256,7 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
     setState(() {
       _selected = next;
       _handEdited = true;
+      _dirty = true;
       _patternError = hits == 0 ? tr.xtream.picker.patternNone : null;
     });
   }
@@ -196,8 +270,8 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
   bool get _isLive => widget.catalogue == XtreamCatalogue.live;
 
   /// Opens the channels of [category]. Picking any chooses the category as well:
-  /// asking for three of its channels is asking for it. "Whole category" in the
-  /// picker comes back as an empty list and clears the narrowing.
+  /// asking for three of its channels is asking for it. Every channel ticked in
+  /// the picker comes back as an empty list and clears the narrowing.
   Future<void> _pickChannels(XtreamCategory category) async {
     final account = _account;
     if (account == null) return;
@@ -219,6 +293,7 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
       _picks = picks;
       _selected = {..._current, category.id};
       _handEdited = true;
+      _dirty = true;
     });
   }
 
@@ -227,6 +302,7 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
     if (!next.add(category.id)) next.remove(category.id);
     _selected = next;
     _handEdited = true;
+    _dirty = true;
   });
 
   void _setAll(Iterable<XtreamCategory> categories, {required bool on}) =>
@@ -241,7 +317,87 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
         }
         _selected = next;
         _handEdited = true;
+        _dirty = true;
       });
+
+  /// Switches the chips on for the places whose categories are *all* chosen, so
+  /// someone coming back to a choice made earlier (USA, Canada and India, say)
+  /// sees those chips on rather than a screen that looks untouched, and can add
+  /// a country with one tap. Until 2026-11-29 the chips were reachable only on
+  /// the way in, and a returning person got the list alone.
+  ///
+  /// Whether the selection is exactly what those chips reach decides if the
+  /// next chip asks before replacing it: a category ticked on its own, or a
+  /// place only partly chosen, is not something a chip can stand for, and
+  /// replacing it silently would be the surprise [_confirmReplace] exists to
+  /// prevent. Only when no chip is on yet, so a person's own chips are never
+  /// overwritten by a guess.
+  void _seedFacets(List<XtreamCategory> visible) {
+    if (_regions.isNotEmpty || _kinds.isNotEmpty) return;
+    if (_facetsSeeded && !_handEdited) return;
+    _facetsSeeded = true;
+    final chosen = _current;
+    if (chosen.isEmpty) return;
+    final byRegion = <String, List<XtreamCategory>>{};
+    for (final c in visible) {
+      final r = regionOf(c.name);
+      if (r != null) byRegion.putIfAbsent(r, () => []).add(c);
+    }
+    for (final e in byRegion.entries) {
+      if (e.value.every((c) => chosen.contains(c.id))) _regions.add(e.key);
+    }
+    final reached = {
+      for (final c in categoriesForFacets<XtreamCategory>(
+        visible,
+        (c) => c.name,
+        regionCodes: _regions,
+        kindCodes: const {},
+      ))
+        c.id,
+    };
+    _handEdited =
+        reached.length != chosen.length || !reached.containsAll(chosen);
+  }
+
+  /// Checks every channel of the ticked categories in one run (live only), then
+  /// applies what the person chose to keep. The screen it opens is
+  /// group_check_screen.dart; this only hands it the categories and takes the
+  /// [KeepWorkingPlan] back, the way [_pickChannels] takes a channel list.
+  Future<void> _checkGroup() async {
+    final account = _account;
+    final list = _lastList;
+    if (account == null || list == null) return;
+    final chosen = _current;
+    final categories = [
+      for (final c in list)
+        if (chosen.contains(c.id)) c,
+    ];
+    final plan = await context.push<KeepWorkingPlan>(
+      '/advanced/xtream/${account.id}/check',
+      extra: GroupCheckArgs(categories: categories),
+    );
+    if (plan == null || !mounted) return;
+    setState(() {
+      final picks = {..._currentPicks};
+      for (final id in plan.whole) {
+        picks.remove(id);
+      }
+      for (final e in plan.picks.entries) {
+        picks[e.key] = e.value;
+      }
+      for (final id in plan.dropped) {
+        picks.remove(id);
+      }
+      _picks = picks;
+      _selected = {
+        for (final id in chosen)
+          if (!plan.dropped.contains(id)) id,
+      };
+      _handEdited = true;
+      _dirty = true;
+      _note = tr.xtream.groupCheck.applied(n: plan.dropped.length);
+    });
+  }
 
   /// Turns a chip on or off and sets the selection to what the chips reach.
   /// After a change by hand in Fine-tune it asks first, since the chips
@@ -265,6 +421,7 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
       );
       _selected = {for (final c in reached) c.id};
       _handEdited = false;
+      _dirty = true;
     });
   }
 
@@ -318,12 +475,17 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
   /// screen already has them and Live TV would otherwise have to fetch the
   /// whole category list again to label its groups.
   ///
-  /// [categories] is null while the list is loading or failed; the selection
+  /// [_lastList] is null while the list is loading or failed; the selection
   /// then saves as it stands, which is what Save did before.
-  Future<void> _save(List<XtreamCategory>? categories) async {
-    final account = _account;
-    if (account == null) return;
-    final chosen = _current;
+  ///
+  /// Written without `ref` (see [_base]), since [dispose] calls it.
+  Future<void> _persist() async {
+    final account = _base;
+    if (!_dirty || account == null) return;
+    _dirty = false;
+    final categories = _lastList;
+    final chosen =
+        _selected ?? {...account.categoriesFor(widget.catalogue)};
     final ids = categories == null
         ? chosen.toList()
         : [
@@ -341,15 +503,28 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
       },
     );
     // Picks only for the categories kept, which `withChannelPicks` enforces.
-    if (_isLive) updated = updated.withChannelPicks(_currentPicks);
-    await ref.read(xtreamAccountsProvider.notifier).save(updated);
+    if (_isLive) {
+      updated = updated.withChannelPicks(_picks ?? account.liveChannelPicks);
+    }
+    _base = updated;
+    await _accounts.save(updated);
+  }
+
+  /// Done, or Continue in setup: writes now, then leaves.
+  Future<void> _save() async {
+    final account = _account;
+    if (account == null) return;
+    await _persist();
     if (!mounted) return;
     // In setup, on to the review (step 3's end) rather than back to the
     // Connected screen this replaced.
     if (widget.setup) {
       context.pushReplacement('/advanced/xtream/${account.id}/review');
     } else {
-      Navigator.of(context).maybePop();
+      // pop, not maybePop: Done leaves from inside a group or a search too.
+      // maybePop went through the Back handling above, so Save used to step
+      // out of an open group and stay on the screen.
+      Navigator.of(context).pop();
     }
   }
 
@@ -368,8 +543,9 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
     }
 
     final categories = ref.watch(
-      xtreamCategoriesProvider((account, widget.catalogue)),
+      xtreamCategoriesProvider((_opened ?? account, widget.catalogue)),
     );
+    _lastList = categories.value ?? _lastList;
 
     // Back steps out of a group or the selected-only view before it leaves the
     // screen, so a remote's Back does not throw away a screen of choices.
@@ -380,7 +556,10 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
           _query.isEmpty &&
           !(_fineTune && _chipsFirst),
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
+        if (didPop) {
+          unawaited(_persist());
+          return;
+        }
         setState(() {
           if (_query.isNotEmpty) {
             _search.clear();
@@ -410,9 +589,9 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
             RelayFocusHalo(
               borderRadius: BorderRadius.circular(10),
               child: TextButton(
-                onPressed: () => _save(categories.value),
+                onPressed: _save,
                 child: Text(
-                  tr.xtream.picker.save,
+                  tr.xtream.picker.done,
                   style: TextStyle(color: t.accent),
                 ),
               ),
@@ -457,7 +636,9 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
     final chosen = _current;
 
     final Widget content;
-    if (_query.isNotEmpty) {
+    if (_query.isNotEmpty && _isLive && _channelSearch) {
+      content = _channelResults(list, visible, hidden);
+    } else if (_query.isNotEmpty) {
       final needle = _query.toLowerCase();
       final hits = [
         for (final c in visible)
@@ -514,7 +695,9 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
                     style: TextStyle(color: t.ink),
                     decoration: _decoration(
                       t,
-                      tr.xtream.picker.search,
+                      _isLive && _channelSearch
+                          ? tr.xtream.picker.searchChannels
+                          : tr.xtream.picker.search,
                       icon: Icons.search,
                     ),
                   ),
@@ -553,12 +736,133 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
             ],
           ),
         ),
+        if (_isLive && _query.isNotEmpty) _searchScope(),
         if (_note != null || hiddenCount > 0 || _showHidden)
           _hiddenNote(hiddenCount),
         if (_showPattern && _fineTune) _patternRow(visible),
         Expanded(child: content),
-        if (_fineTune && _chipsFirst) _fineTuneFooter(chosen.length),
+        if (_fineTune) _fineTuneFooter(chosen.length),
       ],
+    );
+  }
+
+  /// Categories or Channels, for what a live search looks through. Shown
+  /// only once something is typed, so the chips do not crowd the search row
+  /// on the way in.
+  Widget _searchScope() {
+    final f = RelayLayout.of(context);
+    return Padding(
+      padding: RelayLayout.pagePadding(f).copyWith(top: 0, bottom: 6),
+      child: Row(
+        children: [
+          _ModeChip(
+            label: tr.xtream.picker.scopeCategories,
+            on: !_channelSearch,
+            onTap: () => setState(() => _channelSearch = false),
+          ),
+          const SizedBox(width: 8),
+          _ModeChip(
+            label: tr.xtream.picker.scopeChannels,
+            on: _channelSearch,
+            onTap: () => setState(() => _channelSearch = true),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Channel names matching the search, across every category the hidden
+  /// words leave in ([visible]), with their category beside them.
+  Widget _channelResults(
+    List<XtreamCategory> list,
+    List<XtreamCategory> visible,
+    HiddenWords hidden,
+  ) {
+    final t = RelayTheme.of(context);
+    final f = RelayLayout.of(context);
+    final opened = _opened;
+    if (opened == null) return const SizedBox.shrink();
+    final everything = ref.watch(xtreamAllLiveChannelsProvider(opened));
+    return everything.when(
+      loading: () => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(color: t.accent),
+              const SizedBox(height: 16),
+              Text(
+                tr.xtream.picker.fetchingChannels,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: t.inkDim, height: 1.5),
+              ),
+            ],
+          ),
+        ),
+      ),
+      error: (e, _) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Text(
+            '$e',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: t.inkDim, height: 1.5),
+          ),
+        ),
+      ),
+      data: (channels) {
+        final inView = {for (final c in visible) c.id};
+        final names = {for (final c in list) c.id: c.name};
+        final needle = _query.toLowerCase();
+        final hits = [
+          for (final c in channels)
+            if (inView.contains(c.categoryId) &&
+                (_showHidden || !hidden.matches(c.name)) &&
+                c.name.toLowerCase().contains(needle))
+              c,
+        ];
+        if (hits.isEmpty) {
+          return Center(
+            child: Text(
+              tr.xtream.picker.noMatch(query: _query),
+              style: TextStyle(color: t.inkDim),
+            ),
+          );
+        }
+        final chosen = _current;
+        final picks = _currentPicks;
+        return ListView.builder(
+          padding: RelayLayout.pagePadding(f).copyWith(top: 0, bottom: 28),
+          itemCount: hits.length,
+          itemBuilder: (context, i) {
+            final c = hits[i];
+            return _CategoryRow(
+              name: c.name,
+              sub: names[c.categoryId],
+              checked: isChannelKept(c, chosen, picks),
+              onTap: () => setState(() {
+                final next = toggleChannelKept(
+                  channel: c,
+                  selected: _current,
+                  picks: _currentPicks,
+                  // As the channel picker counts them: hidden ones left out.
+                  inCategory: [
+                    for (final x in channels)
+                      if (x.categoryId == c.categoryId &&
+                          !hidden.matches(x.name))
+                        x.streamId,
+                  ],
+                );
+                _selected = next.selected;
+                _picks = next.picks;
+                _handEdited = true;
+                _dirty = true;
+              }),
+            );
+          },
+        );
+      },
     );
   }
 
@@ -572,6 +876,7 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
   Widget _facetsView(List<XtreamCategory> visible, Set<String> chosen) {
     final t = RelayTheme.of(context);
     final f = RelayLayout.of(context);
+    _seedFacets(visible);
 
     final regionCounts = <String, int>{};
     var unplaced = 0;
@@ -717,22 +1022,33 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
                 ),
               ),
               const SizedBox(width: 10),
-              RelayFocusHalo(
-                borderRadius: BorderRadius.circular(10),
-                child: RelayTextButton(
-                  label: tr.xtream.watch.fineTune,
-                  onPressed: () => setState(() => _fineTune = true),
-                ),
-              ),
-              const SizedBox(width: 6),
-              RelayButton(
-                label: tr.xtream.watch.next,
-                onPressed: () => _save(
-                  ref
-                      .read(
-                        xtreamCategoriesProvider((_account!, widget.catalogue)),
-                      )
-                      .value,
+              Flexible(
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    if (_isLive && chosen.isNotEmpty)
+                      RelayFocusHalo(
+                        borderRadius: BorderRadius.circular(10),
+                        child: RelayTextButton(
+                          label: tr.xtream.groupCheck.open,
+                          onPressed: _checkGroup,
+                        ),
+                      ),
+                    RelayFocusHalo(
+                      borderRadius: BorderRadius.circular(10),
+                      child: RelayTextButton(
+                        label: tr.xtream.watch.fineTune,
+                        onPressed: () => setState(() => _fineTune = true),
+                      ),
+                    ),
+                    RelayButton(
+                      label: tr.xtream.watch.next,
+                      onPressed: _save,
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -742,8 +1058,10 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
     );
   }
 
-  /// Under Fine-tune, when the screen opened on the chips: the way back to
-  /// them, and the same Continue, so leaving Fine-tune is not only Back.
+  /// Under Fine-tune: the way back to the chips, and the same Continue, so
+  /// leaving Fine-tune is not only Back. Shown whichever way the screen opened
+  /// (until 2026-11-29 only when it opened on the chips, so a person coming back
+  /// to adjust a choice had no way to the countries).
   Widget _fineTuneFooter(int chosenCount) {
     final t = RelayTheme.of(context);
     final f = RelayLayout.of(context);
@@ -761,24 +1079,39 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
               style: TextStyle(color: t.ink, fontSize: 13.5),
             ),
           ),
-          RelayFocusHalo(
-            borderRadius: BorderRadius.circular(10),
-            child: RelayTextButton(
-              label: tr.xtream.watch.chips,
-              onPressed: () => setState(() {
-                _fineTune = false;
-                _open = null;
-                _selectedOnly = false;
-              }),
-            ),
-          ),
-          const SizedBox(width: 6),
-          RelayButton(
-            label: tr.xtream.watch.next,
-            onPressed: () => _save(
-              ref
-                  .read(xtreamCategoriesProvider((_account!, widget.catalogue)))
-                  .value,
+          Flexible(
+            // Wraps: with the check beside the other two the row is wider than
+            // a phone.
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                if (_isLive && chosenCount > 0)
+                  RelayFocusHalo(
+                    borderRadius: BorderRadius.circular(10),
+                    child: RelayTextButton(
+                      label: tr.xtream.groupCheck.open,
+                      onPressed: _checkGroup,
+                    ),
+                  ),
+                RelayFocusHalo(
+                  borderRadius: BorderRadius.circular(10),
+                  child: RelayTextButton(
+                    label: tr.xtream.watch.chips,
+                    onPressed: () => setState(() {
+                      _fineTune = false;
+                      _open = null;
+                      _selectedOnly = false;
+                    }),
+                  ),
+                ),
+                RelayButton(
+                  label: tr.xtream.watch.next,
+                  onPressed: _save,
+                ),
+              ],
             ),
           ),
         ],
@@ -788,8 +1121,8 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
 
   /// A word was just hidden: anything already chosen that it matches is
   /// un-ticked, and the screen says so, since an un-ticked category that is also
-  /// now out of sight would otherwise just be missing. Nothing is saved until
-  /// Save, like every other change here.
+  /// now out of sight would otherwise just be missing. Written when the screen
+  /// is left, like every other change here.
   void _onWordAdded(String word, List<XtreamCategory> list) {
     final matcher = HiddenWords([word]);
     final chosen = _current;
@@ -805,6 +1138,7 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
           for (final e in _currentPicks.entries)
             if (!ids.contains(e.key)) e.key: e.value,
         };
+        _dirty = true;
         _note = dropped.length == 1
             ? tr.xtream.picker.untickedOne(name: dropped.first.name, word: word)
             : tr.xtream.picker.untickedMany(n: dropped.length, word: word);
@@ -1239,9 +1573,13 @@ class _CategoryRow extends StatelessWidget {
     this.note,
     this.onChannels,
     this.singleLine = false,
+    this.sub,
   });
 
   final String name;
+
+  /// A second, dimmer line: the category a channel search hit is in.
+  final String? sub;
   final bool checked;
   final VoidCallback onTap;
 
@@ -1281,14 +1619,30 @@ class _CategoryRow extends StatelessWidget {
                     ),
                     const SizedBox(width: 14),
                     Expanded(
-                      child: Text(
-                        name,
-                        maxLines: singleLine ? 1 : 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: t.ink,
-                          fontSize: RelayLayout.bodySize(f),
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            name,
+                            maxLines: singleLine ? 1 : 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: t.ink,
+                              fontSize: RelayLayout.bodySize(f),
+                            ),
+                          ),
+                          if (sub != null)
+                            Text(
+                              sub!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: t.inkDim,
+                                fontSize: 12.5,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                     if (note != null)

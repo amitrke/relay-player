@@ -281,6 +281,33 @@ class XtreamClient {
     ];
   }
 
+  /// Every live channel the line has, in one call.
+  ///
+  /// **The one exception to the rule above, made 2026-11-28 (#48).** Searching
+  /// channels by name across every category cannot be done from the
+  /// categories alone, and one call per category is hundreds of requests to
+  /// a panel that may allow one connection (§4). So this is made, and only
+  /// made, when the person switches the category picker's search to
+  /// Channels: never in setup, never for Live TV, never in the background.
+  /// Phase 0 measured it at 5.3 MB for 15,951 channels; the picker says so
+  /// while it loads, and drops the list when it closes (§4.1).
+  Future<List<XtreamChannel>> allLiveStreams() async {
+    final response = await _get({..._auth, 'action': 'get_live_streams'});
+    final data = response.data;
+    if (data is! List) return const [];
+    return [
+      for (final entry in data)
+        if (entry is Map)
+          XtreamChannel(
+            streamId: '${entry['stream_id']}',
+            name: '${entry['name'] ?? tr.xtream.errors.unnamed}',
+            categoryId: '${entry['category_id'] ?? ''}',
+            logoUrl: _asNonEmpty(entry['stream_icon']),
+            epgChannelId: _asNonEmpty(entry['epg_channel_id']),
+          ),
+    ];
+  }
+
   Future<List<XtreamCategory>> vodCategories() =>
       _categories('get_vod_categories');
 

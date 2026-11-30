@@ -179,6 +179,20 @@ into a bandwidth one:
 3. Fetch streams **per selected category** — `get_vod_streams&category_id=N`,
    which §4 already lists — and never call the unfiltered endpoint at all.
 
+> **One exception, 2026-11-28 (#48): searching channel names.** The Live TV
+> category picker's search can now look through channel names across every
+> category the hidden words leave in. That cannot be answered from category
+> names, and one call per category would be hundreds of requests to a line
+> that may allow one connection (§4), so it makes the unfiltered
+> `get_live_streams` call (5.3 MB on the Phase 0 panel) once. Only when the
+> person switches the search to *Channels*: never in setup, never for Live
+> TV, never in the background, and the list is dropped when the picker
+> closes (`xtreamAllLiveChannelsProvider`, auto-disposed). The screen says
+> it is fetching every channel, and roughly how much, while it loads. VOD
+> keeps the rule without exception: its unfiltered list is five times the
+> size. `XtreamClient.allLiveStreams` carries the same note. **Not measured
+> on a device**: how long a 5 MB parse takes on a Fire TV stick is unknown.
+
 This is strictly better than fetching everything and filtering afterwards: the
 26 MB is never transferred, so the saving is in network, memory *and* storage
 rather than storage alone.
@@ -187,6 +201,46 @@ rather than storage alone.
 categories with checkboxes is usable by everyone; a regex box is not, and this
 app's primary-purpose framing (§1) is a general media player, not a developer
 tool. So:
+
+> **Changed 2026-11-28 (#48): the choice saves itself.** Until then nothing
+> was kept until Save, so leaving the category or channel picker any other
+> way (Back, a remote's Back, Home) threw the choice away, which people did
+> without noticing. The category picker now writes when it is left, however
+> it is left, and when the app is hidden while it is open; the button says
+> *Done*. The channel picker hands its choice back on Back as well as Done
+> whenever something changed. *Committing* below now means leaving the
+> screen. **Why not on every tap:** a save makes a new account object, and
+> Live TV, still alive under Settings, refetches every chosen category's
+> channels for a new account; per-tap saves would do that on every tick.
+> One write per visit costs what Save did. **What was given up:** backing
+> out of a change without keeping it; undoing it by hand is now the only
+> way. Pinned by `live_tv_settings_test.dart`, including the control that
+> leaving unchanged writes nothing.
+>
+> **Check channels (#48).** The channel picker can play each channel of a
+> category in turn, muted, with the one being tried shown small above the
+> list, and mark which gave a picture: a tick and how long it took to tune,
+> or a cross and *No picture*, *Failed* or *Stopped*. Once a run ends the
+> list is sorted working, untried, failed, and *Keep the N that work* ticks
+> exactly those. Once anything is checked, *All / Working / Not working*
+> narrows the list, and Check runs over what is shown, so a second pass over
+> only the failures is one tap. Each row has a play button that opens the
+> channel in the player, so a verdict can be confirmed by eye; it is off
+> while a check runs, since the check holds the one connection. §4 shapes it: one channel at a time, stop before every
+> open with 1.5 s between, a 12 s limit that releases the slot, a stop when
+> the app is hidden, and it runs only from Settings, where the player is
+> not, so the preview is the one stream rather than a second beside one.
+> "Works" is §10's rule, the position running for 2 s, so a single frame
+> followed by a stall is not a working channel. Results live in memory for
+> the process, never on disk: a channel dead tonight may work tomorrow.
+> Colour is the accent against dimmed ink, with an icon and a word, because
+> the eight tokens (§12.2) have no green or red and colour alone would not
+> do. Pinned by `channel_checker_test.dart` against a fake engine (never two
+> streams open, stop before each open, cancel releases). **Open:** whether a
+> run of quick opens trips a provider's abuse detection, and whether 12 s
+> and 1.5 s are right on a real line; nothing here has been run against a
+> panel (MANUAL_TESTING.md §6c). The emulator's clock-without-picture
+> (CLAUDE.md) would make every channel "work" there.
 
 - The primary control is a searchable, checkable category list.
 - A **pattern field is offered alongside it as a bulk selector** — type
@@ -279,6 +333,62 @@ unchanged; what changed is the first thing the picker shows.
 - **When it opens:** in setup, and whenever nothing is chosen yet. Someone
   coming back from Settings to a choice they already made lands on the list,
   as before.
+  **Reachable from the list too, and it shows what is chosen (2026-11-29).**
+  Until then the way back to the chips existed only when the screen had opened
+  on them, so someone returning to a choice had to untick by hand to change
+  countries. The footer under Fine-tune now always offers the chips, and on
+  opening them a country's chip is on when *all* its categories are chosen. If
+  the selection is exactly what those chips reach, the next chip adds or removes
+  a country without asking; if a category was ticked on its own or a country is
+  only part chosen, the next chip asks before replacing, as above. So "USA,
+  Canada and India and nothing else" is three taps, and adding a fourth is one.
+  Checked against the category names of one real line (466): 11 USA, 8 Canada
+  and 49 India categories placed, 259 unplaced (not all of them countries).
+  14 "Bollywood" categories were unplaced and now count as India; that reverses
+  the earlier choice to treat the word as not a place.
+- **Check a whole choice in one run (2026-11-29).** Checking which channels
+  play (#48) existed only inside one category, so "just Canada" meant eight
+  categories and eight presses of Check. The picker footer now has *Check these
+  channels*, which opens one screen that reads the channel list of each ticked
+  category in turn (never the whole line, so §4.1 holds), runs the same
+  one-connection checker over all of them, and ends in *Keep only the working
+  channels*. Results are the same store as the per-category screen, so neither
+  repeats the other's work, and Start only plays channels with no verdict yet,
+  which makes Stop then Resume cheap. Keeping acts only on categories checked
+  all the way through: all working keeps the category whole, some working
+  narrows it to those (a fixed list, as the channel picker already says), none
+  working takes the category out of the selection. A half-checked category is
+  left alone, because an unknown channel is not a failed one. It asks before
+  it removes anything, and what it does is written when the picker is left,
+  like every other change there.
+  **Time is the cost and is not measured.** One channel at a time is §4's
+  rule, so at roughly 4 to 14 s a channel (the checker's 2 s play, 1.5 s gap and
+  12 s timeout) a hundred and fifty channels is on the order of ten to thirty
+  minutes. The screen says so up front, from eight seconds a channel, which is
+  a guess. Not yet timed on a phone or a TV.
+- **What is on now, under a channel in Live TV (2026-11-29).** Where a guide has
+  been added, a Live TV row shows the programme on now and when it ends, in a
+  second line under the name. **Only what is certain is shown.** A channel is
+  tied to a guide channel by the line's own `epg_channel_id` equalling a guide
+  channel id, or by an identical name once the region prefix, quality tags and
+  brackets are off; a name that fits two guide channels shows nothing. Measured
+  on one real line against two public guides: Canada 208 channels, 64 with an
+  `epg_channel_id`, 33 matched by id and 71 more by exact name (50% placed);
+  USA 1,032 channels, 1 with an id, 202 placed by exact name (20%). The line's
+  own ids are not the way in (Phase 0 already found most channels have none).
+  No looser rule was tried, so the rest show nothing; a looser tier would need
+  its wrong-match rate checked by eye first.
+  **Lazy, so Live TV is never slower for it.** Nothing starts until a row is
+  built, then it waits three seconds with rows still on screen, and leaving the
+  tab first cancels it. It reads **only a guide already on the device** and never
+  downloads one, so opening a channel list does not cost tens of megabytes on
+  mobile data: the guide arrives when a What's on search fetches it. The scan
+  is one pass in its own isolate that keeps only the programme on now and the
+  next for each guide channel (a few thousand short entries); rows then look
+  their channel up, and only rows that are built ever do. The result is held
+  30 minutes. Any failure is silent: the row is what it always was. The cost
+  not measured is that pass on a phone or a TV (about 16 s for the US file on
+  desktop, for a search).
 - **The region and kind are guesses from names** (`category_facets.dart`),
   like the language guess under §12 Search. A short code counts only as a
   whole leading word or a part of its own, in capitals, so "IT" in an English
@@ -371,7 +481,9 @@ the app owns the consequence:
 > Q6): `get_simple_data_table` and `get_short_epg` are empty for every sampled
 > channel, with or without an id, and the XMLTV export still has no programmes.
 > So on a panel like this, guide data can only come from outside it. Proposed
-> design, not built:
+> design. **Built 2026-11-29 for What's on only** (§21.6): guide URLs the person
+> adds, searched on the device. Not built: the EPG grid screen, automatic
+> matching as suggestions, `Account.epgUrl` as a list. Original proposal:
 >
 > - **Guide URLs the person adds**, several per account in priority order
 >   (`Account.epgUrl` becomes a list). Plain XMLTV, parsed like the panel's own.
@@ -1081,6 +1193,43 @@ direct play, a saved copy, or anything on Android, where the direct-output
 check lives; play a Plex title on the Chromecast before trusting it
 (MANUAL_TESTING.md).
 
+### 10.3 Playback info: "nerd stats" (added 2026-11-28, #47)
+
+What Plex's players show under *Show playback info*: a panel in the top left
+of the picture with what the file is and whether the pipe is keeping up.
+Turned on and off from a button beside the track picker in the player, and
+**remembered** (`playback.showStats`, which also moves with §17's settings
+transfer), as Plex does: someone reading the numbers wants them on the next
+title too.
+
+- **Through the seam (§10.2).** `PlaybackEngine.stats()` returns an
+  engine-neutral `PlaybackStats` with every field nullable; the overlay
+  (`playback_stats.dart`) shows only rows it has something for. It is
+  polled once a second, one read at a time, and only while the overlay is
+  on, so it costs nothing when off.
+- **What media_kit reports.** mpv properties read with `getProperty`:
+  `file-format`, `video-format`, `estimated-vf-fps` (falling back to
+  `container-fps`), `video-params/pixelformat`, `video-bitrate`,
+  `audio-codec-name`, `audio-params/channel-count`,
+  `audio-params/samplerate`, `audio-bitrate`, `hwdec-current`,
+  `demuxer-cache-duration`, `cache-speed`, `frame-drop-count` and
+  `decoder-frame-drop-count`, plus the engine's own output path
+  (`media_kit/direct` or `/compatible`). The rates are mpv's measured ones,
+  which is the point: an IPTV stream declares whatever its encoder said.
+  A property that does not apply comes back as an empty string from
+  media_kit and is shown as nothing.
+- **Why it is worth having for IPTV in particular.** "Is it my device or the
+  provider?" is the most common question about a live stream. A buffer
+  falling towards zero with the network rate under the bitrate is the
+  provider; a full buffer with frames dropping is the device.
+- **No transcode row.** Plex's panel leads with direct play versus
+  transcode; this app only direct plays (§22 is a proposal), so there is
+  nothing to say yet. When §22 lands, the session's decision belongs here.
+- **Not verified on a device.** Pinned by `playback_stats_test.dart` for the
+  formatting only. Whether every property reads on Android's mpv build, and
+  whether `video-bitrate` settles quickly on a live stream, has not been
+  seen (MANUAL_TESTING.md §6c).
+
 ## 11. Platform-specific notes
 
 **Android phone/tablet** — baseline target: Movies/Series (Plex-merged)/Local & Network as the default flagship experience, with Live TV and EPG appearing only once Advanced Sources is enabled.
@@ -1381,14 +1530,21 @@ Whichever is chosen, write the reasoning down before the iOS submission (§8.4,
    > categories. (3) *What do you watch?* (§4.1), then a review page with
    > Live TV, Movies, Series and Never show together; Settings opens the same
    > page as *What you see*, so the Movies and Series choices are no longer
-   > only small text buttons. Words: "panel" and "line" became "provider" and
+   > only small text buttons. **The *What you see* link was removed
+   > 2026-11-28 (#48):** its label did not say what it opened, and the page
+   > repeats the Live TV, Movies and Series links beside it plus Hide words,
+   > which every picker already has. The review page is still the end of
+   > setup. Words: "panel" and "line" became "provider" and
    > "subscription" in the strings, and "Xtream Codes login" became "IPTV
    > subscription", with Xtream Codes kept as a sub-line because it is what
    > people search for. A subscription with no name given is called "TV
    > subscription" rather than its server address, which named the provider
    > wherever the account was shown (§1). The channel picker now opens on its
    > two choices, whole category or only the ticked channels, with what each
-   > means for channels added later. Pinned by `provider_link_test.dart`,
+   > means for channels added later. **Replaced 2026-11-28 (#48)** by one line
+   > above the list that says the same thing and follows the ticks: beside
+   > Select all and Clear the two choices were redundant, since every channel
+   > ticked has always been saved as the whole category. Pinned by `provider_link_test.dart`,
    > `add_xtream_link_test.dart` and `add_xtream_form_test.dart` (now run as a
    > TV, which is what it is about). **Not seen on a device or against a real
    > panel**; see MANUAL_TESTING.md §6b.
@@ -2262,7 +2418,8 @@ Not defended against: someone who can see the receiving screen (the code is on i
 | SMB shares with passwords | **Plex.** A Plex token is bound to the client identifier that requested it (`PlexSessionStore`), so a copied token cannot be assumed to work, and sharing one identifier across devices would make them one device to Plex. Linking Plex on a TV is already a code on the screen and nothing to type. **Not tested against a real server**, so this is a decision from the stored design rather than a measured failure |
 | The user's TMDB key | **Theme** (not persisted yet, so there is nothing to copy), **caches**, **watch history and favourites** (§16.3) |
 | Tracker sign-ins (Trakt, Simkl, AniList, MyAnimeList; §19.4), only those the receiving build has credentials for | |
-| The AI provider and key, unless it points at `localhost` | An AI provider at `localhost` or `127.x`: on a TV that would be the TV. Left out, and the sender says so |
+| The AI providers and keys, the whole list in the order they are tried (§21.6), except any that point at `localhost`. They arrive as the list: the main provider is replaced as before and the ones after it with it | An AI provider at `localhost` or `127.x`: on a TV that would be the TV. Left out, the others still go, and the sender says so |
+| The TV guide addresses added for What's on (§21.6), as their own item the receiver can decline. They join the receiver's own, none removed, up to the cap of four | **Downloaded guide files**: a cache of tens of megabytes the receiver fetches again |
 
 Same-id items are **replaced**, everything else on the receiver is **kept** (the Plex placement map is merged entry by entry, so a server only the receiver is linked to keeps its choices; a first version replaced the whole map, found and fixed the same day): copying a phone to a TV that already has one line does not delete the line. There is no "make the receiver identical" mode, because it would delete what the person cannot see being deleted.
 
@@ -2281,6 +2438,12 @@ A preference crosses only if it is on `TransferPreferences`'s allowlist and has 
 - **Android camera.** The scanner (`mobile_scanner`, ML Kit bundled so it does not need Google Play Services, which Fire TV lacks) needs the `CAMERA` permission. `android.hardware.camera` and `.autofocus` are declared `required="false"` in the manifest: without that, the permission alone makes Play treat a camera as required and filter the app off every TV. Frames are read for a QR code and dropped; the Data safety form is unaffected because nothing is collected.
 - **iOS.** `NSCameraUsageDescription` added; `NSLocalNetworkUsageDescription` widened to cover this. The scanner and the listener are both prompt-gated on a real device.
 - **Windows and desktop** have no camera path in the sender; they type the code. Receiving works anywhere the app does.
+- **Which address the receiver shows (2026-11-28).** Found by a PC that had moved from a dock to Wi-Fi: Receive displayed `<lan-ip>` from the unplugged Ethernet adapter, on the old subnet, so the phone on the Wi-Fi could not reach it. Windows keeps an unplugged adapter's last DHCP lease (marked deprecated); `ipconfig` hides it, but `NetworkInterface.list` returns it, ahead of Wi-Fi, with nothing to say the link is down. `pickLanAddress` ranked "Ethernet" and "Wi-Fi" the same and kept the first seen, so the dead address won. The earlier failed iPad attempts that day were against the Android emulator, which sits behind its own NAT and cannot be reached from the LAN at all (the reverse direction, emulator to iPad, also failed and was not diagnosed); they are a separate matter from this one.
+  - **What was tried and does not work in pure Dart.** Binding a socket to each address, sending a datagram from it, and joining a multicast group on each interface all succeed for the stale adapter exactly as they do for the live one. There is no link-state call in `dart:io`.
+  - **What does.** On Windows the receive screen asks the routing table which interface would carry traffic off the network (`GetBestInterface`, called through FFI in `routed_interface.dart`; a local lookup, nothing is sent), and ranks that interface's address first. Verified on the PC that showed it: name-only pick `<lan-ip>` (stale), routed pick the Wi-Fi address.
+  - **It is only a tie-breaker, deliberately.** The routed interface is also what a full-tunnel VPN becomes, and adapters called "Tailscale" or "WireGuard" are not on the virtual-name lists. Promoting whatever is routed would show the tunnel's address: a QR that scans and never connects. So the route reorders only among interfaces already named like Wi-Fi or Ethernet; a routed interface named anything else changes nothing, and the previous ranking applies. The cost is that a routed adapter with an unfamiliar name (some "Local Area Connection" setups) does not get promoted over a stale "Ethernet"; that is the old behaviour, not a new failure.
+  - **Other platforms are unchanged.** Android and iOS do not list an unplugged adapter's address, so there is no evidence of the problem there and no call was added. If it turns up on macOS or Linux (a docked laptop is the likely place), the same seam takes another lookup.
+  - **Not closed.** Unit tests cover the ranking (a stale wired lease listed first, adapters in either order, a routed tunnel, a routed public address); the OS call is checked against one PC. It has not been seen on the Receive screen or with a real send from another device (MANUAL_TESTING §6).
 
 ### 17.6 Open
 
@@ -2764,6 +2927,180 @@ correct answer, and an invented start time becomes a wrong notification. So:
    updated.
 3. Sports, once one source's terms check out.
 4. AI as a way to find shows and teams.
+
+### 21.6 What's on: the first slice, built 2026-11-28 (#50)
+
+> **Reworked 2026-11-29: the guide replaces Brave.** The Brave Search path
+> described in the rest of this section is **removed** from the app (client,
+> key, Settings section, strings, tests). Reasons: on a free model it listed
+> nothing for 10 of 12 queries (`tool/whats_on_eval.py`, 2026-11-29, against
+> the first pass's 4 of 5 empty), and it needed a paid key and a card. What
+> stands in its place, measured with `tool/whats_on_channels_eval.py`:
+>
+> - **Source of times: an XMLTV guide the person adds** (Settings, AI
+>   features, TV guide; several allowed, in order). The search runs on the
+>   device, streaming and in an isolate (§5): whole words only, radio
+>   channels and "no game" placeholders left out, airings that have ended
+>   dropped, one show at one time listed once. **No model reads a time**: an
+>   XMLTV start carries its own offset, so §21.3's "finding, never timing"
+>   holds. Measured on a desktop: a 58 MB gzip national guide (12,594
+>   channels, 1.1 M programmes) scans in about 16 s per query. **Not
+>   measured on a phone or a Fire TV stick**, where it will be slower; that
+>   is the number to take there. The app ships no guide address and
+>   suggests none (§8.3); the file is cached for 6 h in the app's support
+>   folder, and the address, which may hold credentials, is in secure
+>   storage and not in §17's bundle.
+> - **A model is used only to pick channels.** For each guide channel, the
+>   on-device matcher builds a shortlist of up to 15 of the person's Live TV
+>   channels and a model chooses among them by number
+>   (`whatsOnChannelSystemPrompt`). In the eval a free model found every
+>   known national match (11 of 11) and the local stations the name rules
+>   missed entirely; the name rules found 9 of 11 national channels and none
+>   of the local ones. **The one miss was over-matching** (a guide's "NFL
+>   Network" got all fifteen "NFL nn" candidates), hence the single-best and
+>   sibling rules in the prompt and a cap of 3 picks per channel. The eval's
+>   channel list is a stand-in (a second guide's channel names plus
+>   synthetic national entries), so these are not numbers for a real
+>   provider list. If every provider fails or none is allowed, the on-device
+>   result stands; a model that answers "none" does not erase a name match.
+> - **§21.6's first rule is reversed, on purpose.** The channel list used to
+>   never leave the device. Now, with a provider set up and What's on allowed
+>   for it, the guide's channel names and up to 15 of the person's channel
+>   names per guide channel are sent (`AiFeature.whatsOnSends` says so). The
+>   whole list is never sent. With no provider, or consent refused, matching
+>   is names only and nothing is sent anywhere.
+> - **Consent no longer asks for a local provider**: nothing reaches a third
+>   party, so §9.3's exemption applies. With Gemini and no guide, the old
+>   grounded path still runs and still asks (the search text goes to Google).
+> - **More than one AI provider (§9, 2026-11-29).** Settings, AI features is one
+>   list of providers, as many as the person adds, in the order added. The
+>   first is asked, and if it fails with an `AiException` (rate limit, timeout,
+>   empty reply, no credit) the next is, one at a time, never together.
+>   Removing the first promotes the next and forgets the removed one's
+>   consent. One consent dialog and one switch per feature cover every
+>   provider in the list, and the dialog names them all. All three AI features
+>   use the list. **Transfer (2026-11-29):** the whole list travels in §17's
+>   bundle, in order, and so do the guide addresses, as their own item. Both
+>   were first left out (only the first provider; guide addresses because they
+>   "can hold a login"). Reversed the same day: the bundle already carries IPTV
+>   logins and API keys, so neither is more exposed there, and a device that
+>   received the settings had no fallback and no guide until both were typed in
+>   again, on a TV. The format version stays 1: the new fields are additive and
+>   an older app ignores them.
+> - **Models are picked, not typed.** The add form has a drop-down you can also
+>   type into. NVIDIA and OpenRouter come with a default that was actually
+>   run (`nvidia/nemotron-3-ultra-550b-a55b` in the 2026-11-29 eval;
+>   `openrouter/free` in the earlier passes, a router whose answers vary), and
+>   "Load this provider's models" fetches the provider's own `/models` list,
+>   free ones first for OpenRouter. Gemini and "Other" have no default
+>   because nothing was run against them. A default can still go stale; the
+>   list is the way out.
+> - **How far the channel search reaches (2026-11-29).** Only the categories
+>   chosen in Live TV was too narrow: a real line filed "US: Comedy Central"
+>   under "USA ➾ Movie" (and holds 555 channels under "USA ➾ News"), so a
+>   guide's Comedy Central found nothing of the person's. Every category is
+>   wider than §4.1 allows (the 5 MB call). So What's on also reads the rest of
+>   the **top-level group** of each category they chose (`categoriesInChosenGroups`,
+>   by the same grouping the category picker uses): picking "USA ➾ News" reaches
+>   the other 10 "USA" categories on that line, and nothing outside USA. Nothing
+>   chosen means nothing fetched; the "Everything else" group is never followed;
+>   at most 30 extra categories, three requests at a time, one failing is
+>   skipped; hidden words still apply; held in memory for ten minutes. Live TV
+>   still lists exactly what was chosen. This is a small widening of §4.1 for
+>   one feature, and the one place the app now fetches categories the person did
+>   not tick.
+> - **Not done / unverified:** the guide path has not been run in the app on a
+>   real device, and the Settings UI for the guide and the provider list has only been
+>   checked by compiling and the existing settings tests. A guide's own terms
+>   of use for automated fetching were not read.
+>
+> Everything below is the **first slice as built on 2026-11-28**, kept for the
+> record; where it names Brave it no longer describes the app.
+
+Built out of the order above, at the person's request: the one-off "when is X
+on?" lookup from §21.3, before any following or reminders. Search has a
+*What's on* chip beside *Ask AI* once **both** a Brave Search key (Settings,
+AI features, Web search) and an AI provider are set up. *(Superseded
+2026-11-29, see the note at the top of this section.)*
+
+- **Flow.** The query alone goes to Brave (`brave_search.dart`). Its results,
+  numbered, go with the query and the time now to the AI provider, which must
+  answer with a JSON array of event, start with offset, network, result
+  number, and whether the time is a national slot (`whats_on.dart`).
+- **Checked in code, not trusted.** A start with no offset, a result number
+  that is not one of the results, an event more than 4 h past or more than
+  31 days out, and an entry with no network are dropped. Every result shows
+  "Found on <site>" linking its page, and a national slot says to check
+  local listings (§21.2). Nothing becomes a reminder: there are none yet.
+- **Matching is on the device** (`channel_match.dart`): the network is
+  matched to the person's kept Live TV channels by words, after stripping
+  country prefixes, quality tags and brackets, exact matches first. The
+  channel list is never sent to Brave or the AI provider. With Advanced
+  sources off there are no accounts, so there is no matching at all, and
+  nothing ever suggests where else to watch (§21's rule).
+- **Consent (§9.3).** A new `AiFeature.whatsOn` whose wording names Brave as
+  well as the AI provider. Unlike the other features it asks **even when the
+  AI provider is local**, because the search always reaches Brave.
+- **Brave's terms, from third-party summaries (2026-11-28; read Brave's own
+  before a release):** no free plan, about $5 per 1,000 searches with $5 of
+  monthly credit, a card on file, no storing results beyond transient use,
+  and attribution to keep the credit. So lookups are auto-disposed and
+  never written to disk, the screen says "Search by Brave", and Settings
+  says what a search costs. Checking the key is itself one search.
+- **The key** is in secure storage and is **not** in §17's transfer
+  allowlist.
+- **Pinned by** `whats_on_test.dart`: the answer checks (each with a passing
+  control), offset detection, relative times, Brave's result parsing, the
+  channel matching table with controls for near-miss networks, the gating,
+  local-provider consent, and that only the query reaches the search.
+- **Not run against Brave or a real model yet.** How often a model gets the
+  offset right for "7 PM ET", and how well network names match real channel
+  names, are the open questions; #50 has the manual test list
+  (MANUAL_TESTING.md §6d).
+
+> **First test pass, 2026-11-28** (`docs/WHATS_ON_TEST_RESULTS.md`): on
+> Windows with Brave and OpenRouter's `openrouter/free`, 4 of 5 lookups were
+> empty and the fifth was wrong: a game that had ended, shown as "started
+> 219 min ago" from a page that gave its final score. Every code check
+> passed it, which is the lesson: the checks cannot see that a page says a
+> game is over.
+>
+> **Fixed the same day:** the "still on" window is 3 h, not 4, and past
+> 90 min a result says "may be over"; the model is asked to mark (and
+> prefer to leave out) anything its page shows as finished, and a marked
+> one is dropped. Times are parsed strictly (no hour 24, no offset past
+> +14:00 or -12:00, minutes of an offset 00, 30 or 45), since Dart's
+> parser rolls those over. The time sent to the model is a bare offset with
+> no zone name, which the consent text did not cover. An empty result now
+> says which checks emptied it, or that the reply could not be read, or that
+> the model listed nothing. Channel matching folds accents, ignores spacing
+> ("ESPN 2" = "ESPN2"), keeps hyphenated names whole ("TSN-3" is not a
+> country prefix), and offers partial matches only when nothing matches
+> exactly, so "ABC" no longer offers "ABC News". Brave links must be
+> `http://` or `https://`. Pinned in `whats_on_test.dart`, including a
+> daylight-saving case. **Not fixed:** a time a cited page does not
+> actually state (finding 2) can still pass on the Brave path; the Gemini
+> path below is the better answer to it.
+>
+> **Gemini with Google Search grounding, 2026-11-28.** With Google Gemini as
+> the AI provider (a new preset, reached through Google's OpenAI-compatible
+> endpoint for everything else), What's on calls Gemini's own
+> `generateContent` with the `google_search` tool and needs no Brave key.
+> The answer comes back with `groundingMetadata`: the pages Google's search
+> returned and which stretch of the answer each supports. An item's source
+> is the page a supported stretch holding its start time or event name
+> cites; failing that, the site the model named, only if Google's search
+> returned it. The same checks follow. Google's links go through a Google
+> redirect, so the site shown is Google's own name for it. The searches
+> Gemini ran are listed as links to Google under the results, with
+> "Searched with Google" in place of "Search by Brave". **Unchecked:**
+> pricing (third-party summaries: a monthly free allowance, then billed per
+> search, and a 1,500-a-day cap on the Developer API) and whether Google's
+> terms require its own rendered "Search Suggestions" with grounded
+> answers, which this does not show; read Google's terms before a release.
+> Whether `groundingSupports` cover JSON output well enough for the first
+> rule to fire, or whether the site fallback carries it, is also unseen.
+> Pinned by `whats_on_gemini_test.dart`; not run against Gemini.
 
 ## 22. Transcoding: a quality choice for server playback (proposed 2026-11-01, not built)
 

@@ -132,6 +132,7 @@ this code.
 | ✅ | **On-screen keyboard with a D-pad on the Chromecast** (added 2026-09-28; **typing confirmed on the Chromecast the same day**, build 1.0.4 (10), by the account owner. The same test found that focus could not then reach *Verify and add*; see the next row). Found there: the keyboard appeared over a text field but the D-pad moved focus behind it, so nothing could be typed. Engine bug flutter/flutter#177360; worked around with `TvImeProxyView` (architecture.md §11). The Google TV emulator does not reproduce the bug, so it only showed the workaround breaks nothing there. Check on the Chromecast: the D-pad moves across the keys and OK types; *Next* on the Xtream form moves to the following field with the keyboard still up; Back closes the keyboard and a second Back leaves the screen; the D-pad still moves around the app once the keyboard is closed; no keyboard pops up on its own at launch or on returning to the app; the Search, Live TV filter and SMB fields behave the same. Voice input from the remote's mic, if the keyboard offers it, is worth one try |
 | ⬜ | **Add-line form with a remote, end to end** (added 2026-09-28). After typing, *Done* on the last field should land on *Verify and add* with a white ring; with the keyboard closed, Up and Down should move between fields and to the button; after a failed check (a wrong address) the ring should still be on the button; Back with anything typed should ask, with *Keep editing* focused. All four seen on the Google TV emulator with made-up text (architecture.md §11); the Chromecast is the real check. Also worth one pass: Up and Down out of the Search and Live TV filter fields, which got the same traversal fix |
 | ⬜ | **Focus rings found by the D-pad audit** (added 2026-09-28). On the Chromecast: Add source rows show a ring; on a Live TV channel, Right reaches the star beside the row and OK stars it; the Advanced sources switch, *Remove* and the category buttons show a ring. The switch and *Add a playlist or panel* were seen on the emulator; the rest only in tests |
+| 🟡 | **Move to another device shows the live address, not a stale wired one** (found and fixed 2026-11-28, architecture.md §17.5). On a Windows PC, unplug the Ethernet cable and join Wi-Fi: Receive used to show the unplugged adapter's last DHCP lease (a `192.168.x.x` on the *old* network) instead of the Wi-Fi address, so a phone on the Wi-Fi could not connect. Checked on that one PC by running the real interface list through the new pick: before, the dead lease; after, the Wi-Fi address. **Not yet seen on the Receive screen itself, and not yet tried with a real send from a phone or iPad; that is the check that closes it.** Also worth one pass with a full-tunnel VPN connected, to see the screen still shows the LAN address and not the tunnel's |
 | ⬜ | **Install the right ABI on Google TV.** A Chromecast with Google TV (Android TV OS 14) refused `app-arm64-v8a-release.apk` with "app isn't compatible with your device": it runs a **32-bit userspace** on a 64-bit chip, so it needs `app-armeabi-v7a-release.apk` or the universal APK. Nothing else in the manifest gates it — minSdk is 24, no feature is required, all screen sizes are supported — so on Android TV, "not compatible" means the ABI. Confirm with `adb shell getprop ro.product.cpu.abi` |
 | ⬜ | **The banner in a real launcher row.** The system resolves it — `cmd package resolve-activity -c LEANBACK_LAUNCHER` returns our activity with `nonLocalizedLabel=Relay Player` and a bound `banner=` resource, and the package appears in a `LEANBACK_LAUNCHER` query — but the Google TV emulator image gates its home screen behind Google account setup, so the row itself has never been seen. Check on the Chromecast: whether sideloaded apps appear in the apps row at all, and whether the banner reads at the launcher's own scaling |
 | ⬜ | The banner at real launcher scale — it has only been checked as an image file, centre-line aligned, never on a panel at viewing distance |
@@ -178,10 +179,59 @@ against a real panel.
 | ⬜ | **Add source with Advanced sources off, then *Set up Live TV*.** The dialog shows its three points, Cancel leaves the switch off, accept opens the subscription form. Check on a phone and on the TV emulator (the button is in the rail there), and that Settings' own switch still asks the same thing |
 | ⬜ | **Pasting a real provider link.** The link from a real welcome email, pasted on a phone: the server, username and masked password shown match, Connect succeeds, and the account works as a typed one does. Also a link with `&amp;` or wrapped over two lines from a mail client. If a provider's link shape is not recognised, note the shape (not the host) here |
 | ⬜ | **The Connected screen against a real panel.** End date and screens at once match what the provider says; a trial line says trial; the category count matches the picker |
+| ⬜ | **Check a whole country in one run (group_check_screen.dart, 2026-11-29).** Tick one country, press *Check these channels*, let it run, then *Keep only the working channels*. Seen so far, on the Windows build against one real line: Canada's 8 categories read (208 channels), the run started and got through 7 channels (5 of the first category played, 2 did not) before it was stopped by hand, and *Keep only the working channels* stayed off because no category was checked all the way through, as designed. Not yet seen: a full run to the end, how long it takes for a real country (the intro says about 28 minutes from 8 s a channel, a guess), whether a long run of quick opens trips the provider, or the result applied in Live TV |
+| ⬜ | **What is on now under a Live TV channel (guide_now_provider.dart, 2026-11-29).** With a guide added and fetched once by a What's on search, open Live TV and wait a few seconds: channels the app is sure of show the programme and when it ends, the rest show nothing, and scrolling and opening channels is no slower while it reads. Seen on the Windows build (2026-11-29) with three cached guides, one of them nearly 500 MB: the channel list appeared first and stayed usable, and about a minute later the Canada rows that matched showed a programme and an end time while the "Welcome" banner row showed none. Not yet timed on a phone or a Fire TV, where the guide pass is the number to watch, and the scroll feel while it runs was not measured |
 | ⬜ | **"What do you watch?" on a real panel.** Which places and kinds come up, how many categories end up unplaced, and whether a choice like one country plus News and Sport picks what a person would expect. This is the open question in §4.1: the guess was only tested on made-up names |
 | ⬜ | **The chips and the review on a TV with a remote.** Readable from a sofa, every chip reachable, Fine-tune and back, Continue to the review, *Open Live TV* landing on the Live TV tab |
-| ⬜ | **Channel picker's two choices.** Unticking one channel from a whole category keeps the rest; Done saves; Live TV then shows only the ticked ones |
+| ⬜ | **Channel picker ticks.** Unticking one channel from a whole category keeps the rest; Done saves; Live TV then shows only the ticked ones. (Since 2026-11-28 the two choices above the list are one line that follows the ticks, Back keeps them too, and the category picker saves on leaving rather than on Save: see §6c) |
 | ⬜ | **The add form on a TV opens on the typed fields**, with the three ways in above them; whether that pushes the fields too far down on a 540 dp screen to be comfortable with a remote |
+
+## 6c. Live TV settings and playback info, built 2026-11-28 (#47, #48): tests only
+
+architecture.md §4.1 and §10.3. Pinned by `live_tv_settings_test.dart`,
+`channel_checker_test.dart` and `playback_stats_test.dart`; not run on a
+device, an emulator or against a real panel.
+
+| # | What |
+|---|---|
+| ⬜ | **Leaving the category picker keeps the choice.** Tick a category, press the remote's Back out of the screen (no Done), and Live TV shows it. Also: tick, press Home, kill the app from recents, reopen; the tick should be there (written when the app was hidden) |
+| ⬜ | **Leaving the channel picker with Back keeps the ticks**, and opening it and backing out unchanged leaves the category as it was |
+| ⬜ | **Channel search on a real panel.** Type a word, switch to *Channels*: how long the full list takes to arrive and parse on a phone and on a Fire TV stick (§4.1's one exception, 5.3 MB on the Phase 0 panel). Channels in a category a hidden word covers must not appear; ticking one shows up in Live TV under its category |
+| ⬜ | **Check channels against a one-connection line.** Run it over a category of 20 or so on Windows or a real device (not the emulator: its clock runs over a black picture, so everything "works"). Watch for: the preview showing each channel, the panel never reporting two connections, results that match playing the channels by hand, and Live TV playing straight after a run (the slot was released). Note how many it marked working and whether the provider complained or blocked the line; if it did, the gap and timeout in `channel_checker.dart` need to change |
+| ⬜ | **Looking at the results.** After a run, *Working* and *Not working* show only those; Check then rechecks only what is shown. The play button on a "No picture" row opens the player: note whether the channel really is dead, and whether the player's verdict ever disagrees with the check's. The play buttons are dim and do nothing while a check runs. On a phone the chips wrap rather than run off the screen |
+| ⬜ | **Check channels, then hide the app mid-run.** It should stop; coming back shows the results so far and no stream playing |
+| ⬜ | **Playback info on Windows and Android.** Turn it on from the button beside the track picker. Which rows appear for a Plex title, a local file and a live channel; whether `video-bitrate` and the fps settle within a few seconds; that the decoder row says hardware on a device where it should; that it stays on for the next title and survives a restart |
+| ⬜ | **Playback info on a TV with a remote.** The button is reachable from play/pause, and the panel is readable from a sofa without covering the title bar |
+
+## 6d. What's on, built 2026-11-28 (#50): tests only
+
+**Reworked 2026-11-29: the guide replaces Brave** (architecture.md §21.6,
+top note). The Brave lines below are history. Still to run **on a device**,
+none of it done: add a guide in Settings, AI features, TV guide and look up a
+show and a team (does the time match the network's own schedule; does a local
+station's time differ from the guide's national one); how long a lookup takes
+with a national guide on a phone and on a **Fire TV stick** (a 58 MB gzip took
+about 16 s on a desktop); the first download on mobile data and on Wi-Fi;
+removing the guide deletes the cached file; a wrong address and an HTML page
+are refused in words; with a provider set up, the consent names every
+provider in the chain, and a refused consent still gives name-matched
+channels; several providers: break the first one (bad key) and check the next
+answers and that the same dialog covered it.
+
+architecture.md §21.6. Not yet run against a real AI
+provider. The full checklist is in issue #50 (setup and gating, consent,
+sports and show lookups checked against the league's or network's own
+schedule, bad input, timezone changes, channel matching, and a proxy check
+that no channel name leaves the device). Record results there, naming no
+IPTV provider (CLAUDE.md §1).
+
+**First pass, 2026-11-28:** `docs/WHATS_ON_TEST_RESULTS.md` (Brave with a
+free OpenRouter model: 4 empty, 1 wrong). Its findings 1, 3 to 10 and 12 are
+fixed (architecture.md §21.6). Still to run: the same queries with **Google
+Gemini** as the provider, which now searches Google itself and needs no
+Brave key; check that each result's "Found on" site is one Gemini's
+searches really returned, and whether the empty-result reasons point at a
+check or at the model.
 
 ## 6a. iOS simulator, first run, 2026-09-23
 

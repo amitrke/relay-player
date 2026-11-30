@@ -250,6 +250,18 @@ Three things the run showed:
 - **The runner's newest Xcode was 26.6**, not the 27.0 used locally. Apple
   accepted it. When Apple raises its minimum SDK, the image has to catch up
   first, and the upload will fail until it does.
+
+  > **Warned, 2026-11-28 (build `1.0.9 (59)`, run 46219742154):** App Store
+  > Connect accepted the upload but sent ITMS-90725: built with the iOS 26.5
+  > SDK, and from April 2027 iOS apps must be built with the iOS 27 SDK
+  > (Xcode 27) or later. The run's *Select the newest Xcode* step picked
+  > Xcode 26.6, the newest on `macos-latest` that day, so the step is doing
+  > its job and the image is what lags. **Nothing to change until the image
+  > carries Xcode 27**; then the step picks it up by itself. If it still does
+  > not by early 2027, move the job to a runner label that has Xcode 27 (a
+  > newer `macos-*` image) rather than installing Xcode by hand. Every
+  > upload until then will carry the same warning, and none of them is
+  > blocked by it.
 - **"Upload Symbols Failed" for every media_kit framework** (Avcodec, Mpv,
   Dav1d, ...). They ship prebuilt without dSYMs. It is a warning; their
   crashes will not symbolicate, the same as Play's native-symbols warning.

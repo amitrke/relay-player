@@ -5,6 +5,7 @@ import '../../data/transfer/transfer_bundle.dart';
 import '../advanced_sources/hidden_words_controller.dart';
 import '../advanced_sources/xtream_controller.dart';
 import '../ai/ai_controller.dart';
+import '../whats_on/guide_store.dart';
 import '../library/library_cache_provider.dart';
 import '../local_network/smb_controller.dart';
 import '../metadata/tmdb_controller.dart';
@@ -101,16 +102,25 @@ class TransferService {
     TransferredAi? ai;
     final setup = await _ref.read(aiSetupProvider.future);
     if (setup != null) {
+      final all = [setup, ...await _ref.read(aiBackupsProvider.future)];
       // A provider on this very machine means nothing on another one: Ollama at
-      // localhost would point the TV at itself.
-      if (_isThisDevice(setup.config.host)) {
-        notes.add(
-          tr.transfer.notes.aiLocal,
+      // localhost would point the TV at itself. The others still go, in order.
+      final sendable = [
+        for (final s in all)
+          if (!_isThisDevice(s.config.host))
+            TransferredAi(s.config.toJson(), s.apiKey),
+      ];
+      if (sendable.length < all.length) notes.add(tr.transfer.notes.aiLocal);
+      if (sendable.isNotEmpty) {
+        ai = TransferredAi(
+          sendable.first.config,
+          sendable.first.key,
+          more: sendable.skip(1).toList(),
         );
-      } else {
-        ai = TransferredAi(setup.config.toJson(), setup.apiKey);
       }
     }
+
+    final guides = await _ref.read(guideUrlsProvider.future);
 
     final trackerTokens = await _ref.read(trackerTokenStoreProvider).load();
 
@@ -122,6 +132,7 @@ class TransferService {
         smb: smb,
         tmdbKey: tmdbKey,
         ai: ai,
+        guides: guides,
         trackers: {
           for (final e in trackerTokens.entries) e.key.name: e.value.toJson(),
         },
@@ -194,7 +205,16 @@ class TransferService {
       await step(TransferItem.ai, () async {
         final config = AiProviderConfig.fromJson(ai.config);
         if (config == null) throw const FormatException('Unknown provider.');
+        // The list arrives as the list: the main provider is replaced as it
+        // always was, and the ones after it with it, so the order the sender
+        // chose is the order tried here.
         await _ref.read(aiSetupProvider.notifier).restore(config, ai.key);
+        await _ref.read(aiBackupsProvider.future);
+        await _ref.read(aiBackupsProvider.notifier).restoreAll([
+          for (final m in ai.more)
+            if (AiProviderConfig.fromJson(m.config) case final c?)
+              AiSetup(c, m.key),
+        ]);
       });
       if (failed.isEmpty) {
         notes.add(
@@ -218,6 +238,13 @@ class TransferService {
           await _ref.read(trackersProvider.notifier).importTokens(tokens);
         }
       });
+    }
+
+    if (bundle.guides.isNotEmpty) {
+      await step(
+        TransferItem.guides,
+        () => _ref.read(guideUrlsProvider.notifier).restore(bundle.guides),
+      );
     }
 
     if (failed.isNotEmpty) {

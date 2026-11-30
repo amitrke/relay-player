@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'routed_interface.dart';
+
 /// One network interface, reduced to what picking an address needs.
 typedef LanInterface = ({String name, List<String> addresses});
 
@@ -11,7 +13,22 @@ typedef LanInterface = ({String name, List<String> addresses});
 /// a real LAN interface is any use to a phone in the room, and the order
 /// matters because showing the VPN's address produces a QR code that scans
 /// perfectly and never connects.
-String? pickLanAddress(Iterable<LanInterface> interfaces) {
+///
+/// [routedAddresses] are the addresses of the interface the operating system
+/// would actually send traffic out of. A name cannot say that an adapter is
+/// unplugged, and Windows keeps an unplugged adapter's last lease on the list
+/// (§17.5), so the live one goes first among the interfaces that already look
+/// like Wi-Fi or Ethernet.
+///
+/// It is a tie-breaker and nothing more, on purpose. A full-tunnel VPN is the
+/// routed interface too, and one whose adapter is called "Tailscale" or
+/// "WireGuard" is not on the virtual lists below; letting the route promote it
+/// would show its address, which is the QR that scans and never connects. So a
+/// routed interface that is not named like a LAN one changes nothing.
+String? pickLanAddress(
+  Iterable<LanInterface> interfaces, {
+  Set<String> routedAddresses = const {},
+}) {
   ({int rank, String address})? best;
   for (final iface in interfaces) {
     final name = iface.name.toLowerCase();
@@ -21,12 +38,16 @@ String? pickLanAddress(Iterable<LanInterface> interfaces) {
     }
     for (final address in iface.addresses) {
       if (!_isPrivate(address)) continue;
-      // Wired and wireless first; anything else private still beats nothing.
-      final rank =
+      // Wired and wireless first, the routed one of those ahead of its
+      // siblings; anything else private still beats nothing.
+      final looksLikeLan =
           _preferredPrefixes.any(name.startsWith) ||
-              _preferredWords.any(name.contains)
-          ? 0
-          : 1;
+          _preferredWords.any(name.contains);
+      final rank = !looksLikeLan
+          ? 1
+          : routedAddresses.contains(address)
+          ? -1
+          : 0;
       if (best == null || rank < best.rank) {
         best = (rank: rank, address: address);
       }
@@ -72,13 +93,27 @@ bool _isPrivate(String address) {
 }
 
 /// [pickLanAddress] over this device's real interfaces.
-Future<String?> findLanAddress() async {
+///
+/// [routedInterfaceIndex] is a seam for tests; by default it asks the operating
+/// system (Windows only, null elsewhere, where a name-based pick is what ran
+/// before and stale entries are not a known problem).
+Future<String?> findLanAddress({
+  int? Function() routedInterfaceIndex = windowsRoutedInterfaceIndex,
+}) async {
   final found = await NetworkInterface.list(
     type: InternetAddressType.IPv4,
     includeLoopback: false,
   );
-  return pickLanAddress([
-    for (final i in found)
-      (name: i.name, addresses: [for (final a in i.addresses) a.address]),
-  ]);
+  final routed = routedInterfaceIndex();
+  return pickLanAddress(
+    [
+      for (final i in found)
+        (name: i.name, addresses: [for (final a in i.addresses) a.address]),
+    ],
+    routedAddresses: {
+      if (routed != null)
+        for (final i in found)
+          if (i.index == routed) for (final a in i.addresses) a.address,
+    },
+  );
 }

@@ -195,6 +195,9 @@ const _regionNames = <String, String>{
   'russia': 'ru', 'russian': 'ru',
   'arabic': 'ar', 'arab': 'ar',
   'india': 'in', 'indian': 'in', 'hindi': 'in', 'tamil': 'in',
+  // 14 "Bollywood" categories on one real line named no country and were left
+  // out of India's chip (2026-11-29).
+  'bollywood': 'in',
   'telugu': 'in', 'malayalam': 'in', 'kannada': 'in', 'bengali': 'in',
   'punjabi': 'in', 'marathi': 'in', 'gujarati': 'in', 'oriya': 'in',
   'pakistan': 'pk', 'urdu': 'pk',

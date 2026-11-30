@@ -33,6 +33,27 @@
       "title": "A continuación",
       "playingIn": "Se reproduce en {seconds} s",
       "playNow": "Reproducir ahora"
+    },
+    "stats": {
+      "title": "Información de reproducción",
+      "show": "Mostrar información de reproducción",
+      "hide": "Ocultar información de reproducción",
+      "waiting": "Esperando al reproductor…",
+      "video": "Vídeo",
+      "audio": "Audio",
+      "container": "Contenedor",
+      "decoder": "Decodificador",
+      "software": "Software",
+      "hardware": "{name}, hardware",
+      "output": "Salida",
+      "buffer": "Búfer",
+      "network": "Red",
+      "dropped": "Fotogramas perdidos",
+      "droppedValue": "{output} en la salida, {decoder} al decodificar",
+      "channels": {
+        "one": "{n} canal",
+        "other": "{n} canales"
+      }
     }
   },
   "languages(map)": {
@@ -238,6 +259,7 @@
       "numbered": "Categoría {n}",
       "other": "Otros"
     },
+    "nowUntil": "{title} · hasta las {time}",
     "noPanel": "Aún no hay ninguna suscripción de IPTV.",
     "addOne": "Añadir uno",
     "noCategories": "Aún no has elegido canales.\nTu proveedor tiene decenas de miles, así que Subnext Player solo carga los que eliges.",
@@ -275,7 +297,9 @@
       "partsFailed": "No se pudieron buscar {failed} de {parts} partes, así que parte de tu biblioteca no se revisó. Puede que el proveedor esté limitando las solicitudes"
     },
     "presetOther": "Otro",
-    "hintOpenRouter": "Los identificadores de modelo están en openrouter.ai/models. Los gratuitos terminan en \":free\".",
+    "hintOpenRouter": "Por defecto se usa el enrutador gratuito de OpenRouter, que elige un modelo gratuito en cada petición. Cargar modelos lista el resto, los gratuitos primero.",
+    "hintGemini": "Consigue una clave en Google AI Studio y luego usa Cargar modelos para elegir uno. Con Gemini, Qué dan puede buscar en Google si no se añade una guía de TV.",
+    "hintNvidia": "Consigue una clave en build.nvidia.com. Por defecto hay un modelo Nemotron gratuito; Cargar modelos lista el resto. Los modelos alojados gratuitos tienen límites de uso y pueden tardar en responder.",
     "hintOllama": "Usa la dirección de tu ordenador en esta red, por ejemplo http://192.168.1.20:11434/v1. Nada sale de tu red.",
     "hintCustom": "Cualquier servicio que use el formato de chat de OpenAI.",
     "feature": {
@@ -284,7 +308,9 @@
       "naturalSearchTiming": "Una biblioteca grande se envía en varias solicitudes de unos cientos de títulos cada una, así que una búsqueda hace más de una.",
       "recommendations": "Recomendaciones",
       "recommendationsSends": "Las películas que has visto recientemente, y los títulos y años de lo que aún no has visto en tu biblioteca.",
-      "recommendationsTiming": "Las sugerencias se preparan en segundo plano poco después de abrir la app, pero solo cuando ha cambiado lo que has visto o tienen más de un día, así que no hay una solicitud en cada inicio."
+      "recommendationsTiming": "Las sugerencias se preparan en segundo plano poco después de abrir la app, pero solo cuando ha cambiado lo que has visto o tienen más de un día, así que no hay una solicitud en cada inicio.",
+      "whatsOn": "Qué dan",
+      "whatsOnSends": "Los nombres de los canales de tu guía de TV y de tus propios canales que podrían coincidir, para elegir cuáles de los tuyos los emiten. Con Gemini y sin guía añadida, también tu texto de búsqueda, que Google busca. Nada más sobre tus canales o fuentes."
     },
     "errors": {
       "ranOutThinking": "El modelo se quedó sin espacio de respuesta mientras pensaba y nunca dio una respuesta. Funcionará mejor un modelo que no «piense» antes.",
@@ -304,7 +330,8 @@
       "searchOff": "La búsqueda en lenguaje natural está desactivada para este proveedor.",
       "searchFailed": "La búsqueda falló.",
       "noSignal": "Mira antes una película, para que haya algo en lo que basar las sugerencias.",
-      "noPicks": "Esta vez el modelo no eligió nada."
+      "noPicks": "Esta vez el modelo no eligió nada.",
+      "alreadyAdded": "Ese proveedor y modelo ya están configurados."
     },
     "consentTitle": "¿Enviar datos a {provider}?",
     "consentBody": "{feature} enviará esto a {provider}: {sends}",
@@ -342,6 +369,65 @@
     "backToResults": "Volver a los resultados",
     "askAi": "Preguntar a la IA",
     "becauseYouWatched": "Porque viste "
+  },
+  "whatsOn": {
+    "chip": "Qué dan",
+    "searching": "Buscando…",
+    "nothingFound": "No apareció nada para \"{query}\".",
+    "noTimes": "Aparecieron páginas para \"{query}\", pero ninguna daba una hora y una cadena para una emisión próxima.",
+    "why": {
+      "unreadable": "No se pudo leer la respuesta de la IA.",
+      "noneListed": "La IA no encontró en esas páginas ninguna emisión próxima con hora y cadena.",
+      "dropped": "La IA dio {n}, y las comprobaciones las dejaron fuera: {reasons}.",
+      "missing": "{n} sin cadena",
+      "noZone": "{n} sin zona horaria",
+      "badTime": "{n} con una hora imposible",
+      "noSource": "{n} no salían de una página encontrada",
+      "over": "{n} ya terminadas o empezadas hace mucho",
+      "tooFar": "{n} a más de un mes"
+    },
+    "lookedUp": "Encontrado en línea a las {time}. Las horas vienen de las páginas enlazadas; compruébalas antes de fiarte.",
+    "checkLocal": "Es la hora nacional. Tu emisora local puede emitirlo a otra hora, así que consulta la programación local.",
+    "foundOn": "Encontrado en {site}",
+    "onYourChannels": "EN TUS CANALES",
+    "noBrowser": "No se pudo abrir un navegador para esa página.",
+    "groundedBy": "Buscado con Google",
+    "startedAgo": "empezó hace {n} min",
+    "mayBeOver": "empezó hace {n} min, puede que haya terminado",
+    "inMinutes": "en {n} min",
+    "inHours": "en {n} h",
+    "inDays": {
+      "one": "en {n} día",
+      "other": "en {n} días"
+    },
+    "errors": {
+      "notSetUp": "Qué dan necesita la dirección de una guía de TV, o Google Gemini como proveedor de IA, en Ajustes, Funciones de IA.",
+      "notAllowed": "Qué dan está desactivado en Ajustes, Funciones de IA."
+    },
+    "guide": {
+      "title": "Guía de TV para Qué dan",
+      "intro": "Qué dan lee las próximas emisiones de una guía XMLTV que añadas (una dirección .xml o .xml.gz). La app no incluye ninguna. Las horas vienen de la guía y la búsqueda se hace en este dispositivo.",
+      "addressLabel": "Dirección de la guía",
+      "size": "Una guía nacional puede pesar decenas de megabytes. Se descarga aquí y se actualiza cada pocas horas, así que usa Wi-Fi.",
+      "add": "Comprobar y añadir",
+      "checking": "Comprobando…",
+      "remove": "Quitar",
+      "credit": "De tu guía de TV",
+      "fromYourGuide": "De tu guía de TV",
+      "lookedUp": "Leído de tu guía de TV a las {time}. Las guías cambian; comprueba una hora antes de fiarte de ella.",
+      "onYourChannelsAi": "EN TUS CANALES (ELEGIDOS POR IA)",
+      "errors": {
+        "badAddress": "Eso no es una dirección web.",
+        "alreadyAdded": "Esa guía ya está añadida.",
+        "tooMany": "Puedes añadir como máximo {n} guías.",
+        "unreachable": "No se pudo acceder a esa dirección. Revísala y tu conexión.",
+        "status": "Esa dirección respondió con un error (HTTP {status}).",
+        "notAGuide": "Esa dirección no parece una guía XMLTV."
+      }
+    },
+    "chooseChannel": "¿En qué canal abrirlo?",
+    "noChannelOfYours": "Ninguno de tus canales lo emite. Comprueba que la categoría de ese canal esté seleccionada en TV en directo.",
+    "stillMatching": "Aún se está relacionando con tus canales…"
   },
   "settings": {
     "about": {
@@ -415,7 +501,14 @@
       "allowedOn": "Permitido el {date}",
       "notAllowed": "Aún no está permitido. Se te preguntará la primera vez.",
       "switchOff": "Desactivar",
-      "allow": "Permitir"
+      "allow": "Permitir",
+      "addAi": "Añadir un proveedor de IA",
+      "order": "Se prueban en este orden. Si uno no responde, se usa el siguiente.",
+      "modelHint": "Elige un modelo o escribe un id",
+      "loadModels": "Cargar los modelos de este proveedor",
+      "loadingModels": "Cargando…",
+      "modelsLoaded": "{n} modelos cargados.",
+      "modelsNone": "Ese proveedor no listó modelos."
     },
     "appearance": {
       "palette": {
@@ -649,16 +742,17 @@
     "picker": {
       "patternNone": "Ese patrón no coincidió con nada.",
       "title": "Categorías de {catalogue}",
-      "save": "Guardar",
+      "done": "Listo",
       "noMatch": "Nada coincide con «{query}».",
       "noneChosen": "Aún no has elegido nada.",
       "search": "Buscar en todas las categorías",
+      "searchChannels": "Buscar nombres de canales",
       "chosen": "Elegidas {n}",
       "hideWords": "Ocultar palabras",
       "hideCount": "Ocultas {n}",
       "pattern": "Patrón",
-      "untickedOne": "Se desmarcó «{name}», que oculta «{word}». Guarda para conservarlo.",
-      "untickedMany": "Se desmarcaron {n} categorías elegidas que oculta «{word}». Guarda para conservarlo.",
+      "untickedOne": "Se desmarcó \"{name}\", que \"{word}\" oculta.",
+      "untickedMany": "Se desmarcaron {n} categorías elegidas que \"{word}\" oculta.",
       "showingHidden": "Se muestran las categorías que dejan fuera tus palabras ocultas.",
       "hiddenCount": "{n} ocultas por tus palabras.",
       "hideAgain": "Volver a ocultar",
@@ -678,7 +772,10 @@
         "one": "{n} categoría",
         "other": "{n} categorías"
       },
-      "channels": "Canales"
+      "channels": "Canales",
+      "scopeCategories": "Categorías",
+      "scopeChannels": "Canales",
+      "fetchingChannels": "Obteniendo todos los canales de tu suscripción para poder buscarlos. Ocurre una vez mientras esta pantalla está abierta, y en una suscripción grande son varios megabytes."
     },
     "channels": {
       "done": "Listo",
@@ -689,10 +786,48 @@
       "clear": "Desmarcar",
       "clearShown": "Desmarcar los mostrados",
       "none": "Tu proveedor no tiene canales en esta categoría.",
-      "wholeTitle": "Categoría completa · {n} canales",
-      "wholeSub": "Los canales nuevos que añada tu proveedor aparecen solos.",
-      "someTitle": "Solo los que marque · {picked} de {total}",
-      "someSub": "Los canales añadidos más tarde quedan ocultos hasta que los marques."
+      "allTicked": "Los {n} canales marcados. Los canales que tu proveedor añada después aparecerán solos.",
+      "someTicked": "{picked} de {total} marcados. Solo se quedan estos; los canales añadidos después siguen ocultos hasta que los marques."
+    },
+    "groupCheck": {
+      "open": "Comprobar estos canales",
+      "title": "Comprobar canales",
+      "intro": "{n} canales en {m} categorías. Cada uno se reproduce sin sonido unos segundos, uno a uno, con la conexión de tu suscripción, así que puede tardar: unos {minutes} minutos. Puedes parar y seguir más tarde, y los resultados se conservan hasta que cierres la app.",
+      "loading": "Leyendo las listas de canales, {n} de {total}",
+      "loadFailed": "No se pudieron leer {n} categorías y se omiten.",
+      "retry": "Leerlas de nuevo",
+      "start": "Empezar a comprobar",
+      "resume": "Continuar, quedan {n}",
+      "allDone": "Se han comprobado todos los canales.",
+      "keep": "Conservar solo los canales que funcionan",
+      "row": "{ok} funcionan, {bad} no, {left} por comprobar",
+      "confirmTitle": "¿Conservar solo los canales que funcionan?",
+      "confirmBody": "Conserva {kept} canales que funcionan y quita {removed}. Se quitan {dropped} categorías sin ninguno que funcione. Las categorías sin comprobar del todo se dejan como están. Una categoría reducida es una lista fija: los canales que tu proveedor añada después seguirán ocultos hasta que los marques.",
+      "confirm": "Conservar los que funcionan",
+      "cancel": "Cancelar",
+      "applied": "Se conservaron los canales que funcionan. Se quitaron {n} categorías sin ninguno.",
+      "nothing": "Nada que comprobar: marca primero algunas categorías."
+    },
+    "check": {
+      "start": {
+        "one": "Comprobar {n} canal",
+        "other": "Comprobar {n} canales"
+      },
+      "stop": "Dejar de comprobar",
+      "progress": "Comprobando {n} de {total}",
+      "note": "Cada canal se reproduce sin sonido unos segundos, de uno en uno, con la conexión de tu suscripción.",
+      "keepWorking": {
+        "one": "Quedarse con el {n} que funciona",
+        "other": "Quedarse con los {n} que funcionan"
+      },
+      "works": "Funciona · {seconds} s",
+      "noPicture": "Sin imagen",
+      "failed": "Error",
+      "ended": "Se detuvo",
+      "showAll": "Todos",
+      "showWorking": "Funcionan",
+      "showFailed": "No funcionan",
+      "play": "Reproducir {name}"
     },
     "hidden": {
       "title": "Ocultar palabras",
@@ -763,7 +898,7 @@
     },
     "watch": {
       "title": "¿Qué ves?",
-      "sub": "Elige unos cuantos. Puedes cambiarlo cuando quieras.",
+      "sub": "Elige los países que quieres. Todo lo demás se queda fuera, y puedes cambiarlo cuando quieras.",
       "regions": "Países e idiomas",
       "kinds": "Tipos de canal",
       "more": "Ver los {n}",
@@ -802,8 +937,7 @@
       "neverShowNone": "Nada oculto",
       "edit": "Editar",
       "later": "Puedes cambiar todo esto más tarde en Ajustes, Fuentes avanzadas.",
-      "open": "Abrir TV en directo",
-      "link": "Lo que ves"
+      "open": "Abrir TV en directo"
     }
   },
   "transfer": {
@@ -886,7 +1020,7 @@
       "tmdb": "Clave de TMDB",
       "tmdbSub": "Tu propia clave para los filtros de género, valoración e idioma.",
       "ai": "Proveedor de IA",
-      "aiSub": "El proveedor, su modelo y tu clave.",
+      "aiSub": "Los proveedores de IA que añadiste, con sus modelos y claves, en el orden en que se prueban.",
       "settings": {
         "one": "{n} ajuste",
         "other": "{n} ajustes"
@@ -903,6 +1037,12 @@
       "newer": "Ese paquete es de una versión más reciente de la app. Actualiza este dispositivo e inténtalo de nuevo.",
       "trackers": "Seguimiento de lo visto",
       "trackersSub": "Tus inicios de sesión en Trakt, Simkl, AniList y MyAnimeList. Aceptarlos aquí es aceptar enviar también lo que veas en este dispositivo.",
+      "guides": "Guías de TV",
+      "guidesSub": "Las direcciones de guía que añadiste para «Qué hay». Una dirección puede incluir un acceso, así que solo va a un dispositivo que apruebes.",
+      "guideCount": {
+        "one": "{n} guía",
+        "other": "{n} guías"
+      },
       "services": {
         "one": "{n} servicio",
         "other": "{n} servicios"

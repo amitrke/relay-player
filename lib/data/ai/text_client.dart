@@ -46,7 +46,9 @@ class OpenAiCompatibleClient implements TextGenerationClient {
                connectTimeout: const Duration(seconds: 10),
                // Free and local models can be slow; a long answer from a small
                // box on the LAN is normal, not a failure.
-               receiveTimeout: const Duration(seconds: 90),
+               // 150 s: free hosted models answered a long prompt in 50 to
+              // 100 s in the 2026-11-29 eval, and one read timed out at 180.
+              receiveTimeout: const Duration(seconds: 150),
              ),
            );
 
@@ -108,11 +110,13 @@ class OpenAiCompatibleClient implements TextGenerationClient {
       }
       return content;
     } on DioException catch (e) {
-      throw AiException(_explain(e));
+      throw AiException(explain(e));
     }
   }
 
-  static String _explain(DioException e) {
+  /// A failed request in words fit to show. Shared with the Gemini client
+  /// (gemini_grounded.dart), whose errors come in the same shape.
+  static String explain(DioException e) {
     final status = e.response?.statusCode;
     final detail = _detail(e.response?.data);
     final suffix = detail == null ? '' : ' ($detail)';

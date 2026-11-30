@@ -867,6 +867,45 @@ Things learned during scaffolding that aren't among the four questions:
 
 ---
 
+## Q7 — A guide from outside the panel, measured 2026-11-29
+
+Q6 ended on "guide data can only come from outside the panel". Two public
+per-country XMLTV sources were looked at (not named here, CLAUDE.md §1). Both
+publish one `.xml.gz` per country, with sports, local stations and streaming
+channels.
+
+| Measure | Result |
+|---|---|
+| US file, gzip | 58 MB, 12,594 `<channel>`, 1.1 M `<programme>` |
+| Canada file, gzip | 9 MB, 741 channels, 114 k programmes |
+| Streaming scan in Dart, US file, one query, desktop | about 16 s, in an isolate, memory flat |
+| Channel naming | guide: "US - NBC WHIZ Zanesville OH". Channel list: "WHIZ-DT" |
+
+- **Time is solved, channel identity is not.** Every programme carries a start
+  and stop with its own offset, but a guide's channel names do not match an
+  IPTV list's, which is where the AI step comes in (architecture.md §21.6).
+- **Eval** (`tool/whats_on_channels_eval.py`, a free model, 4 queries, 20
+  guide channels, a stand-in channel list: a second guide's names plus
+  synthetic national entries with IPTV-style decoration): the model found
+  11 of 11 known national matches, the name rules 9 of 11 (one wrong pick:
+  "Game Show Network HD East" for the West feed). For local stations, which
+  have no ground truth here, the model chose call-sign entries that look
+  right (WHIZ, KNBN, KTAL, KOB, WOLO, KODE, KGMB) and the name rules chose
+  none. **The model over-matched once**: all 15 "NFL nn" channels for "NFL
+  Network", which is where the single-best prompt rule and the cap of 3
+  came from.
+- **Caveats:** the synthetic twins are mangled copies of the guide's own
+  names, so 11 of 11 is the easy case; the local matches are unverified by
+  anyone who knows those stations; four queries is a small sample; one run
+  hit a 180 s read timeout on a free hosted endpoint (50 to 100 s per query
+  otherwise), which is the case backup providers are for.
+- **Not measured:** the scan on a phone or Fire TV stick; a real provider's
+  channel list; either source's terms for automated fetching.
+- **Brave, same day:** the same model with Brave results listed nothing for
+  10 of 12 queries. The Brave path was removed from the app.
+
+---
+
 ## Phase 0 exit checklist
 
 Phase 1 should not start until every line here is true:
