@@ -366,6 +366,29 @@ unchanged; what changed is the first thing the picker shows.
   12 s timeout) a hundred and fifty channels is on the order of ten to thirty
   minutes. The screen says so up front, from eight seconds a channel, which is
   a guess. Not yet timed on a phone or a TV.
+- **What is on now, under a channel in Live TV (2026-11-29).** Where a guide has
+  been added, a Live TV row shows the programme on now and when it ends, in a
+  second line under the name. **Only what is certain is shown.** A channel is
+  tied to a guide channel by the line's own `epg_channel_id` equalling a guide
+  channel id, or by an identical name once the region prefix, quality tags and
+  brackets are off; a name that fits two guide channels shows nothing. Measured
+  on one real line against two public guides: Canada 208 channels, 64 with an
+  `epg_channel_id`, 33 matched by id and 71 more by exact name (50% placed);
+  USA 1,032 channels, 1 with an id, 202 placed by exact name (20%). The line's
+  own ids are not the way in (Phase 0 already found most channels have none).
+  No looser rule was tried, so the rest show nothing; a looser tier would need
+  its wrong-match rate checked by eye first.
+  **Lazy, so Live TV is never slower for it.** Nothing starts until a row is
+  built, then it waits three seconds with rows still on screen, and leaving the
+  tab first cancels it. It reads **only a guide already on the device** and never
+  downloads one, so opening a channel list does not cost tens of megabytes on
+  mobile data: the guide arrives when a What's on search fetches it. The scan
+  is one pass in its own isolate that keeps only the programme on now and the
+  next for each guide channel (a few thousand short entries); rows then look
+  their channel up, and only rows that are built ever do. The result is held
+  30 minutes. Any failure is silent: the row is what it always was. The cost
+  not measured is that pass on a phone or a TV (about 16 s for the US file on
+  desktop, for a search).
 - **The region and kind are guesses from names** (`category_facets.dart`),
   like the language guess under §12 Search. A short code counts only as a
   whole leading word or a part of its own, in capitals, so "IT" in an English

@@ -201,6 +201,17 @@ final guideFilesProvider = FutureProvider.autoDispose<List<File>>((ref) async {
   return files;
 });
 
+/// The guide files that are already on the device for [urls], whatever their
+/// age, in the order given. Never touches the network: Live TV's "what is on"
+/// line uses what a What's on search has fetched and fetches nothing itself.
+Future<List<File>> cachedGuideFiles(List<String> urls) async {
+  final dir = await _guideDir();
+  return [
+    for (final url in urls)
+      if (_fileFor(dir, url).existsSync()) _fileFor(dir, url),
+  ];
+}
+
 Future<Directory> _guideDir() async {
   final base = await getApplicationSupportDirectory();
   final dir = Directory('${base.path}${Platform.pathSeparator}guides');

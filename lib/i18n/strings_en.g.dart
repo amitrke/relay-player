@@ -487,6 +487,9 @@ class Translations$liveTv$en {
 	// Translations
 	late final Translations$liveTv$group$en group = Translations$liveTv$group$en.internal(_root);
 
+	/// en: '{title} · until {time}'
+	String nowUntil({required Object title, required Object time}) => '${title} · until ${time}';
+
 	/// en: 'No IPTV subscription set up yet.'
 	String get noPanel => 'No IPTV subscription set up yet.';
 
@@ -3802,6 +3805,7 @@ extension on Translations {
 			'liveTv.group.favourites' => 'Favourites',
 			'liveTv.group.numbered' => ({required Object n}) => 'Category ${n}',
 			'liveTv.group.other' => 'Other',
+			'liveTv.nowUntil' => ({required Object title, required Object time}) => '${title} · until ${time}',
 			'liveTv.noPanel' => 'No IPTV subscription set up yet.',
 			'liveTv.addOne' => 'Add one',
 			'liveTv.noCategories' => 'No channels chosen yet.\nYour provider has tens of thousands, so Subnext Player only loads the ones you pick.',
@@ -4129,9 +4133,9 @@ extension on Translations {
 			'local.settingsAndroid' => 'Android settings',
 			'local.intro' => 'Play videos stored on this device.\nSubnext Player only asks for video access, never full file access.',
 			'local.allowAccess' => 'Allow video access',
-			'local.pickFolderInstead' => 'Or pick a folder instead',
 			_ => null,
 		} ?? switch (path) {
+			'local.pickFolderInstead' => 'Or pick a folder instead',
 			'local.addShare' => 'Add a network share',
 			'local.shares' => 'Network shares',
 			'local.pickedFolders' => 'Folders you picked',

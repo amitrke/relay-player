@@ -259,6 +259,7 @@
       "numbered": "Categoría {n}",
       "other": "Otros"
     },
+    "nowUntil": "{title} · hasta las {time}",
     "noPanel": "Aún no hay ninguna suscripción de IPTV.",
     "addOne": "Añadir uno",
     "noCategories": "Aún no has elegido canales.\nTu proveedor tiene decenas de miles, así que Subnext Player solo carga los que eliges.",

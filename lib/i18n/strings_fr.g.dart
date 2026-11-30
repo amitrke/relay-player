@@ -304,6 +304,7 @@ class _Translations$liveTv$fr extends Translations$liveTv$en {
 
 	// Translations
 	@override late final _Translations$liveTv$group$fr group = _Translations$liveTv$group$fr._(_root);
+	@override String nowUntil({required Object title, required Object time}) => '${title} · jusqu\'à ${time}';
 	@override String get noPanel => 'Aucun abonnement IPTV configuré.';
 	@override String get addOne => 'En ajouter un';
 	@override String get noCategories => 'Aucune chaîne choisie.\nVotre fournisseur en a des dizaines de milliers, donc Subnext Player ne charge que celles que vous choisissez.';
@@ -2067,6 +2068,7 @@ extension on TranslationsFr {
 			'liveTv.group.favourites' => 'Favoris',
 			'liveTv.group.numbered' => ({required Object n}) => 'Catégorie ${n}',
 			'liveTv.group.other' => 'Autres',
+			'liveTv.nowUntil' => ({required Object title, required Object time}) => '${title} · jusqu\'à ${time}',
 			'liveTv.noPanel' => 'Aucun abonnement IPTV configuré.',
 			'liveTv.addOne' => 'En ajouter un',
 			'liveTv.noCategories' => 'Aucune chaîne choisie.\nVotre fournisseur en a des dizaines de milliers, donc Subnext Player ne charge que celles que vous choisissez.',
@@ -2394,9 +2396,9 @@ extension on TranslationsFr {
 			'local.settingsAndroid' => 'les paramètres Android',
 			'local.intro' => 'Lisez les vidéos stockées sur cet appareil.\nSubnext Player ne demande que l\'accès aux vidéos, jamais à tous les fichiers.',
 			'local.allowAccess' => 'Autoriser l\'accès aux vidéos',
-			'local.pickFolderInstead' => 'Ou choisir un dossier',
 			_ => null,
 		} ?? switch (path) {
+			'local.pickFolderInstead' => 'Ou choisir un dossier',
 			'local.addShare' => 'Ajouter un partage réseau',
 			'local.shares' => 'Partages réseau',
 			'local.pickedFolders' => 'Dossiers choisis',

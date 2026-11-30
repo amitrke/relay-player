@@ -11,6 +11,7 @@ import '../advanced_sources/xtream_controller.dart';
 import '../favorites_history/favorites_controller.dart';
 import '../library/poster_grid.dart';
 import 'channel_groups.dart';
+import 'guide_now_provider.dart';
 import '../../i18n/strings.g.dart';
 
 /// The Live TV tab (§12 screen 3), reachable only behind the §8.2 gate.
@@ -404,15 +405,27 @@ class _ChannelListState extends ConsumerState<_ChannelList> {
 /// Was a Material `InkWell` until 2026-09-28. That takes D-pad focus but draws
 /// nothing for it, because the theme sets no `focusColor` (§11), and the TV
 /// layout above makes this list something a remote is expected to walk.
-class _ChannelRow extends StatelessWidget {
+class _ChannelRow extends ConsumerWidget {
   const _ChannelRow({required this.account, required this.channel});
 
   final XtreamAccount account;
   final XtreamChannel channel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = RelayTheme.of(context);
+    // What is on now, only for a row that is actually built (the list is
+    // lazy), and only once the guide has been read in the background. Nothing
+    // here waits on it: until it is ready, or for a channel it cannot place
+    // for certain, the row is exactly what it always was.
+    final on = ref
+        .watch(guideNowIndexProvider)
+        .value
+        ?.nowOn(
+          epgId: channel.epgChannelId,
+          name: channel.name,
+          at: DateTime.now(),
+        );
     Widget placeholder() => Container(
           color: t.bg,
           child: Icon(Icons.tv, color: t.inkDim, size: 18),
@@ -455,15 +468,34 @@ class _ChannelRow extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Text(
-                        channel.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: t.ink,
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            channel.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: t.ink,
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          if (on != null)
+                            Text(
+                              tr.liveTv.nowUntil(
+                                title: on.title,
+                                time: MaterialLocalizations.of(
+                                  context,
+                                ).formatTimeOfDay(
+                                  TimeOfDay.fromDateTime(on.stop.toLocal()),
+                                ),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: t.inkDim, fontSize: 12.5),
+                            ),
+                        ],
                       ),
                     ),
                     Icon(Icons.play_arrow, color: t.inkDim),
