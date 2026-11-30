@@ -86,7 +86,8 @@ Searching *subnext* put two unrelated apps with similar names above it.
 
 What changed, and the lines it was held to:
 
-- **Title: "Subnext Player: NAS & SMB".** A descriptor of what the app does,
+- ~~**Title: "Subnext Player: NAS & SMB".**~~ **Reverted 2026-11-30, see the end
+  of this section.** A descriptor of what the app does,
   not of whose servers it talks to. No third-party brand goes in the title:
   Play's metadata policy is strictest there, and constraint 1 above is easier
   to defend when the most prominent text names only source *types*. Plex is
@@ -111,6 +112,19 @@ Deliberately left out:
   no format claim has been checked on hardware.
 - **IPTV, TV and subtitle terms**, for constraints 2 and 3 and the honesty notes
   above.
+
+**Title reverted to "Subnext Player", 2026-11-30.** The descriptor reached Play
+production with 1.0.9 (the promote run uploads the repository's listing along
+with the build) and the owner decided against it the same day: "NAS & SMB" names
+two source types most people do not search for, and the terms people more likely
+type are Plex and IPTV. Neither goes in the title, for the reasons above: a
+third-party brand there is where Play's metadata policy is strictest, and IPTV
+is Advanced sources, which store copy keeps out (architecture.md section 8.2).
+So the title is the bare brand again. The short and full description changes
+from 2026-11-07 stay as they are; whether any of them was worth keeping is
+still the open question below. Nothing was measured between the two titles
+(a day, and Play had not reported any data yet), so there is no ranking result
+to record either way.
 
 Not yet known: whether any of this moves ranking. At 1+ installs, install
 velocity and ratings likely outweigh text. Once there is traffic, Play
