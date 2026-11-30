@@ -1,0 +1,7 @@
+Search can now tell you when a game or show is on, using the AI provider you set up and a TV guide you add.
+
+You can add several AI providers and pick a model from a list. If one does not answer, the next is tried.
+
+Move to another device now carries your AI providers and TV guides.
+
+Receive shows your device's real network address, and the player can show playback details.
