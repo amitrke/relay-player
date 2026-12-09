@@ -273,7 +273,20 @@
       "one": "{n} Sender durchsuchen",
       "other": "{n} Sender durchsuchen"
     },
-    "all": "Alle"
+    "all": "Alle",
+    "guide": {
+      "open": "TV-Programm",
+      "channel": "Programm des Senders",
+      "failed": "Das Programm dieses Senders konnte nicht geladen werden.",
+      "watchLive": "Live ansehen",
+      "catchUpDays": "Dein Anbieter speichert {n} Tage dieses Senders: vergangene Sendungen mit Markierung lassen sich von Anfang an ansehen.",
+      "none": "Dein Anbieter hat für diesen Sender kein Programm.",
+      "noneShort": "Kein Programm",
+      "onNow": "Läuft jetzt",
+      "watchFromStart": "Von Anfang an",
+      "earlier": "Früher",
+      "later": "Später"
+    }
   },
   "ai": {
     "picks": {
@@ -424,7 +437,10 @@
         "unreachable": "Diese Adresse ist nicht erreichbar. Prüfe sie und deine Verbindung.",
         "status": "Die Adresse hat mit einem Fehler geantwortet (HTTP {status}).",
         "notAGuide": "Diese Adresse sieht nicht nach einem XMLTV-Guide aus."
-      }
+      },
+      "fromAccount": "{name} hat ein eigenes TV-Programm",
+      "fromAccountNote": "Es kann groß sein: bei einem Anbieter über 250 MB, geladen bei der ersten Suche in Was läuft und auf diesem Gerät gespeichert. Am besten im WLAN hinzufügen.",
+      "useAccount": "Dieses Programm verwenden"
     },
     "chooseChannel": "Auf welchem Sender öffnen?",
     "noChannelOfYours": "Keiner deiner Sender zeigt das. Prüfe, ob die Kategorie dieses Senders in Live-TV ausgewählt ist.",

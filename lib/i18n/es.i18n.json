@@ -273,7 +273,20 @@
       "one": "Buscar en {n} canal",
       "other": "Buscar en {n} canales"
     },
-    "all": "Todos"
+    "all": "Todos",
+    "guide": {
+      "open": "Guía de TV",
+      "channel": "Guía del canal",
+      "failed": "No se pudo cargar la guía de este canal.",
+      "watchLive": "Ver en directo",
+      "catchUpDays": "Tu proveedor guarda {n} días de este canal: los programas pasados marcados se pueden ver desde el principio.",
+      "none": "Tu proveedor no tiene guía para este canal.",
+      "noneShort": "Sin guía",
+      "onNow": "Ahora",
+      "watchFromStart": "Ver desde el inicio",
+      "earlier": "Antes",
+      "later": "Después"
+    }
   },
   "ai": {
     "picks": {
@@ -424,7 +437,10 @@
         "unreachable": "No se pudo acceder a esa dirección. Revísala y tu conexión.",
         "status": "Esa dirección respondió con un error (HTTP {status}).",
         "notAGuide": "Esa dirección no parece una guía XMLTV."
-      }
+      },
+      "fromAccount": "{name} tiene su propia guía de TV",
+      "fromAccountNote": "Puede ser grande: la de un proveedor superaba los 250 MB, se descarga en la primera búsqueda de Qué dan y se guarda en este dispositivo. Mejor añadirla con wifi.",
+      "useAccount": "Usar esta guía"
     },
     "chooseChannel": "¿En qué canal abrirlo?",
     "noChannelOfYours": "Ninguno de tus canales lo emite. Comprueba que la categoría de ese canal esté seleccionada en TV en directo.",

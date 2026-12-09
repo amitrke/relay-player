@@ -529,15 +529,42 @@ the app owns the consequence:
 >    line (§4) is not known. On the panel measured it did not disturb the
 >    stream, but the control (a second stream) also played, so that proves
 >    nothing.
-> 2. **Detection, per account (not built).** Ask a few tagged channels from
->    the chosen categories; remember the answer, re-check now and then.
-> 3. **Live TV rows (not built).** Rows on screen ask `get_short_epg`, two at
->    a time, held 30 minutes; a guide the person added still fills channels
->    the panel does not cover.
-> 4. **What's on (not built).** Search needs the whole file, and this panel's
->    is 257 MB unpacked, too much to fetch unasked on a phone or TV. Where
->    detection found a guide, offer one tap to add the account's `xmltv.php`
->    to the guide list (§21.6); never download it on its own.
+> 2. **Detection, per account. Built 2026-12-08** (`panel_guide.dart`). Up to
+>    five tagged channels, spread over the chosen ones, are asked once; one
+>    answer with listings is enough. Held for the session and asked again
+>    after 12 hours. Every other use below waits on it, so a panel with no
+>    guide costs those five calls and nothing more.
+> 3. **Live TV rows. Built 2026-12-08.** A tagged row on screen for 0.8 s
+>    asks `get_short_epg`; at most two calls in flight for the whole app; the
+>    answer is held until the programme on now ends, 30 minutes at most. An
+>    untagged channel is never asked (it answered empty on the panel
+>    measured). The panel's line wins; a guide the person added still fills
+>    the channels the panel does not cover.
+> 4. **What's on. Built 2026-12-08** (Settings, AI features, TV guide). Where
+>    detection found a guide, a card offers that account's `xmltv.php`, with
+>    the size said plainly; it is added only on a tap, and checked like any
+>    address. Search needs the whole file, and this panel's is 257 MB
+>    unpacked. **Known cost not handled:** the file is stored unpacked, and
+>    Live TV's row scan (§4, "What is on now") reads it every 30 minutes,
+>    though for that account's channels the API line already wins.
+> 5. **Channel guide (§12 screen 5's strip). Built 2026-12-08.** A guide
+>    button beside each row, like the star, opens that channel's whole guide
+>    (`get_simple_data_table`: past days, future days, catch-up marks), at
+>    what is on now. Every row is a focus stop, since on a TV focus is what
+>    scrolls; OK plays the one on now live, a kept past airing from its
+>    start, and shows the full description otherwise.
+> 6. **Guide grid (§12 screen 7). Built 2026-12-08, deliberately small.** Six
+>    hours from half an hour ago, the group Live TV had open, rows lazy as in
+>    3 with up to 12 programmes each. One focus stop per channel; Left and
+>    Right move the time by half an hour, a drag or the arrows do with a
+>    pointer, OK opens the channel guide. Per-programme cells were left out
+>    because Down would then land wherever the next row's cells line up.
+> 7. **Catch-up. Built 2026-12-08.** `/timeshift/{user}/{pass}/{minutes}/
+>    {YYYY-MM-DD:HH-MM}/{id}.{ext}`, in the line's live format, opened as a
+>    seekable non-live item with no history (an airing is kept 2 or 3 days).
+>    The start is written in the panel's own clock: the offset is read from
+>    `server_info` (`time_now` against `timestamp_now`). **The one panel
+>    measured runs on UTC, so a non-zero offset has never been seen working.**
 
 ## 6. Plex integration (personal library)
 

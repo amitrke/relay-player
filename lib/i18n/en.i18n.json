@@ -273,7 +273,20 @@
       "one": "Search {n} channel",
       "other": "Search {n} channels"
     },
-    "all": "All"
+    "all": "All",
+    "guide": {
+      "open": "TV guide",
+      "channel": "Channel guide",
+      "failed": "Couldn't load this channel's guide.",
+      "watchLive": "Watch live",
+      "catchUpDays": "Your provider keeps {n} days of this channel: past programmes marked to watch from the start can be played.",
+      "none": "Your provider has no guide for this channel.",
+      "noneShort": "No guide",
+      "onNow": "On now",
+      "watchFromStart": "Watch from start",
+      "earlier": "Earlier",
+      "later": "Later"
+    }
   },
   "ai": {
     "picks": {
@@ -424,7 +437,10 @@
         "unreachable": "Couldn't reach that address. Check it and your connection.",
         "status": "That address answered with an error (HTTP {status}).",
         "notAGuide": "That address does not look like an XMLTV guide."
-      }
+      },
+      "fromAccount": "{name} has its own TV guide",
+      "fromAccountNote": "It can be large: one provider's was over 250 MB, downloaded when What's on first searches and kept on this device. Best added on Wi-Fi.",
+      "useAccount": "Use this guide"
     },
     "chooseChannel": "Open on which channel?",
     "noChannelOfYours": "None of your channels carries this. Check that Live TV has this channel's category selected.",

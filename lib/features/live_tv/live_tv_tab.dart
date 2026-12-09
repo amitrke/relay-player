@@ -12,6 +12,7 @@ import '../favorites_history/favorites_controller.dart';
 import '../library/poster_grid.dart';
 import 'channel_groups.dart';
 import 'guide_now_provider.dart';
+import 'panel_guide.dart';
 import '../../i18n/strings.g.dart';
 
 /// The Live TV tab (§12 screen 3), reachable only behind the §8.2 gate.
@@ -227,6 +228,22 @@ class _ChannelListState extends ConsumerState<_ChannelList> {
         final tv = f == RelayFormFactor.tv;
         void select(String? id) => setState(() => _groupId = id);
 
+        // The grid needs a guide to draw, so it is offered only once
+        // detection has found one (panel_guide.dart). Opens on the group in
+        // view, the channels a person was already looking at.
+        final hasGuide =
+            ref.watch(panelGuideAvailableProvider(account)).value ?? false;
+        void openGrid() => context.push(
+          Uri(
+            path: '/live/${account.id}/guide',
+            queryParameters: {
+              if (selected != null && selected.id != favouritesGroupId)
+                'category': selected.id,
+              if (selected?.id == favouritesGroupId) 'favourites': '1',
+            },
+          ).toString(),
+        );
+
         final padding = RelayLayout.pagePadding(f);
         final Widget channelPane = shown.isEmpty
             ? LibraryEmptyState(
@@ -297,8 +314,21 @@ class _ChannelListState extends ConsumerState<_ChannelList> {
                   // so a remote could never reach it. The TV's is the last
                   // row of the category column instead.
                   if (!tv) ...[
+                    if (hasGuide) ...[
+                      const SizedBox(width: 8),
+                      _ToolButton(
+                        icon: Icons.view_timeline_outlined,
+                        label: tr.liveTv.guide.open,
+                        onTap: openGrid,
+                      ),
+                    ],
                     const SizedBox(width: 8),
-                    _RefreshButton(refreshing: _refreshing, onTap: _refresh),
+                    _ToolButton(
+                      icon: Icons.refresh,
+                      label: tr.liveTv.refresh,
+                      busy: _refreshing,
+                      onTap: _refresh,
+                    ),
                   ],
                 ],
               ),
@@ -339,8 +369,16 @@ class _ChannelListState extends ConsumerState<_ChannelList> {
                               onTap: () => select(g.id),
                             ),
                           const SizedBox(height: 14),
-                          _RefreshRow(
-                            refreshing: _refreshing,
+                          if (hasGuide)
+                            _ToolRow(
+                              icon: Icons.view_timeline_outlined,
+                              label: tr.liveTv.guide.open,
+                              onTap: openGrid,
+                            ),
+                          _ToolRow(
+                            icon: Icons.refresh,
+                            label: tr.liveTv.refresh,
+                            busy: _refreshing,
                             onTap: _refresh,
                           ),
                         ],
@@ -418,14 +456,35 @@ class _ChannelRow extends ConsumerWidget {
     // lazy), and only once the guide has been read in the background. Nothing
     // here waits on it: until it is ready, or for a channel it cannot place
     // for certain, the row is exactly what it always was.
-    final on = ref
-        .watch(guideNowIndexProvider)
-        .value
-        ?.nowOn(
-          epgId: channel.epgChannelId,
-          name: channel.name,
-          at: DateTime.now(),
-        );
+    //
+    // The panel's own guide comes first where it has one (§5, 2026-12-08):
+    // it is keyed by stream id, so it cannot be a wrong match. Only a tagged
+    // channel asks (panel_guide.dart says why). An added guide still fills
+    // the channels the panel does not cover.
+    final now = DateTime.now();
+    final fromPanel = channel.epgChannelId == null
+        ? null
+        : panelNowOf(
+            ref
+                    .watch(
+                      panelShortEpgProvider((
+                        account: account,
+                        streamId: channel.streamId,
+                        limit: 3,
+                      )),
+                    )
+                    .value ??
+                const [],
+            now.toUtc(),
+          );
+    final on =
+        fromPanel ??
+        ref
+            .watch(guideNowIndexProvider)
+            .value
+            ?.nowOn(epgId: channel.epgChannelId, name: channel.name, at: now);
+    final hasGuide =
+        ref.watch(panelGuideAvailableProvider(account)).value ?? false;
     Widget placeholder() => Container(
           color: t.bg,
           child: Icon(Icons.tv, color: t.inkDim, size: 18),
@@ -505,6 +564,21 @@ class _ChannelRow extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: 4),
+          // The channel's own guide, beside the row like the star and for the
+          // same reason: inside it, a remote could not reach it (2026-09-28).
+          // The halo, as on the star, is its focus ring on a remote (§11).
+          if (hasGuide)
+            RelayFocusHalo(
+              borderRadius: BorderRadius.circular(999),
+              child: IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: tr.liveTv.guide.channel,
+                icon: Icon(Icons.event_note_outlined, color: t.inkDim),
+                onPressed: () => context.push(
+                  '/live/${account.id}/${channel.streamId}/guide',
+                ),
+              ),
+            ),
           FavoriteButton(
             dense: true,
             item: FavoriteItem(
@@ -522,20 +596,27 @@ class _ChannelRow extends ConsumerWidget {
 /// Refresh beside the search box, on a phone, tablet or desktop. A spinner
 /// replaces the icon while the list is fetched. The label is for screen
 /// readers and a mouse, since there is no room for text.
-class _RefreshButton extends StatelessWidget {
-  const _RefreshButton({required this.refreshing, required this.onTap});
+class _ToolButton extends StatelessWidget {
+  const _ToolButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.busy = false,
+  });
 
-  final bool refreshing;
+  final IconData icon;
+  final String label;
+  final bool busy;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = RelayTheme.of(context);
     return Tooltip(
-      message: tr.liveTv.refresh,
+      message: label,
       child: Semantics(
         button: true,
-        label: tr.liveTv.refresh,
+        label: label,
         child: RelayTappable(
           borderRadius: 10,
           onTap: onTap,
@@ -548,7 +629,7 @@ class _RefreshButton extends StatelessWidget {
               border: Border.all(color: t.line),
             ),
             child: Center(
-              child: refreshing
+              child: busy
                   ? SizedBox(
                       width: 18,
                       height: 18,
@@ -557,7 +638,7 @@ class _RefreshButton extends StatelessWidget {
                         color: t.accent,
                       ),
                     )
-                  : Icon(Icons.refresh, color: t.inkDim, size: 20),
+                  : Icon(icon, color: t.inkDim, size: 20),
             ),
           ),
         ),
@@ -570,10 +651,20 @@ class _RefreshButton extends StatelessWidget {
 /// from the groups, in the same shape as them so it reads as part of the
 /// column rather than a stray button. Seen on the Google TV emulator
 /// 2026-11-01: a button beside the search box could not be reached at all.
-class _RefreshRow extends StatelessWidget {
-  const _RefreshRow({required this.refreshing, required this.onTap});
+///
+/// The guide grid's entry on a TV (2026-12-08) is a row of the same kind,
+/// above this one, for the same reason.
+class _ToolRow extends StatelessWidget {
+  const _ToolRow({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.busy = false,
+  });
 
-  final bool refreshing;
+  final IconData icon;
+  final String label;
+  final bool busy;
   final VoidCallback onTap;
 
   @override
@@ -589,14 +680,14 @@ class _RefreshRow extends StatelessWidget {
             SizedBox(
               width: 18,
               height: 18,
-              child: refreshing
+              child: busy
                   ? CircularProgressIndicator(strokeWidth: 2, color: t.accent)
-                  : Icon(Icons.refresh, color: t.inkDim, size: 18),
+                  : Icon(icon, color: t.inkDim, size: 18),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                tr.liveTv.refresh,
+                label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: t.inkDim, fontSize: 14),

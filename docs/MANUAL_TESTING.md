@@ -261,6 +261,19 @@ over a darker crowd shot, not the bright ice, so not a like-for-like check.
 across a programme change for the line to move on by itself; a channel with
 no guide; release and rejoin; a line whose panel has no guide; any TV.
 
+**Windows, later 2026-12-08, the rest of architecture.md §5's list, same
+line.** Live TV rows showed the panel's programme and end time (sports and a
+general channel); the grid laid out a group's channels over six hours with a
+now line, and untagged channels said "No guide"; a channel's guide opened at
+the programme on now with past ones greyed; on a catch-up channel past
+airings offered "Watch from start", and an hour-long news programme played
+from its opening titles with a 1:00:00 seek bar and seeked to its middle;
+Settings offered the account's own guide with the size warning (not
+pressed). **Not yet done for these:** a TV and a remote (focus in the grid
+and the guide list, Left and Right in the grid); catch-up on a panel not on
+UTC; pressing the What's on offer and a search over a 257 MB guide; Live TV
+on a panel with no guide.
+
 ## 6a. iOS simulator, first run, 2026-09-23
 
 iPhone 18 Pro simulator, iOS 27.0, Xcode 27.0, arm64 debug build. The first

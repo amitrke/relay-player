@@ -952,14 +952,44 @@ while the first was held. This panel does not enforce its limit at once, so
 the test cannot show whether guide calls are safe on a panel that does. The
 player keeps its guide calls few for that reason (architecture.md §5).
 
+**Later the same evening: the limit is enforced after all, and guide calls
+still answer.** With the Windows app playing a channel (`active_cons` 1), a
+live `.ts` from the probe script was refused with **403**, and so were three
+catch-up forms; `get_live_streams` and `get_simple_data_table` answered
+normally in the same run. Once the app left the player (`active_cons` 0),
+the same live URL played. So the earlier "second stream opened" was not
+the panel ignoring its limit in general; why it let the probe's own two
+streams through is not known (same client, same address, seconds apart).
+What this does show: **with the one connection taken and enforced, guide
+calls are still answered**, so they are not counted as streams. Whether one
+ever disturbs the stream already playing has still not been watched for.
+
+**Catch-up, measured the same evening** (406 channels with `tv_archive=1`,
+kept 2 or 3 days):
+
+| Measure | Result |
+|---|---|
+| `get_simple_data_table`, one archive channel | 406 listings, 188 KB, 0.44 s; 1 Dec to 14 Dec; `has_archive` and `now_playing` per listing |
+| `/timeshift/{u}/{p}/{min}/{YYYY-MM-DD:HH-MM}/{id}.ts` | 200, `video/mp2t`, one redirect |
+| the same path, `.m3u8` | 200, `application/x-mpegurl`, one redirect |
+| `streaming/timeshift.php?...&start=&duration=` | 200, `video/mp2t`, one redirect |
+| any of them while the app held the line | 403, as live did |
+
+In the app on Windows, an hour-long news programme from earlier that day
+played from its opening titles with a seek bar of 1:00:00, and a seek to the
+middle landed in it. The start in the address is the panel's own clock; this
+panel's is UTC, so whether the app converts right for a panel elsewhere is
+untested.
+
 **Not measured:** a panel in a time zone other than UTC; how long the panel
 keeps answering `get_short_epg` quickly under repeated use; the XMLTV parse
 on a phone or Fire TV stick; whether the 39% / 31% split is typical. One
 panel, one evening.
 
-**Decision, 2026-12-08:** use the panel's own guide where it has one, first
-in the live player as now and next (built), then under Live TV rows, then
-as a one-tap guide for What's on (not built). See architecture.md §5.
+**Decision, 2026-12-08:** use the panel's own guide where it has one: the
+live player's now and next, Live TV rows, a one-tap guide for What's on, a
+channel guide, a guide grid and catch-up, all built that day behind a
+per-account detection. See architecture.md §5.
 
 ---
 

@@ -89,11 +89,24 @@ final xtreamClientProvider = FutureProvider.family<XtreamClient, XtreamAccount>(
 /// line allowed before this existed.
 final xtreamLiveFormatProvider =
     FutureProvider.family<String, XtreamAccount>((ref, account) async {
+      final info = await ref.watch(xtreamLineInfoProvider(account).future);
+      return info?.liveFormat ?? 'ts';
+    });
+
+/// The line's own description of itself, asked once per session and shared by
+/// [xtreamLiveFormatProvider] and catch-up's clock offset
+/// ([XtreamAccountInfo.serverOffset]). Null when the panel cannot be asked:
+/// both have a safe fallback, and neither should stop a channel playing.
+final xtreamLineInfoProvider =
+    FutureProvider.family<XtreamAccountInfo?, XtreamAccount>((
+      ref,
+      account,
+    ) async {
       try {
         final client = await ref.watch(xtreamClientProvider(account).future);
-        return (await client.authenticate()).liveFormat;
+        return await client.authenticate();
       } catch (_) {
-        return 'ts';
+        return null;
       }
     });
 

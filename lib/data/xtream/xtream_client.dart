@@ -12,6 +12,7 @@ class XtreamAccountInfo {
     required this.activeConnections,
     required this.expiresAt,
     required this.outputFormats,
+    this.serverOffset,
   });
 
   final String status;
@@ -27,6 +28,12 @@ class XtreamAccountInfo {
 
   final DateTime? expiresAt;
   final List<String> outputFormats;
+
+  /// How far the panel's clock text runs ahead of UTC, from `server_info`
+  /// (`time_now` read as if it were UTC, minus `timestamp_now`), rounded to
+  /// the quarter hour. Catch-up addresses are written in the panel's own
+  /// time (see [XtreamClient.catchUpUrl]); null when the panel does not say.
+  final Duration? serverOffset;
 
   bool get isActive => status.toLowerCase() == 'active';
 
@@ -56,12 +63,18 @@ class XtreamChannel {
     required this.categoryId,
     this.logoUrl,
     this.epgChannelId,
+    this.archiveDays = 0,
   });
 
   final String streamId;
   final String name;
   final String categoryId;
   final String? logoUrl;
+
+  /// Days of catch-up the panel keeps for this channel (`tv_archive` and
+  /// `tv_archive_duration`); 0 for none. 406 of 21,904 channels on the one
+  /// panel measured, at 2 or 3 days (PHASE0_FINDINGS.md, Q8).
+  final int archiveDays;
 
   /// Phase 0 found 91% of channels on a real panel had none, so the guide can
   /// never be linked for most of them. Nullable on purpose.
@@ -139,12 +152,19 @@ class XtreamProgramme {
     required this.start,
     required this.stop,
     this.description,
+    this.hasArchive = false,
   });
 
   final String title;
   final DateTime start;
   final DateTime stop;
   final String? description;
+
+  /// The panel says this airing can be played back (`has_archive`). Only
+  /// `get_simple_data_table` sends it; `get_short_epg` does not.
+  final bool hasArchive;
+
+  Duration get length => stop.difference(start);
 }
 
 /// Reads a `get_short_epg` answer: `{"epg_listings": [...]}`.
@@ -187,10 +207,29 @@ List<XtreamProgramme> parseShortEpg(Object? data) {
       start: start,
       stop: stop,
       description: description.isEmpty ? null : description,
+      hasArchive: '${e['has_archive']}' == '1',
     ));
   }
   out.sort((a, b) => a.start.compareTo(b.start));
   return out;
+}
+
+/// [XtreamAccountInfo.serverOffset] from `time_now` (text in the panel's own
+/// zone, no offset written) and `timestamp_now` (Unix seconds). Rounded to 15
+/// minutes, since the two are read a moment apart and no zone is finer.
+/// Measured on one panel only, whose zone was UTC (offset zero): a panel in
+/// another zone is the case this exists for and has not been seen.
+Duration? serverClockOffset(Object? timeNow, Object? timestampNow) {
+  final text = timeNow?.toString().trim() ?? '';
+  final epoch = int.tryParse(timestampNow?.toString().trim() ?? '');
+  final local = DateTime.tryParse('${text.replaceFirst(' ', 'T')}Z');
+  if (local == null || epoch == null || epoch <= 0) return null;
+  final diff = local.difference(
+    DateTime.fromMillisecondsSinceEpoch(epoch * 1000, isUtc: true),
+  );
+  final quarters = (diff.inSeconds / 900).round();
+  if (quarters.abs() > 14 * 4) return null; // no zone is further than 14 h
+  return Duration(minutes: quarters * 15);
 }
 
 final _base64Shape = RegExp(r'^[A-Za-z0-9+/]+={0,2}$');
@@ -307,7 +346,11 @@ class XtreamClient {
     }
 
     final expiry = _asInt(user['exp_date']);
+    final server = data['server_info'];
     return XtreamAccountInfo(
+      serverOffset: server is Map
+          ? serverClockOffset(server['time_now'], server['timestamp_now'])
+          : null,
       status: '${user['status'] ?? ''}',
       isTrial: _asInt(user['is_trial']) == 1,
       maxConnections: _asInt(user['max_connections']) ?? 1,
@@ -358,6 +401,7 @@ class XtreamClient {
             categoryId: '${entry['category_id'] ?? categoryId}',
             logoUrl: _asNonEmpty(entry['stream_icon']),
             epgChannelId: _asNonEmpty(entry['epg_channel_id']),
+            archiveDays: _archiveDays(entry),
           ),
     ];
   }
@@ -385,6 +429,7 @@ class XtreamClient {
             categoryId: '${entry['category_id'] ?? ''}',
             logoUrl: _asNonEmpty(entry['stream_icon']),
             epgChannelId: _asNonEmpty(entry['epg_channel_id']),
+            archiveDays: _archiveDays(entry),
           ),
     ];
   }
@@ -515,6 +560,19 @@ class XtreamClient {
     return parseShortEpg(response.data);
   }
 
+  /// One channel's whole guide as the panel holds it, past and future, with
+  /// which airings can be played back. Larger than [shortEpg]: measured at
+  /// 406 listings, 188 KB in 0.44 s for one channel (13 days), so it is asked
+  /// for one channel the person opened, never for a list.
+  Future<List<XtreamProgramme>> fullEpg(String streamId) async {
+    final response = await _get({
+      ..._auth,
+      'action': 'get_simple_data_table',
+      'stream_id': streamId,
+    });
+    return parseShortEpg(response.data);
+  }
+
   /// §4: stream URLs are built client-side, never returned by the API.
   ///
   /// Phase 0 found these 302-redirect to a different host with a tokenised
@@ -529,6 +587,30 @@ class XtreamClient {
 
   String seriesStreamUrl(String episodeId, String ext) =>
       '$host/series/$username/$password/$episodeId.$ext';
+
+  /// A past airing, from the panel's catch-up (`/timeshift/`).
+  ///
+  /// Measured 2026-12-08 on one panel: this path as `.ts` and as `.m3u8`, and
+  /// `streaming/timeshift.php`, all played once the line's one connection was
+  /// free, and all three answered 403 while another stream held it, as a live
+  /// channel did too. The start is written `YYYY-MM-DD:HH-MM` in the panel's
+  /// own time, which is the usual Xtream convention; that panel ran on UTC, so
+  /// it could not show whether [serverOffset] is applied right. Without one,
+  /// UTC is assumed.
+  String catchUpUrl(
+    String streamId, {
+    required DateTime start,
+    required Duration length,
+    Duration? serverOffset,
+    String ext = 'ts',
+  }) {
+    final at = start.toUtc().add(serverOffset ?? Duration.zero);
+    String two(int n) => n.toString().padLeft(2, '0');
+    final stamp = '${at.year}-${two(at.month)}-${two(at.day)}:'
+        '${two(at.hour)}-${two(at.minute)}';
+    final minutes = length.inMinutes < 1 ? 1 : length.inMinutes;
+    return '$host/timeshift/$username/$password/$minutes/$stamp/$streamId.$ext';
+  }
 
   static int? _asInt(Object? value) => switch (value) {
         final int v => v,
@@ -550,6 +632,14 @@ class XtreamClient {
     final seconds = int.tryParse(value?.toString().trim() ?? '');
     if (seconds == null || seconds <= 0) return null;
     return DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true);
+  }
+
+  static int _archiveDays(Map<dynamic, dynamic> entry) {
+    if (_asInt(entry['tv_archive']) != 1) return 0;
+    final days = _asInt(entry['tv_archive_duration']) ?? 0;
+    // Archive with no stated length: the panel keeps something, so say a day
+    // rather than nothing; the listing's own has_archive decides per airing.
+    return days > 0 ? days : 1;
   }
 
   static String? _asNonEmpty(Object? value) {

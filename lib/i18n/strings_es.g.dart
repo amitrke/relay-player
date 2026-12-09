@@ -319,6 +319,7 @@ class _Translations$liveTv$es extends Translations$liveTv$en {
 		other: 'Buscar en ${n} canales',
 	);
 	@override String get all => 'Todos';
+	@override late final _Translations$liveTv$guide$es guide = _Translations$liveTv$guide$es._(_root);
 }
 
 // Path: ai
@@ -951,6 +952,26 @@ class _Translations$liveTv$group$es extends Translations$liveTv$group$en {
 	@override String get other => 'Otros';
 }
 
+// Path: liveTv.guide
+class _Translations$liveTv$guide$es extends Translations$liveTv$guide$en {
+	_Translations$liveTv$guide$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get open => 'Guía de TV';
+	@override String get channel => 'Guía del canal';
+	@override String get failed => 'No se pudo cargar la guía de este canal.';
+	@override String get watchLive => 'Ver en directo';
+	@override String catchUpDays({required Object n}) => 'Tu proveedor guarda ${n} días de este canal: los programas pasados marcados se pueden ver desde el principio.';
+	@override String get none => 'Tu proveedor no tiene guía para este canal.';
+	@override String get noneShort => 'Sin guía';
+	@override String get onNow => 'Ahora';
+	@override String get watchFromStart => 'Ver desde el inicio';
+	@override String get earlier => 'Antes';
+	@override String get later => 'Después';
+}
+
 // Path: ai.picks
 class _Translations$ai$picks$es extends Translations$ai$picks$en {
 	_Translations$ai$picks$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -1108,6 +1129,9 @@ class _Translations$whatsOn$guide$es extends Translations$whatsOn$guide$en {
 	@override String lookedUp({required Object time}) => 'Leído de tu guía de TV a las ${time}. Las guías cambian; comprueba una hora antes de fiarte de ella.';
 	@override String get onYourChannelsAi => 'EN TUS CANALES (ELEGIDOS POR IA)';
 	@override late final _Translations$whatsOn$guide$errors$es errors = _Translations$whatsOn$guide$errors$es._(_root);
+	@override String fromAccount({required Object name}) => '${name} tiene su propia guía de TV';
+	@override String get fromAccountNote => 'Puede ser grande: la de un proveedor superaba los 250 MB, se descarga en la primera búsqueda de Qué dan y se guarda en este dispositivo. Mejor añadirla con wifi.';
+	@override String get useAccount => 'Usar esta guía';
 }
 
 // Path: settings.about
@@ -2081,6 +2105,17 @@ extension on TranslationsEs {
 			'liveTv.noMatch' => ({required Object query}) => 'Ningún canal coincide con «${query}».',
 			'liveTv.searchHint' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Buscar en ${n} canal', other: 'Buscar en ${n} canales', ), 
 			'liveTv.all' => 'Todos',
+			'liveTv.guide.open' => 'Guía de TV',
+			'liveTv.guide.channel' => 'Guía del canal',
+			'liveTv.guide.failed' => 'No se pudo cargar la guía de este canal.',
+			'liveTv.guide.watchLive' => 'Ver en directo',
+			'liveTv.guide.catchUpDays' => ({required Object n}) => 'Tu proveedor guarda ${n} días de este canal: los programas pasados marcados se pueden ver desde el principio.',
+			'liveTv.guide.none' => 'Tu proveedor no tiene guía para este canal.',
+			'liveTv.guide.noneShort' => 'Sin guía',
+			'liveTv.guide.onNow' => 'Ahora',
+			'liveTv.guide.watchFromStart' => 'Ver desde el inicio',
+			'liveTv.guide.earlier' => 'Antes',
+			'liveTv.guide.later' => 'Después',
 			'ai.picks.yourProvider' => 'tu proveedor',
 			'ai.picks.ask' => '¿Qué veo?',
 			'ai.picks.askExplain' => ({required Object provider}) => 'Pide a ${provider} que elija de tu propia biblioteca.',
@@ -2206,6 +2241,9 @@ extension on TranslationsEs {
 			'whatsOn.guide.errors.unreachable' => 'No se pudo acceder a esa dirección. Revísala y tu conexión.',
 			'whatsOn.guide.errors.status' => ({required Object status}) => 'Esa dirección respondió con un error (HTTP ${status}).',
 			'whatsOn.guide.errors.notAGuide' => 'Esa dirección no parece una guía XMLTV.',
+			'whatsOn.guide.fromAccount' => ({required Object name}) => '${name} tiene su propia guía de TV',
+			'whatsOn.guide.fromAccountNote' => 'Puede ser grande: la de un proveedor superaba los 250 MB, se descarga en la primera búsqueda de Qué dan y se guarda en este dispositivo. Mejor añadirla con wifi.',
+			'whatsOn.guide.useAccount' => 'Usar esta guía',
 			'whatsOn.chooseChannel' => '¿En qué canal abrirlo?',
 			'whatsOn.noChannelOfYours' => 'Ninguno de tus canales lo emite. Comprueba que la categoría de ese canal esté seleccionada en TV en directo.',
 			'whatsOn.stillMatching' => 'Aún se está relacionando con tus canales…',
@@ -2383,6 +2421,8 @@ extension on TranslationsEs {
 			'plex.chooseServer' => 'Elige un servidor',
 			'plex.allConnected' => 'Todos los servidores de esta cuenta ya están conectados.',
 			'plex.yourServers' => 'Tus servidores',
+			_ => null,
+		} ?? switch (path) {
 			'plex.sharedWithYou' => 'Compartidos contigo',
 			'plex.connecting' => 'Conectando… puede tardar unos segundos',
 			'plex.offline' => 'Sin conexión',
@@ -2397,8 +2437,6 @@ extension on TranslationsEs {
 			'local.settingsIos' => 'la app Ajustes',
 			'local.settingsAndroid' => 'los ajustes de Android',
 			'local.intro' => 'Reproduce vídeos guardados en este dispositivo.\nSubnext Player solo pide acceso a los vídeos, nunca a todos los archivos.',
-			_ => null,
-		} ?? switch (path) {
 			'local.allowAccess' => 'Permitir acceso a los vídeos',
 			'local.pickFolderInstead' => 'O elige una carpeta',
 			'local.addShare' => 'Añadir un recurso de red',

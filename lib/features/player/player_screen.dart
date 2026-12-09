@@ -134,7 +134,8 @@ class PlayerScreen extends ConsumerStatefulWidget {
         safSize = 0,
         smbShareId = null,
         smbPath = null,
-        liveName = null;
+        liveName = null,
+        catchUp = null;
 
   /// A live channel is addressed by account and stream id, never by URL.
   ///
@@ -147,6 +148,32 @@ class PlayerScreen extends ConsumerStatefulWidget {
     required String this.streamId,
     this.liveName,
   })  : serverId = null,
+        ratingKey = null,
+        fromStart = false,
+        trailer = false,
+        kind = XtreamStreamKind.live,
+        assetId = null,
+        safUri = null,
+        safName = null,
+        safSize = 0,
+        smbShareId = null,
+        smbPath = null,
+        catchUp = null;
+
+  /// A past airing from the panel's catch-up (architecture.md §5, 2026-12-08),
+  /// addressed like a live channel by account and stream id, plus when it
+  /// started and how long it ran. Not live: it has an end, and libmpv may be
+  /// able to seek in it, so it gets the seek bar if a duration arrives. No
+  /// history: the panel keeps an airing for only a few days, so a resume
+  /// point would soon point at nothing.
+  const PlayerScreen.catchUp({
+    super.key,
+    required String this.accountId,
+    required String this.streamId,
+    required ({DateTime start, Duration length}) this.catchUp,
+    String? title,
+  })  : liveName = title,
+        serverId = null,
         ratingKey = null,
         fromStart = false,
         trailer = false,
@@ -175,7 +202,8 @@ class PlayerScreen extends ConsumerStatefulWidget {
         safSize = 0,
         smbShareId = null,
         smbPath = null,
-        liveName = null;
+        liveName = null,
+        catchUp = null;
 
   /// A panel series episode. §4 streams these from `/series/...`, a different
   /// path from films, so the two cannot share one route.
@@ -194,7 +222,8 @@ class PlayerScreen extends ConsumerStatefulWidget {
         safSize = 0,
         smbShareId = null,
         smbPath = null,
-        liveName = null;
+        liveName = null,
+        catchUp = null;
 
   /// A video on this device, addressed by its MediaStore id.
   ///
@@ -214,7 +243,8 @@ class PlayerScreen extends ConsumerStatefulWidget {
         smbShareId = null,
         smbPath = null,
         kind = XtreamStreamKind.live,
-        liveName = null;
+        liveName = null,
+        catchUp = null;
 
   /// A file inside a folder the user granted through SAF.
   /// A file on a network share. Like live TV, addressed by id and path rather
@@ -234,7 +264,8 @@ class PlayerScreen extends ConsumerStatefulWidget {
         safName = null,
         safSize = 0,
         kind = XtreamStreamKind.live,
-        liveName = null;
+        liveName = null,
+        catchUp = null;
 
   const PlayerScreen.saf({
     super.key,
@@ -253,7 +284,8 @@ class PlayerScreen extends ConsumerStatefulWidget {
         streamId = null,
         assetId = null,
         kind = XtreamStreamKind.live,
-        liveName = null;
+        liveName = null,
+        catchUp = null;
 
   final String? serverId;
   final String? ratingKey;
@@ -290,6 +322,9 @@ class PlayerScreen extends ConsumerStatefulWidget {
   /// categories: the channel picker's play button (#48), where the channel
   /// may not be kept yet and so is not in the list the title is read from.
   final String? liveName;
+
+  /// Set for [PlayerScreen.catchUp] only: the airing to play back.
+  final ({DateTime start, Duration length})? catchUp;
 
   @override
   ConsumerState<PlayerScreen> createState() => _PlayerScreenState();
@@ -666,6 +701,25 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       final channel =
           channels.where((c) => c.streamId == widget.streamId).firstOrNull;
       final format = await ref.read(xtreamLiveFormatProvider(account).future);
+
+      final catchUp = widget.catchUp;
+      if (catchUp != null) {
+        // The panel writes catch-up start times in its own clock (see
+        // XtreamClient.catchUpUrl); the offset comes from the same session's
+        // answer that gave the format, so this costs no extra call.
+        final info = await ref.read(xtreamLineInfoProvider(account).future);
+        return _Playable(
+          url: client.catchUpUrl(
+            widget.streamId!,
+            start: catchUp.start,
+            length: catchUp.length,
+            serverOffset: info?.serverOffset,
+            ext: format,
+          ),
+          title: widget.liveName ?? channel?.name ?? tr.player.untitledLive,
+          live: false,
+        );
+      }
       return _Playable(
         url: client.liveStreamUrl(widget.streamId!, ext: format),
         title: channel?.name ?? widget.liveName ?? tr.player.untitledLive,
