@@ -137,6 +137,7 @@ class _Translations$player$de extends Translations$player$en {
 	@override String get released => 'Angehalten, während die App im Hintergrund war, damit die Verbindung für andere Geräte frei ist.';
 	@override String get rejoin => 'Wieder einsteigen';
 	@override String get live => 'LIVE';
+	@override String nextAt({required Object title, required Object time}) => 'Danach: ${title} um ${time}';
 	@override String skipBack({required Object seconds}) => '${seconds} Sekunden zurück';
 	@override String skipForward({required Object seconds}) => '${seconds} Sekunden vor';
 	@override String get pause => 'Pause';
@@ -1902,6 +1903,7 @@ extension on TranslationsDe {
 			'player.released' => 'Angehalten, während die App im Hintergrund war, damit die Verbindung für andere Geräte frei ist.',
 			'player.rejoin' => 'Wieder einsteigen',
 			'player.live' => 'LIVE',
+			'player.nextAt' => ({required Object title, required Object time}) => 'Danach: ${title} um ${time}',
 			'player.skipBack' => ({required Object seconds}) => '${seconds} Sekunden zurück',
 			'player.skipForward' => ({required Object seconds}) => '${seconds} Sekunden vor',
 			'player.pause' => 'Pause',
@@ -2395,9 +2397,9 @@ extension on TranslationsDe {
 			'local.settingsIos' => 'der App Einstellungen',
 			'local.settingsAndroid' => 'den Android-Einstellungen',
 			'local.intro' => 'Spiel Videos ab, die auf diesem Gerät gespeichert sind.\nSubnext Player fragt nur nach Zugriff auf Videos, nie auf alle Dateien.',
-			'local.allowAccess' => 'Zugriff auf Videos erlauben',
 			_ => null,
 		} ?? switch (path) {
+			'local.allowAccess' => 'Zugriff auf Videos erlauben',
 			'local.pickFolderInstead' => 'Oder stattdessen einen Ordner wählen',
 			'local.addShare' => 'Netzwerkfreigabe hinzufügen',
 			'local.shares' => 'Netzwerkfreigaben',

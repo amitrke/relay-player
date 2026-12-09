@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:relay_player/core/theme/relay_theme.dart';
 import 'package:relay_player/core/theme/relay_tokens.dart';
+import 'package:relay_player/data/guide/guide_now.dart';
 import 'package:relay_player/features/player/engine/playback_engine.dart';
 import 'package:relay_player/features/player/player_controls.dart';
 
@@ -67,7 +68,11 @@ class _FakeTransport implements PlayerTransport {
 void main() {
   const hideAfter = Duration(seconds: 4);
 
-  Future<_FakeTransport> pump(WidgetTester tester, {bool live = false}) async {
+  Future<_FakeTransport> pump(
+    WidgetTester tester, {
+    bool live = false,
+    GuideNowNext? guide,
+  }) async {
     final transport = _FakeTransport();
     await tester.pumpWidget(MaterialApp(
       home: RelayTheme(
@@ -78,6 +83,7 @@ void main() {
             transport: transport,
             title: 'Title',
             live: live,
+            guide: guide,
             enabled: true,
             onBack: () {},
             hideAfter: hideAfter,
@@ -208,5 +214,33 @@ void main() {
     expect(find.byType(SeekBar), findsNothing);
     expect(find.byIcon(Icons.forward_10), findsNothing);
     expect(find.byIcon(Icons.replay_10), findsNothing);
+  });
+
+  testWidgets('live shows now and next from the guide under the title',
+      (tester) async {
+    await pump(
+      tester,
+      live: true,
+      guide: GuideNowNext(
+        now: GuideNow(
+          title: 'Evening News',
+          start: DateTime.utc(2026, 12, 8, 18),
+          stop: DateTime.utc(2026, 12, 8, 19),
+        ),
+        next: GuideNow(
+          title: 'Late Film',
+          start: DateTime.utc(2026, 12, 8, 19),
+          stop: DateTime.utc(2026, 12, 8, 21),
+        ),
+      ),
+    );
+    expect(find.textContaining('Evening News'), findsOneWidget);
+    expect(find.textContaining('Late Film'), findsOneWidget);
+  });
+
+  testWidgets('no guide leaves the title bar as it was', (tester) async {
+    await pump(tester, live: true);
+    expect(find.text('Title'), findsOneWidget);
+    expect(find.textContaining('Next:'), findsNothing);
   });
 }

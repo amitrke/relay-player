@@ -176,6 +176,9 @@ class Translations$player$en {
 	/// en: 'LIVE'
 	String get live => 'LIVE';
 
+	/// en: 'Next: {title} at {time}'
+	String nextAt({required Object title, required Object time}) => 'Next: ${title} at ${time}';
+
 	/// en: 'Back {seconds} seconds'
 	String skipBack({required Object seconds}) => 'Back ${seconds} seconds';
 
@@ -3639,6 +3642,7 @@ extension on Translations {
 			'player.released' => 'Stopped while the app was in the background, so the connection is free for other devices.',
 			'player.rejoin' => 'Rejoin',
 			'player.live' => 'LIVE',
+			'player.nextAt' => ({required Object title, required Object time}) => 'Next: ${title} at ${time}',
 			'player.skipBack' => ({required Object seconds}) => 'Back ${seconds} seconds',
 			'player.skipForward' => ({required Object seconds}) => 'Forward ${seconds} seconds',
 			'player.pause' => 'Pause',
@@ -4132,9 +4136,9 @@ extension on Translations {
 			'local.settingsIos' => 'the Settings app',
 			'local.settingsAndroid' => 'Android settings',
 			'local.intro' => 'Play videos stored on this device.\nSubnext Player only asks for video access, never full file access.',
-			'local.allowAccess' => 'Allow video access',
 			_ => null,
 		} ?? switch (path) {
+			'local.allowAccess' => 'Allow video access',
 			'local.pickFolderInstead' => 'Or pick a folder instead',
 			'local.addShare' => 'Add a network share',
 			'local.shares' => 'Network shares',

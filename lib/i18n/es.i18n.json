@@ -20,6 +20,7 @@
     "released": "Se detuvo mientras la app estaba en segundo plano, así que la conexión queda libre para otros dispositivos.",
     "rejoin": "Volver a entrar",
     "live": "EN DIRECTO",
+    "nextAt": "Después: {title} a las {time}",
     "skipBack": "Atrás {seconds} segundos",
     "skipForward": "Adelante {seconds} segundos",
     "pause": "Pausa",

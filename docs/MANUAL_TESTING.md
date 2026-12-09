@@ -233,6 +233,34 @@ Brave key; check that each result's "Found on" site is one Gemini's
 searches really returned, and whether the empty-result reasons point at a
 check or at the model.
 
+## 6e. Now and next in the live player, built 2026-12-08: tests only
+
+architecture.md §5, "A panel with its own guide". Covered by
+`test/panel_guide_test.dart` and `test/player_controls_test.dart` against
+made-up listings. **Not yet seen in the running app.** To run on Windows and
+then a TV, with a line whose panel has a guide: open a channel and check the
+title bar shows what is on and what is next, and that the times match the
+channel; leave it across a programme change and check the line moves on by
+itself; open a channel with no guide and check the title bar is as before;
+hide the app (release) and rejoin. With a line whose panel has **no** guide,
+check nothing changes and nothing is reported as an error. Worth watching on
+a one-stream line that **enforces** its limit: does a guide call while
+playing ever cost the stream (PHASE0_FINDINGS.md, Q8: not settled).
+
+**Windows, 2026-12-08, debug build, the Q8 trial line: the first check
+passes.** On a Canadian sports channel, the title bar showed the game on
+screen "until 8:30 PM" and the next programme "at 8:30 PM". Both match the
+panel's own `get_short_epg` for that stream read separately at the same
+moment, converted to local time (UTC-5), so the timestamps are read and
+shown in the right zone. **Seen while doing it:** over a bright frame (white
+ice) the two guide lines, in dimmed white near the bottom of the top scrim
+where it is most transparent, were hard to read. Given a shadow in the
+stage colour the same day; re-checked on the same channel and readable, but
+over a darker crowd shot, not the bright ice, so not a like-for-like check.
+**Not yet done:** waiting
+across a programme change for the line to move on by itself; a channel with
+no guide; release and rejoin; a line whose panel has no guide; any TV.
+
 ## 6a. iOS simulator, first run, 2026-09-23
 
 iPhone 18 Pro simulator, iOS 27.0, Xcode 27.0, arm64 debug build. The first

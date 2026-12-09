@@ -10,7 +10,10 @@ import '../../core/redact.dart';
 import '../../core/theme/relay_widgets.dart';
 import '../../domain/models/media_server.dart';
 import '../../data/local/history_store.dart';
+import '../../data/guide/guide_now.dart';
+import '../../data/guide/xmltv_guide.dart' show isPlaceholderTitle;
 import '../../data/xtream/xtream_account_store.dart';
+import '../../data/xtream/xtream_client.dart' show XtreamProgramme;
 import '../advanced_sources/xtream_controller.dart';
 import '../../data/filesystem/loopback_bridge.dart';
 import '../../data/filesystem/saf_folder_source.dart';
@@ -31,6 +34,26 @@ import '../../i18n/strings.g.dart';
 import '../accounts/media_servers.dart';
 import '../trackers/trackers_controller.dart';
 
+/// The programme on now and the next one, at [at], from a panel's guide.
+///
+/// Placeholders ("No Game Today", [isPlaceholderTitle]) are never shown: one
+/// on now leaves now empty rather than claiming the channel is showing it.
+/// Null when there is nothing worth a line.
+GuideNowNext? guideNowNextOf(List<XtreamProgramme> list, DateTime at) {
+  GuideNow? now;
+  GuideNow? next;
+  for (final p in list) {
+    if (!p.stop.isAfter(at) || isPlaceholderTitle(p.title)) continue;
+    final g = GuideNow(title: p.title, start: p.start, stop: p.stop);
+    if (!p.start.isAfter(at)) {
+      now ??= g;
+    } else {
+      next ??= g;
+    }
+  }
+  return now == null && next == null ? null : GuideNowNext(now: now, next: next);
+}
+
 /// Which §4 stream path a panel item uses — live, movie, or series.
 enum XtreamStreamKind { live, vod, episode }
 
@@ -47,6 +70,7 @@ class _Playable {
     this.episode,
     this.savedCopy = false,
     this.item,
+    this.guide,
   });
 
   final String url;
@@ -77,6 +101,11 @@ class _Playable {
   /// it (§12.5). Null for anything not from a media server, and for a saved
   /// copy played while the server could not be asked.
   final MediaItem? item;
+
+  /// Live from a panel only: asks the panel's own guide what is on this
+  /// channel (see [_PlayerScreenState._refreshGuide]). A closure so the
+  /// client, which holds the line's password, stays out of the state.
+  final Future<List<XtreamProgramme>> Function()? guide;
 }
 
 /// Playback surface (§6, §10).
@@ -317,6 +346,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   bool _started = false;
   bool _live = false;
 
+  /// What is on now and next, from the panel's own guide; null when it has
+  /// none for this channel, which is the usual case (§5).
+  GuideNowNext? _guide;
+  Timer? _guideTimer;
+
   /// A live stream stopped because the app was hidden or lost audio focus
   /// (§10). Shown as its own state with *Rejoin*, not as an error: nothing
   /// failed, the connection was handed back on purpose.
@@ -433,8 +467,50 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     unawaited(_engine.setSubtitleTrack(choice.subtitle));
   }
 
+  /// Now and next for a live channel, from the panel's own guide
+  /// (architecture.md §5, "A panel with its own guide", 2026-12-08).
+  ///
+  /// **Few calls, on purpose.** One when the channel opens, then one when the
+  /// programme on now ends, and none while the stream is released. A line
+  /// allows few connections (§4), and whether a guide call counts against
+  /// them on a panel that enforces its limit is not known: on the one panel
+  /// measured, calls made during playback did not disturb the stream, but
+  /// that panel let a second stream open too, so the test proves nothing
+  /// either way (PHASE0_FINDINGS.md). An empty answer ends the asking for this
+  /// channel, since a panel with no guide will not grow one mid-programme.
+  ///
+  /// **Silent.** Any failure leaves the title bar as it always was: the guide
+  /// is extra, and playback must never show an error for it.
+  Future<void> _refreshGuide() async {
+    _guideTimer?.cancel();
+    final fetch = _playable?.guide;
+    if (fetch == null || _released) return;
+    List<XtreamProgramme> list;
+    try {
+      list = await fetch().timeout(const Duration(seconds: 10));
+    } catch (_) {
+      return;
+    }
+    if (!mounted || _released) return;
+    final at = DateTime.now().toUtc();
+    setState(() => _guide = guideNowNextOf(list, at));
+
+    // Ask again when the schedule next changes: the earliest start or end
+    // still ahead, counting placeholders, since one ending is a change too.
+    // A little after it, so the panel has moved on; never sooner than a
+    // minute, so a clock that disagrees with the panel cannot spin this.
+    final ahead = [
+      for (final p in list) ...[p.start, p.stop],
+    ].where((t) => t.isAfter(at)).toList()..sort();
+    if (ahead.isEmpty) return;
+    var wait = ahead.first.difference(at) + const Duration(seconds: 20);
+    if (wait < const Duration(minutes: 1)) wait = const Duration(minutes: 1);
+    _guideTimer = Timer(wait, () => unawaited(_refreshGuide()));
+  }
+
   void _releaseLive() {
     if (_released || !mounted) return;
+    _guideTimer?.cancel();
     _stallTimer?.cancel();
     _progressTimer?.cancel();
     _freezeWatch?.cancel();
@@ -463,6 +539,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     _freezeWatch?.cancel();
     _reconnectTimer?.cancel();
     _progressTimer?.cancel();
+    _guideTimer?.cancel();
     // Record where they actually got to before tearing down. Without this the
     // last up-to-ten-seconds is lost on every exit, which is exactly the moment
     // the position matters most. Not again once the end has been reported.
@@ -593,6 +670,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         url: client.liveStreamUrl(widget.streamId!, ext: format),
         title: channel?.name ?? widget.liveName ?? tr.player.untitledLive,
         live: true,
+        guide: () => client.shortEpg(widget.streamId!),
       );
     }
 
@@ -690,6 +768,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         _title = playable.title;
         _live = playable.live;
       });
+      // Beside the stream, never before it: the picture must not wait on a
+      // guide, and most panels have none.
+      if (playable.guide != null) unawaited(_refreshGuide());
 
       // Arm the stall guard before opening: a source that never yields a frame
       // must reach a stated failure, not an indefinite spinner.
@@ -1069,6 +1150,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               transport: _engine,
               title: _title,
               live: _live,
+              guide: _guide,
               enabled: _started && _error == null,
               onBack: () => Navigator.of(context).maybePop(),
               skip: prefs.skip,

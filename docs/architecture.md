@@ -510,6 +510,35 @@ the app owns the consequence:
 >   long-lived isolate writing straight to the cache (the Q4 lesson), and only
 >   for the categories the person selected (§4.1).
 
+> **A panel with its own guide (2026-12-08).** A second panel does carry one,
+> through both `get_short_epg` and `xmltv.php` (PHASE0_FINDINGS.md, Q8): 31%
+> of its 21,904 streams have programmes behind them. So "no guide" stays the
+> case to plan for, but it is one of two. The panel's per-channel guide is
+> keyed by stream id, so unlike a guide the person adds there is no matching
+> to get wrong. The plan, cheapest and most certain first:
+>
+> 1. **Now and next in the live player. Built 2026-12-08.** One
+>    `get_short_epg` call when the channel opens, beside the stream and never
+>    before it, then one when the programme on now ends; none while the
+>    stream is released. An empty answer ends the asking for that channel. Any
+>    failure is silent. Shown under the title in the player's title bar, in
+>    the same words as a Live TV row. Times come from the listing's Unix
+>    timestamps, never its `start` text, which is in the server's zone with
+>    no offset. Placeholders ("No EVENT Today") are never shown.
+>    **Why so few calls:** whether a guide call counts against a one-stream
+>    line (§4) is not known. On the panel measured it did not disturb the
+>    stream, but the control (a second stream) also played, so that proves
+>    nothing.
+> 2. **Detection, per account (not built).** Ask a few tagged channels from
+>    the chosen categories; remember the answer, re-check now and then.
+> 3. **Live TV rows (not built).** Rows on screen ask `get_short_epg`, two at
+>    a time, held 30 minutes; a guide the person added still fills channels
+>    the panel does not cover.
+> 4. **What's on (not built).** Search needs the whole file, and this panel's
+>    is 257 MB unpacked, too much to fetch unasked on a phone or TV. Where
+>    detection found a guide, offer one tap to add the account's `xmltv.php`
+>    to the guide list (§21.6); never download it on its own.
+
 ## 6. Plex integration (personal library)
 
 Scope decision: **personal library only** (Movies/TV Shows/Music from a user's own Plex server or servers shared with them) — not Plex's Live TV/DVR feature, which is Plex Pass– and tuner-gated and would add scope for a small slice of users. It can be revisited as a later phase if there's demand.

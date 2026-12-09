@@ -20,6 +20,7 @@
     "released": "Arrêté pendant que l'appli était en arrière-plan, pour libérer la connexion pour d'autres appareils.",
     "rejoin": "Reprendre",
     "live": "EN DIRECT",
+    "nextAt": "Ensuite : {title} à {time}",
     "skipBack": "Reculer de {seconds} secondes",
     "skipForward": "Avancer de {seconds} secondes",
     "pause": "Pause",

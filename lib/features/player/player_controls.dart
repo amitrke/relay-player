@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/theme/relay_theme.dart';
 import '../../core/theme/relay_widgets.dart';
+import '../../data/guide/guide_now.dart';
 import 'engine/playback_engine.dart';
 import 'playback_prefs.dart';
 import '../../i18n/strings.g.dart';
@@ -47,6 +48,7 @@ class PlayerChrome extends StatefulWidget {
     required this.enabled,
     required this.onBack,
     required this.child,
+    this.guide,
     this.hideAfter = const Duration(seconds: 4),
     this.skip = const Duration(seconds: 10),
     this.statsOn = false,
@@ -56,6 +58,10 @@ class PlayerChrome extends StatefulWidget {
   final PlayerTransport transport;
   final String? title;
   final bool live;
+
+  /// Now and next under the title, from the panel's own guide; null for
+  /// anything not live, and for a channel the panel has no guide for.
+  final GuideNowNext? guide;
 
   /// True once playback has actually started and has not failed. Until then
   /// only the title bar is shown and nothing auto-hides.
@@ -299,6 +305,7 @@ class _PlayerChromeState extends State<PlayerChrome> {
                         child: _TitleBar(
                           title: widget.title,
                           live: widget.live,
+                          guide: widget.guide,
                           backFocus: _backButton,
                           onBack: widget.onBack,
                         ),
@@ -399,16 +406,33 @@ class _TitleBar extends StatelessWidget {
     required this.live,
     required this.backFocus,
     required this.onBack,
+    this.guide,
   });
 
   final String? title;
   final bool live;
+  final GuideNowNext? guide;
   final FocusNode backFocus;
   final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
     final t = RelayTheme.of(context);
+    String clock(DateTime utc) => MaterialLocalizations.of(
+          context,
+        ).formatTimeOfDay(TimeOfDay.fromDateTime(utc.toLocal()));
+    // The guide lines sit low in the top scrim, where its gradient is nearly
+    // clear, in dimmed white: over a bright frame (white ice, seen on Windows
+    // 2026-12-08) they could hardly be read. A shadow in the stage colour
+    // outlines them without darkening the picture any further.
+    final guideStyle = TextStyle(
+      color: _onVideoDim,
+      fontSize: 13,
+      shadows: [
+        Shadow(color: t.stage, blurRadius: 3),
+        Shadow(color: t.stage, blurRadius: 8),
+      ],
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 4, 12, 24),
       child: Row(
@@ -421,14 +445,36 @@ class _TitleBar extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           Expanded(
-            child: Text(
-              title ?? '',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: _onVideo,
-                fontWeight: FontWeight.w600,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: _onVideo,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                // The same wording as a Live TV row (§4 "What is on now"), so
+                // the line reads the same in both places.
+                if (guide?.now case final now?)
+                  Text(
+                    tr.liveTv.nowUntil(title: now.title, time: clock(now.stop)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: guideStyle,
+                  ),
+                if (guide?.next case final next?)
+                  Text(
+                    tr.player.nextAt(title: next.title, time: clock(next.start)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: guideStyle.copyWith(fontSize: 12),
+                  ),
+              ],
             ),
           ),
           if (live)

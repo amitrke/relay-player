@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import '../../i18n/strings.g.dart';
 
@@ -128,6 +130,85 @@ class XtreamEpisode {
   final String title;
   final String containerExtension;
   final int? episodeNumber;
+}
+
+/// One airing from the panel's own guide (`get_short_epg`), times in UTC.
+class XtreamProgramme {
+  const XtreamProgramme({
+    required this.title,
+    required this.start,
+    required this.stop,
+    this.description,
+  });
+
+  final String title;
+  final DateTime start;
+  final DateTime stop;
+  final String? description;
+}
+
+/// Reads a `get_short_epg` answer: `{"epg_listings": [...]}`.
+///
+/// Measured 2026-12-08 on a trial line whose panel carries a guide
+/// (PHASE0_FINDINGS.md, "A panel with its own guide"):
+///
+/// - **Times come from `start_timestamp` / `stop_timestamp`**, Unix seconds.
+///   The `start` and `end` text beside them is in the *server's* time zone
+///   with no offset written; that panel happened to run on UTC, so the two
+///   agreed there and would not on a panel in another zone. An entry with no
+///   usable timestamps is dropped rather than guessed.
+/// - **`title` and `description` are base64.** Some panels are said to send
+///   plain text, so a value that does not decode to UTF-8 is used as it is.
+/// - A channel with no guide answers `{"epg_listings": []}`, and a stream id
+///   the panel does not know answered 403, which `_get` lets through as a
+///   non-map body. Both read as an empty list: no guide is a normal state
+///   (§5), never an error.
+///
+/// Placeholder titles ("No Game Today") are kept here and left to the caller
+/// to drop ([isPlaceholderTitle]): what counts as filler is a display rule,
+/// not a parsing one. Sorted by start.
+List<XtreamProgramme> parseShortEpg(Object? data) {
+  if (data is! Map) return const [];
+  final listings = data['epg_listings'];
+  if (listings is! List) return const [];
+  final out = <XtreamProgramme>[];
+  for (final e in listings) {
+    if (e is! Map) continue;
+    final start = XtreamClient._epochSeconds(e['start_timestamp']);
+    final stop = XtreamClient._epochSeconds(
+      e['stop_timestamp'] ?? e['end_timestamp'],
+    );
+    if (start == null || stop == null || !stop.isAfter(start)) continue;
+    final title = _maybeBase64(e['title']).trim();
+    if (title.isEmpty) continue;
+    final description = _maybeBase64(e['description']).trim();
+    out.add(XtreamProgramme(
+      title: title,
+      start: start,
+      stop: stop,
+      description: description.isEmpty ? null : description,
+    ));
+  }
+  out.sort((a, b) => a.start.compareTo(b.start));
+  return out;
+}
+
+final _base64Shape = RegExp(r'^[A-Za-z0-9+/]+={0,2}$');
+final _control = RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]');
+
+String _maybeBase64(Object? value) {
+  final text = value?.toString().trim() ?? '';
+  if (text.isEmpty) return '';
+  // A short plain word like "News" is valid base64 too and decodes to junk,
+  // so a decode is accepted only if it is well-formed UTF-8 with no control
+  // characters in it. Not proof, but junk rarely passes both.
+  if (text.length % 4 != 0 || !_base64Shape.hasMatch(text)) return text;
+  try {
+    final decoded = utf8.decode(base64.decode(text));
+    return _control.hasMatch(decoded) ? text : decoded;
+  } on FormatException {
+    return text;
+  }
 }
 
 class XtreamException implements Exception {
@@ -415,6 +496,23 @@ class XtreamClient {
     }
     seasons.sort((a, b) => a.number.compareTo(b.number));
     return seasons;
+  }
+
+  /// What is on one live channel now and next, from the panel's own guide.
+  ///
+  /// Most panels have none (§5: Phase 0's line answered empty for every
+  /// channel), so an empty list is the expected answer, not a failure. One
+  /// call per channel, by stream id, so there is no matching to get wrong:
+  /// unlike a guide the person adds (§21.6), this cannot put a show under the
+  /// wrong channel. [limit] counts from the programme on now.
+  Future<List<XtreamProgramme>> shortEpg(String streamId, {int limit = 3}) async {
+    final response = await _get({
+      ..._auth,
+      'action': 'get_short_epg',
+      'stream_id': streamId,
+      'limit': '$limit',
+    });
+    return parseShortEpg(response.data);
   }
 
   /// §4: stream URLs are built client-side, never returned by the API.

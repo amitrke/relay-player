@@ -20,6 +20,7 @@
     "released": "Angehalten, während die App im Hintergrund war, damit die Verbindung für andere Geräte frei ist.",
     "rejoin": "Wieder einsteigen",
     "live": "LIVE",
+    "nextAt": "Danach: {title} um {time}",
     "skipBack": "{seconds} Sekunden zurück",
     "skipForward": "{seconds} Sekunden vor",
     "pause": "Pause",

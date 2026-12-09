@@ -576,6 +576,11 @@ Conclusion for the guide: with this provider, any schedule data has to come from
 guide URL the user adds themselves, matched to channels by name. The panel's
 own IDs cover too few channels and are too often shared to be the key.
 
+> **2026-12-08: true of this panel, not of every panel.** A second panel, on a
+> trial line, carries a real guide through both `get_short_epg` and
+> `xmltv.php` (Q8). So "no guide" is one of two states the app must handle,
+> not the only one. The conclusion above still stands for panels like this.
+
 **Implication for §12 screen 7 (EPG guide):** for this provider the guide would
 render empty. That is a provider-data problem, not an app bug, but the app has
 to handle it gracefully and say so — an empty grid with no explanation reads as
@@ -903,6 +908,58 @@ channels.
   channel list; either source's terms for automated fetching.
 - **Brave, same day:** the same model with Brave results listed nothing for
   10 of 12 queries. The Brave path was removed from the app.
+
+## Q8 - A panel with its own guide, measured 2026-12-08
+
+A trial line on a different panel (not named, CLAUDE.md §1), probed with a
+throwaway Python script that reads the gitignored `.env`. The line: trial,
+`max_connections: 1`, `m3u8` and `ts` allowed, server time zone reported as
+a UTC+0 zone.
+
+| Measure | Result |
+|---|---|
+| Live categories / streams | 462 / 21,904 (`get_live_streams` unfiltered: 1.2 s, 6.7 MB) |
+| Streams with `epg_channel_id` | 8,599 (39%), 6,261 distinct ids |
+| Streams with `tv_archive=1` | 406 |
+| `get_short_epg`, 15 random tagged streams | listings for 12; about 0.25 s each |
+| `get_short_epg`, an untagged stream | `{"epg_listings":[]}` |
+| `get_short_epg`, a stream id the panel does not know | **HTTP 403** |
+| `xmltv.php` | 257 MB unpacked (sent gzip), 6.6 s to download, 3.1 s to parse on a desktop |
+| XMLTV contents | 6,252 `<channel>`, 800,020 `<programme>` on 4,813 channels, 6 Dec 01:00 to 12 Dec 01:00 |
+| Tagged ids with programmes in the XMLTV | 4,813 / 6,261 |
+| **Streams with a real guide behind them** | **6,884 / 21,904 (31%)** |
+
+What the listing looks like, and what the client reads from it:
+
+- Fields: `id`, `epg_id`, `title`, `description`, `lang`, `channel_id`,
+  `start`, `end`, `start_timestamp`, `stop_timestamp`. `title` and
+  `description` are base64.
+- **`start` / `end` are text in the server's time zone with no offset.**
+  Here that zone was UTC+0, so they agreed with the timestamps; on a panel in
+  another zone they would not. The app reads the Unix timestamps only.
+- **Placeholder programmes are common**: of the 12 sampled channels with
+  listings, the programme on now was "No EVENT Today", "No Game Today",
+  "Signing Off" or "Sendepause" (German for off air) on 4. They count as
+  coverage in the numbers above but show nothing useful. The placeholder rule
+  in `xmltv_guide.dart` was widened to cover them.
+
+**Guide calls during playback, against `max_connections: 1`: inconclusive.**
+With one `.ts` stream open and reading, `active_cons` read 1 (the account
+call made to read it was not counted), five `get_short_epg` calls all
+answered with listings, and the stream kept flowing afterwards. **But the
+control failed:** a second stream on another channel also opened and played
+while the first was held. This panel does not enforce its limit at once, so
+the test cannot show whether guide calls are safe on a panel that does. The
+player keeps its guide calls few for that reason (architecture.md §5).
+
+**Not measured:** a panel in a time zone other than UTC; how long the panel
+keeps answering `get_short_epg` quickly under repeated use; the XMLTV parse
+on a phone or Fire TV stick; whether the 39% / 31% split is typical. One
+panel, one evening.
+
+**Decision, 2026-12-08:** use the panel's own guide where it has one, first
+in the live player as now and next (built), then under Live TV rows, then
+as a one-tap guide for What's on (not built). See architecture.md §5.
 
 ---
 

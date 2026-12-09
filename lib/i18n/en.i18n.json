@@ -20,6 +20,7 @@
     "released": "Stopped while the app was in the background, so the connection is free for other devices.",
     "rejoin": "Rejoin",
     "live": "LIVE",
+    "nextAt": "Next: {title} at {time}",
     "skipBack": "Back {seconds} seconds",
     "skipForward": "Forward {seconds} seconds",
     "pause": "Pause",

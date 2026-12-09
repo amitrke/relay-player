@@ -137,6 +137,7 @@ class _Translations$player$es extends Translations$player$en {
 	@override String get released => 'Se detuvo mientras la app estaba en segundo plano, así que la conexión queda libre para otros dispositivos.';
 	@override String get rejoin => 'Volver a entrar';
 	@override String get live => 'EN DIRECTO';
+	@override String nextAt({required Object title, required Object time}) => 'Después: ${title} a las ${time}';
 	@override String skipBack({required Object seconds}) => 'Atrás ${seconds} segundos';
 	@override String skipForward({required Object seconds}) => 'Adelante ${seconds} segundos';
 	@override String get pause => 'Pausa';
@@ -1902,6 +1903,7 @@ extension on TranslationsEs {
 			'player.released' => 'Se detuvo mientras la app estaba en segundo plano, así que la conexión queda libre para otros dispositivos.',
 			'player.rejoin' => 'Volver a entrar',
 			'player.live' => 'EN DIRECTO',
+			'player.nextAt' => ({required Object title, required Object time}) => 'Después: ${title} a las ${time}',
 			'player.skipBack' => ({required Object seconds}) => 'Atrás ${seconds} segundos',
 			'player.skipForward' => ({required Object seconds}) => 'Adelante ${seconds} segundos',
 			'player.pause' => 'Pausa',
@@ -2395,9 +2397,9 @@ extension on TranslationsEs {
 			'local.settingsIos' => 'la app Ajustes',
 			'local.settingsAndroid' => 'los ajustes de Android',
 			'local.intro' => 'Reproduce vídeos guardados en este dispositivo.\nSubnext Player solo pide acceso a los vídeos, nunca a todos los archivos.',
-			'local.allowAccess' => 'Permitir acceso a los vídeos',
 			_ => null,
 		} ?? switch (path) {
+			'local.allowAccess' => 'Permitir acceso a los vídeos',
 			'local.pickFolderInstead' => 'O elige una carpeta',
 			'local.addShare' => 'Añadir un recurso de red',
 			'local.shares' => 'Recursos de red',
