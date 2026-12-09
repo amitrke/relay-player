@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../i18n/strings.g.dart';
+import 'relay_scroll.dart';
 import 'relay_theme.dart';
 import 'relay_tokens.dart';
 
@@ -110,6 +111,7 @@ class RelayApp extends StatelessWidget {
               if (router != null) {
                 return MaterialApp.router(
                   title: title,
+                  scrollBehavior: const RelayScrollBehavior(),
                   debugShowCheckedModeBanner: false,
                   theme: theme,
                   // Material's own strings (Cut, Paste, dialog buttons) in
@@ -128,6 +130,7 @@ class RelayApp extends StatelessWidget {
 
               return MaterialApp(
                 title: title,
+                scrollBehavior: const RelayScrollBehavior(),
                 debugShowCheckedModeBanner: false,
                 theme: theme,
                 locale: _locale(context),

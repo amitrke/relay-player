@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/relay_theme.dart';
+import '../../core/theme/relay_scroll.dart';
 import '../../core/theme/relay_widgets.dart';
 import '../../data/local/favorites_store.dart';
 import '../../data/xtream/xtream_account_store.dart';
@@ -74,6 +75,9 @@ class _ChannelListState extends ConsumerState<_ChannelList> {
   final _search = TextEditingController();
   String _query = '';
 
+  /// The chip row's, so a mouse wheel can move it (RelayHorizontalWheel).
+  final _chips = ScrollController();
+
   /// The chosen group: a category id, [favouritesGroupId], or null for All.
   String? _groupId;
 
@@ -100,6 +104,7 @@ class _ChannelListState extends ConsumerState<_ChannelList> {
   void dispose() {
     _lifecycle.dispose();
     _search.dispose();
+    _chips.dispose();
     super.dispose();
   }
 
@@ -391,22 +396,28 @@ class _ChannelListState extends ConsumerState<_ChannelList> {
             else ...[
               SizedBox(
                 height: 46,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: padding.copyWith(top: 6, bottom: 4),
-                  children: [
-                    _GroupChip(
-                      label: tr.liveTv.all,
-                      selected: selected == null,
-                      onTap: () => select(null),
-                    ),
-                    for (final g in groups)
+                // A mouse wheel moves the chips too: on Windows with a mouse
+                // the later categories could not be reached (2026-12-08).
+                child: RelayHorizontalWheel(
+                  controller: _chips,
+                  child: ListView(
+                    controller: _chips,
+                    scrollDirection: Axis.horizontal,
+                    padding: padding.copyWith(top: 6, bottom: 4),
+                    children: [
                       _GroupChip(
-                        label: g.name,
-                        selected: selected?.id == g.id,
-                        onTap: () => select(g.id),
+                        label: tr.liveTv.all,
+                        selected: selected == null,
+                        onTap: () => select(null),
                       ),
-                  ],
+                      for (final g in groups)
+                        _GroupChip(
+                          label: g.name,
+                          selected: selected?.id == g.id,
+                          onTap: () => select(g.id),
+                        ),
+                    ],
+                  ),
                 ),
               ),
               Expanded(child: channelPane),
