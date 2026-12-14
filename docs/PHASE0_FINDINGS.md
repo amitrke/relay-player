@@ -993,6 +993,64 @@ per-account detection. See architecture.md §5.
 
 ---
 
+## Q9 - A panel that refuses IPv4, measured 2026-12-13
+
+A trial line signed in on another player and failed here with "That address
+did not answer like an IPTV server". The panel is behind Cloudflare and its
+name has both IPv6 and IPv4 addresses. Measured from one Windows machine on
+one network:
+
+| Request | IPv6 | IPv4 |
+|---|---|---|
+| `player_api.php` with the login, 5 rounds per address | 200 | 403 |
+| the same with no login | 511 | 403 |
+
+The system lookup listed IPv6 first, and Dart's `Socket.connect(name, ...)`
+still connected over IPv4 (3 of 3). So every API call from the app was
+refused, while libmpv played streams from the same panel on the same network.
+
+**Ruled out:** the user agent, header order and capitalisation,
+`accept-encoding`, `.env` quoting. All were tried before the address family
+and none changed the answer. A probe written in Python showed everything
+working, because Python took the IPv6 address: a probe in another HTTP client
+is not a control for this app's requests.
+
+**Unexplained:** one IPv6 address answered 404 once, while another stream was
+open on the one-connection line.
+
+**Not known:** why the panel refuses IPv4 (a block on the address, or on the
+family), and whether the other player succeeded because it used IPv6.
+
+**Decision, 2026-12-13:** when `player_api.php` answers with something other
+than JSON, `XtreamClient` asks again over IPv6, then IPv4, and remembers for
+the session which one answered (`lib/data/xtream/address_family.dart`). A
+panel that answers normally sees no change. Preferring IPv6 everywhere was
+not chosen: a panel could as easily refuse that one.
+
+**Still on Dart's default, so still refused by a panel like this:**
+downloads, and a TV guide fetched from the panel's `xmltv.php`.
+
+### Live: some redirect servers are dead (retried once)
+
+The same line redirects each live request to one of many stream servers.
+8 of 40 requests landed on one that answered Cloudflare 522 after about 20 s;
+asking again usually reached a different, working server. The player's mpv
+`network-timeout` is 5 s, and a channel's first open is not retried, so such
+a channel failed here even though a second try would likely play it. Through
+the app's libmpv, headless, 3 of 10 first opens ended at about 6 s with
+nothing played (a sixth channel, dead on every request, is left out).
+
+A failed open often reaches the player as nothing at all: libmpv's end-file
+carried only an `lavf` log line, or none, and media_kit forwards neither. So
+the startup guard is what sees it.
+
+**Decision, 2026-12-13:** one retry of a live first open (architecture.md §10,
+"Live reconnect"). At 8 in 40, two bad servers in a row would be about 1 in
+25, if the choice is independent each time, which was not measured. Not tried
+in the running app.
+
+---
+
 ## Phase 0 exit checklist
 
 Phase 1 should not start until every line here is true:

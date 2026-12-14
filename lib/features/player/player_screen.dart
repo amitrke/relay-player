@@ -376,6 +376,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   Duration _lastPosition = Duration.zero;
   int _reconnects = 0;
 
+  /// The one retry a live channel's first open gets has been spent.
+  bool _openRetried = false;
+
   String? _title;
   String? _error;
   bool _started = false;
@@ -559,6 +562,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
   void _rejoin() {
     _reconnects = 0;
+    _openRetried = false;
     setState(() {
       _released = false;
       _error = null;
@@ -1018,10 +1022,15 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   /// pause, so the picture sat still under a play button for good.
   ///
   /// Like a fatal error, this reconnects for a stream that has played or a
-  /// reconnect still trying. A first open that ends before its first frame is
-  /// left to the startup guard, which fails it as a dead channel.
+  /// reconnect still trying. A first open that ends before its first frame
+  /// gets its one retry ([_retryFirstOpen]); after that it is left to the
+  /// startup guard, which fails it as a dead channel.
   void _onLiveEnded() {
-    if (_released || _error != null || !(_started || _reconnects > 0)) return;
+    if (_released || _error != null) return;
+    if (!(_started || _reconnects > 0)) {
+      _retryFirstOpen();
+      return;
+    }
     _reconnect(tr.player.channelFroze, why: 'end of file');
   }
 
@@ -1117,23 +1126,47 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     _reconnects++;
     debugPrint('Player: live stream $why, reconnect $_reconnects of '
         '$_maxReconnects');
+    _reopenAfter(Duration(seconds: 2 * _reconnects));
+    return true;
+  }
+
+  /// One more go for a live channel that failed before its first frame.
+  /// Returns false when there is none to be had, and the failure stands.
+  ///
+  /// A panel can hand each request to a different stream server, some of them
+  /// dead: 8 of 40 requests on one line measured 2026-12-13, where asking
+  /// again usually reached a working one (PHASE0_FINDINGS.md, Q9). Once, not
+  /// [_maxReconnects] times, so a channel that is really dead still says so.
+  bool _retryFirstOpen() {
+    if (!_live || _released || _error != null) return false;
+    if (_started || _reconnects > 0) return false;
+    // One failure can arrive twice, as an error and as an end of file.
+    if (_reconnectTimer?.isActive ?? false) return true;
+    if (_openRetried) return false;
+    _openRetried = true;
+    debugPrint('Player: live stream did not open, trying once more');
+    _reopenAfter(const Duration(seconds: 2));
+    return true;
+  }
+
+  void _reopenAfter(Duration wait) {
     _freezeWatch?.cancel();
     _stallTimer?.cancel();
     _progressTimer?.cancel();
     unawaited(_engine.stop());
     _lastPosition = Duration.zero;
     if (mounted) setState(() => _started = false);
-    _reconnectTimer = Timer(Duration(seconds: 2 * _reconnects), () {
+    _reconnectTimer = Timer(wait, () {
       if (mounted && !_released && _error == null) unawaited(_load());
     });
-    return true;
   }
 
   void _onStalled() {
     if (_started) return;
     // A reconnect that itself yields nothing tries again rather than giving up
-    // on the first miss. A first-ever open still fails straight away: a dead
-    // listing should say so in 15s, not after three more attempts.
+    // on the first miss. A first-ever open gets one more go and no more: a
+    // dead listing should say so promptly, not after three more attempts.
+    if (_retryFirstOpen()) return;
     if (_live && _reconnects > 0) {
       _reconnect(tr.player.channelNotResponding);
       return;
@@ -1156,6 +1189,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         _reconnect(message);
         return;
       }
+      if (_retryFirstOpen()) return;
       // On the direct path, failing before the first frame gets one retry on
       // the compatible one: a decoder or output that would not start there is
       // exactly what the direct path adds. A source that is really broken fails

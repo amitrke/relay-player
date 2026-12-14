@@ -990,10 +990,13 @@ the same position-clock rule as above:
 - **Stop before reopen, never open beside.** Same reason as §4: on a
   `max_connections: 1` line the old connection must be released first, and the
   wait gives the panel time to notice it is gone.
-- A first open that yields nothing still fails after 15s with no retries. A
-  dead listing should say so promptly, not after three more attempts. Only a
-  stream that has already played, or a reconnect that is itself retrying, gets
-  the extra tries.
+- ~~A first open that yields nothing still fails after 15s with no retries.~~
+  **Changed 2026-12-13:** a live channel's first open gets one retry, 2s later,
+  whether it errored, ended or said nothing. A panel can send each request to a
+  different stream server, some of them dead (PHASE0_FINDINGS.md, Q9). Only
+  one, because a dead listing should still say so promptly: a silent one now
+  takes about 32s rather than 15s. Only a stream that has already played, or a
+  reconnect that is itself retrying, gets the three tries.
 - **Not verified on a device.** The 10s threshold and the backoff are
   untested guesses, and nobody has yet reproduced a mid-stream freeze to watch
   it recover. Add it to `MANUAL_TESTING.md` once exercised.

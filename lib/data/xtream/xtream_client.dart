@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import '../../i18n/strings.g.dart';
+import 'address_family.dart';
 
 /// What the panel says about the line itself.
 class XtreamAccountInfo {
@@ -275,14 +277,23 @@ class XtreamClient {
     required this.username,
     required this.password,
     Dio? dio,
-  }) : _dio = dio ??
-            Dio(BaseOptions(
-              connectTimeout: const Duration(seconds: 15),
-              receiveTimeout: const Duration(seconds: 30),
-              // Panels answer 200-with-junk more often than a clean status, so
-              // parsing decides success rather than the status code alone.
-              validateStatus: (code) => code != null && code < 500,
-            ));
+    Dio Function(InternetAddressType)? dioOver,
+  }) : _dio = dio ?? Dio(_options()),
+       // An injected client is the whole network in a test, so it gets no
+       // real one to fall back to unless the test supplies that too.
+       _dioOver =
+           dioOver ??
+           (dio == null
+               ? (family) => dioOverFamily(family, _options())
+               : null);
+
+  static BaseOptions _options() => BaseOptions(
+    connectTimeout: const Duration(seconds: 15),
+    receiveTimeout: const Duration(seconds: 30),
+    // Panels answer 200-with-junk more often than a clean status, so
+    // parsing decides success rather than the status code alone.
+    validateStatus: (code) => code != null && code < 500,
+  );
 
   /// Scheme and authority, no trailing slash — e.g. `http://panel.example:8080`.
   final String host;
@@ -290,6 +301,12 @@ class XtreamClient {
   final String password;
 
   final Dio _dio;
+  final Dio Function(InternetAddressType)? _dioOver;
+
+  /// The address family each panel answered over, where the default one did
+  /// not. Static because clients are made per use, and this is a fact about
+  /// the host: without it every new client would be refused once first.
+  static final _familyFor = <String, InternetAddressType>{};
 
   String get _api => '$host/player_api.php';
 
@@ -298,12 +315,47 @@ class XtreamClient {
         'password': password,
       };
 
-  /// One retry on a 5xx or timeout, then give up (§4).
+  /// Every answer from `player_api.php` is a JSON object or list. Anything
+  /// else is a refusal or a page from something in front of the panel, and may
+  /// come from the address family alone (see [dioOverFamily]), so each is
+  /// tried before the answer is believed. A panel that answers properly never
+  /// reaches the second half.
   Future<Response<dynamic>> _get(Map<String, String> query) async {
+    final over = _dioOver;
+    final known = _familyFor[host];
+    final response = await _send(
+      known != null && over != null ? over(known) : _dio,
+      query,
+    );
+    if (over == null || _isPanelAnswer(response)) return response;
+
+    for (final family in const [
+      InternetAddressType.IPv6,
+      InternetAddressType.IPv4,
+    ]) {
+      try {
+        final other = await _send(over(family), query);
+        if (_isPanelAnswer(other)) {
+          _familyFor[host] = family;
+          return other;
+        }
+      } on XtreamException {
+        // A name with no address of this family, or no route over it. The
+        // first answer says more than this failure does.
+      }
+    }
+    return response;
+  }
+
+  static bool _isPanelAnswer(Response<dynamic> response) =>
+      response.data is Map || response.data is List;
+
+  /// One retry on a 5xx or timeout, then give up (§4).
+  Future<Response<dynamic>> _send(Dio dio, Map<String, String> query) async {
     DioException? first;
     for (var attempt = 0; attempt < 2; attempt++) {
       try {
-        final response = await _dio.get<dynamic>(_api, queryParameters: query);
+        final response = await dio.get<dynamic>(_api, queryParameters: query);
         if (response.statusCode != null && response.statusCode! >= 500) {
           if (attempt == 0) continue;
           throw XtreamException(

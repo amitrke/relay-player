@@ -683,6 +683,59 @@ void main() {
     // The 10 s freeze watch itself is not pinned here: it measures stillness
     // with `DateTime.now()`, which a widget test's fake clock does not move.
 
+    // Q9: a panel may send one request to a dead server and the next to a
+    // working one. Each way a first open can fail gets exactly one more try.
+    for (final (how, fail) in <(String, Future<void> Function(WidgetTester))>[
+      (
+        'ends',
+        (tester) async {
+          engines.single.endOfFile();
+          await tester.pump();
+        },
+      ),
+      (
+        'errors',
+        (tester) async {
+          engines.single.emitError(
+              const EngineError('Failed to open', fatal: true));
+          await tester.pump();
+        },
+      ),
+      // Silence, which is most of what libmpv gives: the startup guard.
+      ('says nothing', (tester) => tester.pump(const Duration(seconds: 15))),
+    ]) {
+      testWidgets('a first open that $how is tried once more', (tester) async {
+        await pumpLive(tester);
+        await fail(tester);
+        expect(engines.single.calls.last, 'stop');
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pump();
+        expect(opens(), 2);
+
+        await play(tester, const Duration(seconds: 1));
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        await finish(tester);
+      });
+    }
+
+    testWidgets('a channel that never opens fails after that one retry',
+        (tester) async {
+      await pumpLive(tester);
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pump();
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(engines.single.calls.last, 'stop');
+      await tester.pump(const Duration(seconds: 30));
+      expect(opens(), 2);
+      await finish(tester);
+    });
+
     testWidgets('a stream that keeps ending gives up after three tries',
         (tester) async {
       await pumpLive(tester);
