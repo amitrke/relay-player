@@ -1,3 +1,5 @@
-Continue watching now shows a show's poster instead of a still from the episode.
+Continue watching now shows a show's poster instead of a still from the episode. Tapping it opens the show's page, with a Resume button and the right season already chosen.
 
-Tapping an episode there opens the show's page, with a Resume button and the right season already chosen.
+Rows of posters and chips scroll with a mouse on desktop.
+
+Connecting to servers is more reliable, and a first playback that fails is tried once more.
