@@ -274,6 +274,7 @@
       "other": "{n} Sender durchsuchen"
     },
     "all": "Alle",
+    "regionOther": "Andere",
     "guide": {
       "open": "TV-Programm",
       "channel": "Programm des Senders",
@@ -916,6 +917,9 @@
     "watch": {
       "title": "Was schaust du?",
       "sub": "Wähle die Länder, die du willst. Alles andere bleibt draußen, und du kannst es jederzeit ändern.",
+      "languages": "Deine Sprachen",
+      "languagesHint": "Kategorien, die eine andere Sprache nennen, werden weggelassen. Solche ohne Angabe bleiben.",
+      "languagesHintNone": "Wähle die Sprachen, in denen du schaust, und Kategorien in anderen Sprachen werden weggelassen. Gilt für Live-TV, Filme und Serien.",
       "regions": "Länder und Sprachen",
       "kinds": "Arten von Sendern",
       "more": "Alle {n} anzeigen",
@@ -935,7 +939,11 @@
       "replaceBody": "Du hast die Auswahl in der Feinabstimmung von Hand geändert. Das ersetzt sie durch das, was diese Auswahl erfasst.",
       "replace": "Ersetzen",
       "keep": "Meine behalten",
-      "next": "Weiter"
+      "next": "Weiter",
+      "otherLanguage": {
+        "one": "{n} Kategorie in einer anderen Sprache wird weggelassen: Du findest sie unter Feinabstimmung, oder füge oben ihre Sprache hinzu.",
+        "other": "{n} Kategorien in anderen Sprachen werden weggelassen: Du findest sie unter Feinabstimmung, oder füge oben ihre Sprache hinzu."
+      }
     },
     "review": {
       "title": "Das wirst du sehen",

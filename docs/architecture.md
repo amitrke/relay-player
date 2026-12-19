@@ -398,6 +398,39 @@ unchanged; what changed is the first thing the picker shows.
   Tested only against made-up names in the shapes one real panel used; **how
   well it places a different provider's names is not known yet.** The tables
   are English plus the words seen most in the draft languages.
+- **Languages are said once, for all of IPTV (2026-12-18).** A country chip
+  is not a language: India reached every Indian language a panel files, 29
+  movie categories for someone who watches Hindi and English, and there was no
+  way to say so short of unticking the rest in Fine-tune. The *Your languages*
+  chips at the top of the screen set one list (`viewingLanguagesProvider`,
+  stored on the device) that Live TV, Movies and Series all read. It narrows
+  what a chip reaches, never what Fine-tune lists, and only by a category
+  whose name *states* another language (`leftOutByLanguage`, which reuses
+  `languageOfCategory`). **A name that states none ("DESI MOVIES", "|IN|
+  KIDS") is kept**, a rule the user chose over hiding on a weaker guess; a
+  wrongly shown category costs a glance and a wrongly hidden one is never
+  found. Counts on the chips are of what a tap reaches, and the screen says how
+  many categories the languages left out. Measured 2026-12-18 on the author's
+  line with English and Hindi: India 29 to 12 (movies), 15 to 5 (series), 20 to
+  9 (live). Known misses: a category filed under the wrong country code on the
+  panel ("|DE| BOLLYWOOD") reads as German and is left out; a trailing
+  "[EN]" is read as English only after a spelled-out language fails; and
+  series names carry their country as a trailing "[IN]", which `regionOf` does
+  not read, so those reach the India chip by their spelled-out names alone.
+  The setting has no screen in Settings yet, only the chips here. Not tried in
+  the running app on a device (MANUAL_TESTING.md).
+- **Live TV has a region row over its category chips (2026-12-18).** A line
+  with hundreds of chosen categories gave a chip row that could not be
+  scrolled through. The row above it (All, then CA, USA, and so on, largest
+  channel count first, **Other** last) narrows the category chips and the list
+  to one place, from the same `regionOf` guess as the picker, applied to the
+  category's name. It appears only with two or more places; a search ignores
+  it, like the category chips; Favourites belongs to no region. Phone, tablet
+  and desktop only: the TV column is unchanged, because TV focus here cannot be
+  tested without a device. A weakness inherited from the guess: a panel that
+  files "ENGLISH US | ..." puts it all under English, not under the US.
+  Not tried against a real line on a device.
+- **Live TV opens on the last channel list, and on the last chips (2026-12-18).** Opening the tab asks the panel once per kept category (`xtreamChannelsProvider`), which on a line with a couple of hundred categories took tens of seconds before anything showed. Measured the same day against the one panel tried: 799 categories and about 47,400 channels in all; a category call took 0.4 to 1 s, nearly all of it waiting rather than transfer; the one unfiltered `get_live_streams` took 2.5 s but is 16 MB, which stays ruled out for Live TV (above). Not measured: the app's own time to first list, or whether the panel served the calls in parallel, so the tens of seconds is an estimate from the per-call time and the 6,586 channels in the list. The default chips are not the cause: they only filter a list that is already loaded. So the last list is kept in the library cache box (`live_channel_cache.dart`, keyed to the kept categories and picks) and shown at once; if it is over six hours old a fetch runs behind it and replaces it. Settings, Privacy clears it with the rest. The first load after setup is as slow as before. The region and category last chosen are also remembered per line (`liveTv.chips.<account>`), and a choice that has gone reads as All. Possible next step if the first load matters: fetch only the last region's categories first. Not yet tried on a device.
 - **Counts are categories, never channels.** A channel count would mean
   fetching the streams of every category, which this section exists to avoid.
 
@@ -1658,6 +1691,15 @@ Whichever is chosen, write the reasoning down before the iOS submission (§8.4,
    > `test/film_detail_screen_test.dart`, including a phone-size render that
    > caught action labels overflowing; seen on the Google TV and Pixel Tablet
    > emulators against a real Plex server.
+   > **Superseded for Plex episodes, 2026-12-18.** A Continue watching tile for a Plex
+   > episode now opens the show's page (`/show/<server>/<show>?resume=<episode>`),
+   > which carries Resume (or Play) and Play from start for that episode, and the
+   > tile shows the show's poster, as Plex's own row does, instead of a still from
+   > the episode (`MediaItem.showPosterPath`, from `grandparentThumb`). Films and panel
+   > titles still play at once, and so does a history record written before the show
+   > was stored (`HistoryItem.showId`); their old posters are replaced the next time
+   > they are played or On Deck lists them. Panel episodes are not covered: a panel
+   > history record does not keep its series id. Not yet tried on a device.
    >
    > **Which server, and the other copies, 2026-11-12.** Reported: with
    > several Plex servers, nothing on a poster or a title page said which

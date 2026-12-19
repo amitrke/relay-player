@@ -28,8 +28,21 @@ String? languageOfCategory(String name) {
     final byName = _names[word.toLowerCase()];
     if (byName != null) return byName;
   }
+
+  // A trailing "[EN]", as one panel writes its series categories. Last, so a
+  // spelled-out language in the same name wins: "TURKISH ENSUB [EN]" is
+  // Turkish with English subtitles, and "KOREAN [EN]" is Korean. The code is
+  // only the panel's own filing mark, not the language of the title.
+  final trailing = RegExp(r'\[([A-Z]{2,3})\]\s*$').firstMatch(name.trimRight());
+  if (trailing != null) return _codes[trailing.group(1)];
   return null;
 }
+
+/// Every language the guess can name, so a person can say theirs before any
+/// category of this provider happens to carry its name: the setting is for all
+/// of IPTV, and a Live TV list with no Hindi category is no reason Hindi cannot
+/// be one of the languages.
+final List<String> knownLanguages = ({..._names.values}.toList()..sort());
 
 const _codes = <String, String>{
   'EN': 'English',
@@ -54,6 +67,8 @@ const _codes = <String, String>{
   'KN': 'Kannada',
   'BN': 'Bengali',
   'PA': 'Punjabi',
+  'MR': 'Marathi',
+  'GU': 'Gujarati',
   'UR': 'Urdu',
   'JA': 'Japanese',
   'JP': 'Japanese',
@@ -83,6 +98,13 @@ const _names = <String, String>{
   'bengali': 'Bengali',
   'punjabi': 'Punjabi',
   'urdu': 'Urdu',
+  // Spellings seen on real panels, misspellings included: one line files
+  // "TELEGU" and "MAHARATI" next to the right ones, and "BANGLA" for Bengali.
+  'telegu': 'Telugu',
+  'marathi': 'Marathi',
+  'maharati': 'Marathi',
+  'gujarati': 'Gujarati',
+  'bangla': 'Bengali',
   'japanese': 'Japanese',
   'korean': 'Korean',
   'chinese': 'Chinese',

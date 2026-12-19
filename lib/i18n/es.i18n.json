@@ -274,6 +274,7 @@
       "other": "Buscar en {n} canales"
     },
     "all": "Todos",
+    "regionOther": "Otros",
     "guide": {
       "open": "Guía de TV",
       "channel": "Guía del canal",
@@ -916,6 +917,9 @@
     "watch": {
       "title": "¿Qué ves?",
       "sub": "Elige los países que quieres. Todo lo demás se queda fuera, y puedes cambiarlo cuando quieras.",
+      "languages": "Tus idiomas",
+      "languagesHint": "Se omiten las categorías que indican otro idioma. Las que no indican ninguno se mantienen.",
+      "languagesHintNone": "Elige los idiomas en los que ves contenido y se omiten las categorías en otros idiomas. Se aplica a TV en directo, Películas y Series.",
       "regions": "Países e idiomas",
       "kinds": "Tipos de canal",
       "more": "Ver los {n}",
@@ -935,7 +939,11 @@
       "replaceBody": "Cambiaste la selección a mano en Ajuste fino. Esto la sustituye por lo que abarcan estas opciones.",
       "replace": "Sustituir",
       "keep": "Mantener la mía",
-      "next": "Continuar"
+      "next": "Continuar",
+      "otherLanguage": {
+        "one": "Se omite {n} categoría en otro idioma: búscala en Ajuste fino o añade su idioma arriba.",
+        "other": "Se omiten {n} categorías en otros idiomas: búscalas en Ajuste fino o añade su idioma arriba."
+      }
     },
     "review": {
       "title": "Esto es lo que verás",

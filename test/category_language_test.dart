@@ -20,4 +20,21 @@ void main() {
     expect(languageOfCategory('Action'), isNull);
     expect(languageOfCategory(''), isNull);
   });
+
+  test('reads Indian languages, including the spellings panels use', () {
+    expect(languageOfCategory('|IN| BANGLA MOVIES'), 'Bengali');
+    expect(languageOfCategory('|IN| TELEGU MOVIES'), 'Telugu');
+    expect(languageOfCategory('MAHARATI TV SHOWS [IN]'), 'Marathi');
+    expect(languageOfCategory('|IN| GUJARATI MOVIES'), 'Gujarati');
+    expect(languageOfCategory('|IN| HINDI ENGLISH DUBBED'), 'Hindi');
+  });
+
+  test('a trailing bracketed code is the last resort, not the first', () {
+    expect(languageOfCategory('NETFLIX [EN]'), 'English');
+    // The spelled-out language is what the titles are in.
+    expect(languageOfCategory('KOREAN [EN]'), 'Korean');
+    expect(languageOfCategory('TURKISH ENSUB [EN]'), 'Turkish');
+    // A country code is not a language.
+    expect(languageOfCategory('TV SHOW [IN]'), isNull);
+  });
 }

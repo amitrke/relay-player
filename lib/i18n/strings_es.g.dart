@@ -319,6 +319,7 @@ class _Translations$liveTv$es extends Translations$liveTv$en {
 		other: 'Buscar en ${n} canales',
 	);
 	@override String get all => 'Todos';
+	@override String get regionOther => 'Otros';
 	@override late final _Translations$liveTv$guide$es guide = _Translations$liveTv$guide$es._(_root);
 }
 
@@ -1610,6 +1611,9 @@ class _Translations$xtream$watch$es extends Translations$xtream$watch$en {
 	// Translations
 	@override String get title => '¿Qué ves?';
 	@override String get sub => 'Elige los países que quieres. Todo lo demás se queda fuera, y puedes cambiarlo cuando quieras.';
+	@override String get languages => 'Tus idiomas';
+	@override String get languagesHint => 'Se omiten las categorías que indican otro idioma. Las que no indican ninguno se mantienen.';
+	@override String get languagesHintNone => 'Elige los idiomas en los que ves contenido y se omiten las categorías en otros idiomas. Se aplica a TV en directo, Películas y Series.';
 	@override String get regions => 'Países e idiomas';
 	@override String get kinds => 'Tipos de canal';
 	@override String more({required Object n}) => 'Ver los ${n}';
@@ -1630,6 +1634,10 @@ class _Translations$xtream$watch$es extends Translations$xtream$watch$en {
 	@override String get replace => 'Sustituir';
 	@override String get keep => 'Mantener la mía';
 	@override String get next => 'Continuar';
+	@override String otherLanguage({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: 'Se omite ${n} categoría en otro idioma: búscala en Ajuste fino o añade su idioma arriba.',
+		other: 'Se omiten ${n} categorías en otros idiomas: búscalas en Ajuste fino o añade su idioma arriba.',
+	);
 }
 
 // Path: xtream.review
@@ -2105,6 +2113,7 @@ extension on TranslationsEs {
 			'liveTv.noMatch' => ({required Object query}) => 'Ningún canal coincide con «${query}».',
 			'liveTv.searchHint' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Buscar en ${n} canal', other: 'Buscar en ${n} canales', ), 
 			'liveTv.all' => 'Todos',
+			'liveTv.regionOther' => 'Otros',
 			'liveTv.guide.open' => 'Guía de TV',
 			'liveTv.guide.channel' => 'Guía del canal',
 			'liveTv.guide.failed' => 'No se pudo cargar la guía de este canal.',
@@ -2420,9 +2429,9 @@ extension on TranslationsEs {
 			'plex.copyCode' => 'Copiar código',
 			'plex.chooseServer' => 'Elige un servidor',
 			'plex.allConnected' => 'Todos los servidores de esta cuenta ya están conectados.',
-			'plex.yourServers' => 'Tus servidores',
 			_ => null,
 		} ?? switch (path) {
+			'plex.yourServers' => 'Tus servidores',
 			'plex.sharedWithYou' => 'Compartidos contigo',
 			'plex.connecting' => 'Conectando… puede tardar unos segundos',
 			'plex.offline' => 'Sin conexión',
@@ -2638,6 +2647,9 @@ extension on TranslationsEs {
 			'xtream.kinds.entertainment' => 'Entretenimiento',
 			'xtream.watch.title' => '¿Qué ves?',
 			'xtream.watch.sub' => 'Elige los países que quieres. Todo lo demás se queda fuera, y puedes cambiarlo cuando quieras.',
+			'xtream.watch.languages' => 'Tus idiomas',
+			'xtream.watch.languagesHint' => 'Se omiten las categorías que indican otro idioma. Las que no indican ninguno se mantienen.',
+			'xtream.watch.languagesHintNone' => 'Elige los idiomas en los que ves contenido y se omiten las categorías en otros idiomas. Se aplica a TV en directo, Películas y Series.',
 			'xtream.watch.regions' => 'Países e idiomas',
 			'xtream.watch.kinds' => 'Tipos de canal',
 			'xtream.watch.more' => ({required Object n}) => 'Ver los ${n}',
@@ -2652,6 +2664,7 @@ extension on TranslationsEs {
 			'xtream.watch.replace' => 'Sustituir',
 			'xtream.watch.keep' => 'Mantener la mía',
 			'xtream.watch.next' => 'Continuar',
+			'xtream.watch.otherLanguage' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Se omite ${n} categoría en otro idioma: búscala en Ajuste fino o añade su idioma arriba.', other: 'Se omiten ${n} categorías en otros idiomas: búscalas en Ajuste fino o añade su idioma arriba.', ), 
 			'xtream.review.title' => 'Esto es lo que verás',
 			'xtream.review.live' => 'TV en directo',
 			'xtream.review.movies' => 'Películas',

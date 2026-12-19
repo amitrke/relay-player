@@ -274,6 +274,7 @@
       "other": "Search {n} channels"
     },
     "all": "All",
+    "regionOther": "Other",
     "guide": {
       "open": "TV guide",
       "channel": "Channel guide",
@@ -916,6 +917,9 @@
     "watch": {
       "title": "What do you watch?",
       "sub": "Pick the countries you want. Everything else is left out, and you can change it any time.",
+      "languages": "Your languages",
+      "languagesHint": "Categories that name another language are left out. Ones that name none stay in.",
+      "languagesHintNone": "Pick the languages you watch in and categories in other languages are left out. Applies to Live TV, Movies and Series.",
       "regions": "Countries and languages",
       "kinds": "Kinds of channel",
       "more": "Show all {n}",
@@ -935,7 +939,11 @@
       "replaceBody": "You changed the choice by hand in Fine-tune. This replaces it with what these choices reach.",
       "replace": "Replace",
       "keep": "Keep mine",
-      "next": "Continue"
+      "next": "Continue",
+      "otherLanguage": {
+        "one": "{n} category in another language is left out: find it in Fine-tune, or add its language above.",
+        "other": "{n} categories in other languages are left out: find them in Fine-tune, or add their language above."
+      }
     },
     "review": {
       "title": "Here's what you'll see",

@@ -10,6 +10,7 @@ import '../../data/xtream/xtream_account_store.dart';
 import '../../data/xtream/xtream_client.dart';
 import '../advanced_sources/xtream_controller.dart';
 import '../favorites_history/favorites_controller.dart';
+import '../settings/settings_controller.dart';
 import '../library/poster_grid.dart';
 import 'channel_groups.dart';
 import 'guide_now_provider.dart';
@@ -77,9 +78,14 @@ class _ChannelListState extends ConsumerState<_ChannelList> {
 
   /// The chip row's, so a mouse wheel can move it (RelayHorizontalWheel).
   final _chips = ScrollController();
+  final _regionChips = ScrollController();
 
   /// The chosen group: a category id, [favouritesGroupId], or null for All.
   String? _groupId;
+
+  /// The region chosen above the category chips, or null for every region.
+  /// Phone, tablet and desktop only: the TV's column is unchanged.
+  String? _region;
 
   /// A refresh is running; the button shows it and a second press waits.
   bool _refreshing = false;
@@ -94,6 +100,7 @@ class _ChannelListState extends ConsumerState<_ChannelList> {
   @override
   void initState() {
     super.initState();
+    _restoreChips();
     _lifecycle = AppLifecycleListener(onResume: _refreshIfStale);
     // Also on opening the tab, which on a TV may be the first look in hours
     // at a list fetched when the app started.
@@ -105,7 +112,36 @@ class _ChannelListState extends ConsumerState<_ChannelList> {
     _lifecycle.dispose();
     _search.dispose();
     _chips.dispose();
+    _regionChips.dispose();
     super.dispose();
+  }
+
+  /// The region and category last chosen on this line, kept so the tab opens
+  /// where it was left rather than on All of everything (2026-12-18). One
+  /// string, `region|group`, either part empty for All. A choice that no
+  /// longer exists (a category dropped, the last favourite unstarred) is not
+  /// cleared here: build already reads it as All, and it applies again if the
+  /// thing comes back. A store that cannot be read or written is no memory,
+  /// not an error.
+  String get _chipsKey => 'liveTv.chips.${widget.account.id}';
+
+  void _restoreChips() {
+    try {
+      final parts =
+          (ref.read(appSettingsStoreProvider).getString(_chipsKey) ?? '')
+              .split('|');
+      if (parts.length != 2) return;
+      _region = parts[0].isEmpty ? null : parts[0];
+      _groupId = parts[1].isEmpty ? null : parts[1];
+    } catch (_) {}
+  }
+
+  void _rememberChips() {
+    try {
+      ref
+          .read(appSettingsStoreProvider)
+          .setString(_chipsKey, '${_region ?? ''}|${_groupId ?? ''}');
+    } catch (_) {}
   }
 
   void _refreshIfStale() {
@@ -214,11 +250,35 @@ class _ChannelListState extends ConsumerState<_ChannelList> {
         // would make a channel that is simply elsewhere look missing.
         final query = _query.trim().toLowerCase();
         final searching = query.isNotEmpty;
+
+        // A row of regions over the category chips, for a line with hundreds
+        // of categories that no row of chips can be scrolled through
+        // (2026-12-18). Only where it narrows something: two or more regions,
+        // and not on a TV, whose column is its own layout. A search ignores it,
+        // like the category chips, so a channel in another region is not lost.
+        final regions = f == RelayFormFactor.tv
+            ? const <(String, int)>[]
+            : regionsOfGroups(groups);
+        final regionRow = regions.length > 1;
+        final region = regionRow && !searching && regions.any((r) => r.$1 == _region)
+            ? _region
+            : null;
+        final chipGroups = region == null
+            ? groups
+            : [
+                for (final g in groups)
+                  if (g.id == favouritesGroupId || regionOfGroup(g) == region) g,
+              ];
         // A selected group can vanish under the viewer: unstarring the last
         // favourite removes Favourites. Falling back to All beats an empty list.
         final selected = searching
             ? null
-            : groups.where((g) => g.id == _groupId).firstOrNull;
+            : chipGroups.where((g) => g.id == _groupId).firstOrNull;
+        // All of a region, without Favourites' repeats of what is in it.
+        final regionChannels = [
+          for (final g in chipGroups)
+            if (g.id != favouritesGroupId) ...g.channels,
+        ];
         final shown = searching
             ? favouritesFirst(
                 [
@@ -228,10 +288,19 @@ class _ChannelListState extends ConsumerState<_ChannelList> {
                 favorites,
                 keyOf,
               )
-            : selected?.channels ?? favouritesFirst(list, favorites, keyOf);
+            : selected?.channels ??
+                  favouritesFirst(
+                    region == null ? list : regionChannels,
+                    favorites,
+                    keyOf,
+                  );
 
         final tv = f == RelayFormFactor.tv;
-        void select(String? id) => setState(() => _groupId = id);
+        void select(String? id) {
+          setState(() => _groupId = id);
+          _rememberChips();
+        }
+
 
         // The grid needs a guide to draw, so it is offered only once
         // detection has found one (panel_guide.dart). Opens on the group in
@@ -258,7 +327,7 @@ class _ChannelListState extends ConsumerState<_ChannelList> {
             : ListView.builder(
                 // Keyed by the selection so a new group starts at its top
                 // rather than at the previous group's scroll offset.
-                key: ValueKey('channels:${selected?.id}:$searching'),
+                key: ValueKey('channels:${selected?.id}:$region:$searching'),
                 padding: (tv ? EdgeInsets.only(right: padding.right) : padding)
                     .copyWith(top: 8, bottom: 28),
                 itemCount: shown.length,
@@ -394,6 +463,44 @@ class _ChannelListState extends ConsumerState<_ChannelList> {
                 ),
               )
             else ...[
+              if (regionRow)
+                SizedBox(
+                  height: 46,
+                  child: RelayHorizontalWheel(
+                    controller: _regionChips,
+                    child: ListView(
+                      controller: _regionChips,
+                      scrollDirection: Axis.horizontal,
+                      padding: padding.copyWith(top: 6, bottom: 4),
+                      children: [
+                        _GroupChip(
+                          label: tr.liveTv.all,
+                          selected: region == null,
+                          onTap: () {
+                            setState(() {
+                              _region = null;
+                              _groupId = null;
+                            });
+                            _rememberChips();
+                          },
+                        ),
+                        for (final (code, n) in regions)
+                          _GroupChip(
+                            label:
+                                '${code == otherRegionId ? tr.liveTv.regionOther : (tr.xtream.regions[code] ?? code)} $n',
+                            selected: region == code,
+                            onTap: () {
+                              setState(() {
+                                _region = code;
+                                _groupId = null;
+                              });
+                              _rememberChips();
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
               SizedBox(
                 height: 46,
                 // A mouse wheel moves the chips too: on Windows with a mouse
@@ -410,7 +517,7 @@ class _ChannelListState extends ConsumerState<_ChannelList> {
                         selected: selected == null,
                         onTap: () => select(null),
                       ),
-                      for (final g in groups)
+                      for (final g in chipGroups)
                         _GroupChip(
                           label: g.name,
                           selected: selected?.id == g.id,

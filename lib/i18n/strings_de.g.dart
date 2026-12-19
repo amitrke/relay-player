@@ -319,6 +319,7 @@ class _Translations$liveTv$de extends Translations$liveTv$en {
 		other: '${n} Sender durchsuchen',
 	);
 	@override String get all => 'Alle';
+	@override String get regionOther => 'Andere';
 	@override late final _Translations$liveTv$guide$de guide = _Translations$liveTv$guide$de._(_root);
 }
 
@@ -1610,6 +1611,9 @@ class _Translations$xtream$watch$de extends Translations$xtream$watch$en {
 	// Translations
 	@override String get title => 'Was schaust du?';
 	@override String get sub => 'Wähle die Länder, die du willst. Alles andere bleibt draußen, und du kannst es jederzeit ändern.';
+	@override String get languages => 'Deine Sprachen';
+	@override String get languagesHint => 'Kategorien, die eine andere Sprache nennen, werden weggelassen. Solche ohne Angabe bleiben.';
+	@override String get languagesHintNone => 'Wähle die Sprachen, in denen du schaust, und Kategorien in anderen Sprachen werden weggelassen. Gilt für Live-TV, Filme und Serien.';
 	@override String get regions => 'Länder und Sprachen';
 	@override String get kinds => 'Arten von Sendern';
 	@override String more({required Object n}) => 'Alle ${n} anzeigen';
@@ -1630,6 +1634,10 @@ class _Translations$xtream$watch$de extends Translations$xtream$watch$en {
 	@override String get replace => 'Ersetzen';
 	@override String get keep => 'Meine behalten';
 	@override String get next => 'Weiter';
+	@override String otherLanguage({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
+		one: '${n} Kategorie in einer anderen Sprache wird weggelassen: Du findest sie unter Feinabstimmung, oder füge oben ihre Sprache hinzu.',
+		other: '${n} Kategorien in anderen Sprachen werden weggelassen: Du findest sie unter Feinabstimmung, oder füge oben ihre Sprache hinzu.',
+	);
 }
 
 // Path: xtream.review
@@ -2105,6 +2113,7 @@ extension on TranslationsDe {
 			'liveTv.noMatch' => ({required Object query}) => 'Kein Sender passt zu „${query}“.',
 			'liveTv.searchHint' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Sender durchsuchen', other: '${n} Sender durchsuchen', ), 
 			'liveTv.all' => 'Alle',
+			'liveTv.regionOther' => 'Andere',
 			'liveTv.guide.open' => 'TV-Programm',
 			'liveTv.guide.channel' => 'Programm des Senders',
 			'liveTv.guide.failed' => 'Das Programm dieses Senders konnte nicht geladen werden.',
@@ -2420,9 +2429,9 @@ extension on TranslationsDe {
 			'plex.copyCode' => 'Code kopieren',
 			'plex.chooseServer' => 'Server auswählen',
 			'plex.allConnected' => 'Alle Server dieses Kontos sind bereits verbunden.',
-			'plex.yourServers' => 'Deine Server',
 			_ => null,
 		} ?? switch (path) {
+			'plex.yourServers' => 'Deine Server',
 			'plex.sharedWithYou' => 'Mit dir geteilt',
 			'plex.connecting' => 'Wird verbunden… das kann ein paar Sekunden dauern',
 			'plex.offline' => 'Offline',
@@ -2638,6 +2647,9 @@ extension on TranslationsDe {
 			'xtream.kinds.entertainment' => 'Unterhaltung',
 			'xtream.watch.title' => 'Was schaust du?',
 			'xtream.watch.sub' => 'Wähle die Länder, die du willst. Alles andere bleibt draußen, und du kannst es jederzeit ändern.',
+			'xtream.watch.languages' => 'Deine Sprachen',
+			'xtream.watch.languagesHint' => 'Kategorien, die eine andere Sprache nennen, werden weggelassen. Solche ohne Angabe bleiben.',
+			'xtream.watch.languagesHintNone' => 'Wähle die Sprachen, in denen du schaust, und Kategorien in anderen Sprachen werden weggelassen. Gilt für Live-TV, Filme und Serien.',
 			'xtream.watch.regions' => 'Länder und Sprachen',
 			'xtream.watch.kinds' => 'Arten von Sendern',
 			'xtream.watch.more' => ({required Object n}) => 'Alle ${n} anzeigen',
@@ -2652,6 +2664,7 @@ extension on TranslationsDe {
 			'xtream.watch.replace' => 'Ersetzen',
 			'xtream.watch.keep' => 'Meine behalten',
 			'xtream.watch.next' => 'Weiter',
+			'xtream.watch.otherLanguage' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Kategorie in einer anderen Sprache wird weggelassen: Du findest sie unter Feinabstimmung, oder füge oben ihre Sprache hinzu.', other: '${n} Kategorien in anderen Sprachen werden weggelassen: Du findest sie unter Feinabstimmung, oder füge oben ihre Sprache hinzu.', ), 
 			'xtream.review.title' => 'Das wirst du sehen',
 			'xtream.review.live' => 'Live-TV',
 			'xtream.review.movies' => 'Filme',

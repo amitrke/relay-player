@@ -9,12 +9,14 @@ import '../../core/theme/relay_tokens.dart';
 import '../../core/theme/relay_widgets.dart';
 import '../../data/xtream/category_facets.dart';
 import '../../data/xtream/category_groups.dart';
+import '../../data/xtream/category_language.dart';
 import '../../data/xtream/hidden_words.dart';
 import '../../data/xtream/xtream_account_store.dart';
 import '../../data/xtream/xtream_client.dart';
 import 'channel_checker.dart';
 import 'channel_picker_screen.dart';
 import 'group_check_screen.dart';
+import '../settings/settings_controller.dart';
 import 'hidden_words_controller.dart';
 import 'hidden_words_sheet.dart';
 import 'setup_steps.dart';
@@ -127,6 +129,7 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
   final Set<String> _regions = {};
   final Set<String> _kinds = {};
   bool _allRegions = false;
+  bool _allLanguages = false;
 
   /// Set when the selection is changed by hand in Fine-tune, so a chip tapped
   /// afterwards asks before replacing it.
@@ -338,8 +341,13 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
     _facetsSeeded = true;
     final chosen = _current;
     if (chosen.isEmpty) return;
+    final mine = ref.read(viewingLanguagesProvider);
     final byRegion = <String, List<XtreamCategory>>{};
     for (final c in visible) {
+      // A chip stands for what it reaches, which leaves out another language's
+      // categories; counting those here would show no chip on for a choice
+      // that is exactly what the chip gives.
+      if (leftOutByLanguage(c.name, mine)) continue;
       final r = regionOf(c.name);
       if (r != null) byRegion.putIfAbsent(r, () => []).add(c);
     }
@@ -352,6 +360,7 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
         (c) => c.name,
         regionCodes: _regions,
         kindCodes: const {},
+        languages: mine,
       ))
         c.id,
     };
@@ -418,6 +427,36 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
         (c) => c.name,
         regionCodes: _regions,
         kindCodes: _isLive ? _kinds : const {},
+        languages: ref.read(viewingLanguagesProvider),
+      );
+      _selected = {for (final c in reached) c.id};
+      _handEdited = false;
+      _dirty = true;
+    });
+  }
+
+  /// Turns one of the person's languages on or off, for every IPTV screen at
+  /// once. If chips are on, the selection follows what they now reach, asking
+  /// first after a hand edit like [_toggleFacet]; with no chip on, nothing is
+  /// chosen yet and only the setting changes.
+  Future<void> _toggleLanguage(
+    String language,
+    List<XtreamCategory> visible,
+  ) async {
+    final chipsOn = _regions.isNotEmpty || _kinds.isNotEmpty;
+    if (chipsOn && _handEdited) {
+      final replace = await _confirmReplace();
+      if (replace != true || !mounted) return;
+    }
+    await ref.read(viewingLanguagesProvider.notifier).toggle(language);
+    if (!mounted || !chipsOn) return;
+    setState(() {
+      final reached = categoriesForFacets<XtreamCategory>(
+        visible,
+        (c) => c.name,
+        regionCodes: _regions,
+        kindCodes: _isLive ? _kinds : const {},
+        languages: ref.read(viewingLanguagesProvider),
       );
       _selected = {for (final c in reached) c.id};
       _handEdited = false;
@@ -878,9 +917,43 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
     final f = RelayLayout.of(context);
     _seedFacets(visible);
 
+    // Counts, like the chips, are of what a tap would reach, so "India 9"
+    // means nine categories and not the 29 the provider has.
+    final mine = ref.watch(viewingLanguagesProvider);
+    final languageCounts = <String, int>{};
+    for (final c in visible) {
+      final l = languageOfCategory(c.name);
+      if (l != null) languageCounts[l] = (languageCounts[l] ?? 0) + 1;
+    }
+    final languageOrder = [...languageCounts.keys]
+      ..sort((a, b) {
+        final byCount = languageCounts[b]!.compareTo(languageCounts[a]!);
+        return byCount != 0 ? byCount : a.compareTo(b);
+      });
+    // Chosen languages stay on screen even where this list has none of them
+    // (the setting is for all of IPTV), and *Show all* adds every language the
+    // guess knows, so one can be chosen before a category names it.
+    final everyLanguage = [
+      ...languageOrder,
+      ...knownLanguages.where((l) => !languageCounts.containsKey(l)),
+    ];
+    final firstShown = languageOrder.length <= 10 ? 10 : 8;
+    final shownLanguages = _allLanguages
+        ? everyLanguage
+        : {
+            ...languageOrder.take(firstShown),
+            ...everyLanguage.skip(firstShown).where(mine.contains),
+            ...mine,
+          }.toList();
+    final reachable = [
+      for (final c in visible)
+        if (!leftOutByLanguage(c.name, mine)) c,
+    ];
+    final otherLanguage = visible.length - reachable.length;
+
     final regionCounts = <String, int>{};
     var unplaced = 0;
-    for (final c in visible) {
+    for (final c in reachable) {
       final r = regionOf(c.name);
       if (r == null) {
         unplaced++;
@@ -901,9 +974,9 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
     // Kinds count within the chosen places, so "Sport 5" means five of the
     // places picked, which is what tapping it would add.
     final inPlaces = _regions.isEmpty
-        ? visible
+        ? reachable
         : [
-            for (final c in visible)
+            for (final c in reachable)
               if (_regions.contains(regionOf(c.name))) c,
           ];
     final kindCounts = <String, int>{};
@@ -951,6 +1024,43 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
                 tr.xtream.watch.sub,
                 style: TextStyle(color: t.inkDim, fontSize: 13.5, height: 1.5),
               ),
+              if (everyLanguage.length > 1) ...[
+                heading(tr.xtream.watch.languages),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final language in shownLanguages)
+                      _FacetChip(
+                        label: language,
+                        count: languageCounts[language],
+                        on: mine.contains(language),
+                        onTap: () => _toggleLanguage(language, visible),
+                      ),
+                    if (everyLanguage.length > shownLanguages.length ||
+                        _allLanguages)
+                      _ModeChip(
+                        label: _allLanguages
+                            ? tr.xtream.watch.fewer
+                            : tr.xtream.watch.more(n: everyLanguage.length),
+                        on: false,
+                        onTap: () =>
+                            setState(() => _allLanguages = !_allLanguages),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  mine.isEmpty
+                      ? tr.xtream.watch.languagesHintNone
+                      : tr.xtream.watch.languagesHint,
+                  style: TextStyle(
+                    color: t.inkDim,
+                    fontSize: 12.5,
+                    height: 1.5,
+                  ),
+                ),
+              ],
               if (regionOrder.isNotEmpty) ...[
                 heading(tr.xtream.watch.regions),
                 Wrap(
@@ -989,6 +1099,17 @@ class _CategoryPickerScreenState extends ConsumerState<CategoryPickerScreen> {
                         onTap: () => _toggleFacet(_kinds, code, visible),
                       ),
                   ],
+                ),
+              ],
+              if (otherLanguage > 0) ...[
+                const SizedBox(height: 18),
+                Text(
+                  tr.xtream.watch.otherLanguage(n: otherLanguage),
+                  style: TextStyle(
+                    color: t.inkDim,
+                    fontSize: 12.5,
+                    height: 1.5,
+                  ),
                 ),
               ],
               if (unplaced > 0) ...[
@@ -1449,13 +1570,15 @@ class _ModeChip extends StatelessWidget {
 class _FacetChip extends StatelessWidget {
   const _FacetChip({
     required this.label,
-    required this.count,
+    this.count,
     required this.on,
     required this.onTap,
   });
 
   final String label;
-  final int count;
+  /// Null when the list has no category of it, which a language chosen
+  /// elsewhere can be.
+  final int? count;
   final bool on;
   final VoidCallback onTap;
 
@@ -1490,14 +1613,16 @@ class _FacetChip extends StatelessWidget {
                   fontWeight: on ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
-              const SizedBox(width: 7),
-              Text(
-                '$count',
-                style: TextStyle(
-                  color: on ? t.accentInk.withValues(alpha: 0.7) : t.inkDim,
-                  fontSize: size - 2,
+              if (count != null) ...[
+                const SizedBox(width: 7),
+                Text(
+                  '$count',
+                  style: TextStyle(
+                    color: on ? t.accentInk.withValues(alpha: 0.7) : t.inkDim,
+                    fontSize: size - 2,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

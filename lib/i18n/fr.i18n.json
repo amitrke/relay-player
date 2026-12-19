@@ -274,6 +274,7 @@
       "other": "Rechercher parmi {n} chaînes"
     },
     "all": "Toutes",
+    "regionOther": "Autres",
     "guide": {
       "open": "Guide TV",
       "channel": "Guide de la chaîne",
@@ -916,6 +917,9 @@
     "watch": {
       "title": "Que regardez-vous ?",
       "sub": "Choisissez les pays voulus. Tout le reste est écarté, et vous pourrez changer à tout moment.",
+      "languages": "Vos langues",
+      "languagesHint": "Les catégories qui indiquent une autre langue sont écartées. Celles qui n'en indiquent aucune restent.",
+      "languagesHintNone": "Choisissez les langues que vous regardez : les catégories dans d'autres langues sont écartées. S'applique à la TV en direct, aux Films et aux Séries.",
       "regions": "Pays et langues",
       "kinds": "Types de chaîne",
       "more": "Tout afficher ({n})",
@@ -935,7 +939,11 @@
       "replaceBody": "Vous avez modifié le choix à la main dans Affiner. Ceci le remplace par ce que couvrent ces choix.",
       "replace": "Remplacer",
       "keep": "Garder le mien",
-      "next": "Continuer"
+      "next": "Continuer",
+      "otherLanguage": {
+        "one": "{n} catégorie dans une autre langue est écartée : retrouvez-la dans Ajuster, ou ajoutez sa langue ci-dessus.",
+        "other": "{n} catégories dans d'autres langues sont écartées : retrouvez-les dans Ajuster, ou ajoutez leur langue ci-dessus."
+      }
     },
     "review": {
       "title": "Voici ce que vous verrez",

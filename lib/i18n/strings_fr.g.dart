@@ -319,6 +319,7 @@ class _Translations$liveTv$fr extends Translations$liveTv$en {
 		other: 'Rechercher parmi ${n} chaînes',
 	);
 	@override String get all => 'Toutes';
+	@override String get regionOther => 'Autres';
 	@override late final _Translations$liveTv$guide$fr guide = _Translations$liveTv$guide$fr._(_root);
 }
 
@@ -1610,6 +1611,9 @@ class _Translations$xtream$watch$fr extends Translations$xtream$watch$en {
 	// Translations
 	@override String get title => 'Que regardez-vous ?';
 	@override String get sub => 'Choisissez les pays voulus. Tout le reste est écarté, et vous pourrez changer à tout moment.';
+	@override String get languages => 'Vos langues';
+	@override String get languagesHint => 'Les catégories qui indiquent une autre langue sont écartées. Celles qui n\'en indiquent aucune restent.';
+	@override String get languagesHintNone => 'Choisissez les langues que vous regardez : les catégories dans d\'autres langues sont écartées. S\'applique à la TV en direct, aux Films et aux Séries.';
 	@override String get regions => 'Pays et langues';
 	@override String get kinds => 'Types de chaîne';
 	@override String more({required Object n}) => 'Tout afficher (${n})';
@@ -1630,6 +1634,10 @@ class _Translations$xtream$watch$fr extends Translations$xtream$watch$en {
 	@override String get replace => 'Remplacer';
 	@override String get keep => 'Garder le mien';
 	@override String get next => 'Continuer';
+	@override String otherLanguage({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} catégorie dans une autre langue est écartée : retrouvez-la dans Ajuster, ou ajoutez sa langue ci-dessus.',
+		other: '${n} catégories dans d\'autres langues sont écartées : retrouvez-les dans Ajuster, ou ajoutez leur langue ci-dessus.',
+	);
 }
 
 // Path: xtream.review
@@ -2105,6 +2113,7 @@ extension on TranslationsFr {
 			'liveTv.noMatch' => ({required Object query}) => 'Aucune chaîne ne correspond à « ${query} ».',
 			'liveTv.searchHint' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Rechercher parmi ${n} chaîne', other: 'Rechercher parmi ${n} chaînes', ), 
 			'liveTv.all' => 'Toutes',
+			'liveTv.regionOther' => 'Autres',
 			'liveTv.guide.open' => 'Guide TV',
 			'liveTv.guide.channel' => 'Guide de la chaîne',
 			'liveTv.guide.failed' => 'Impossible de charger le guide de cette chaîne.',
@@ -2420,9 +2429,9 @@ extension on TranslationsFr {
 			'plex.copyCode' => 'Copier le code',
 			'plex.chooseServer' => 'Choisir un serveur',
 			'plex.allConnected' => 'Tous les serveurs de ce compte sont déjà connectés.',
-			'plex.yourServers' => 'Vos serveurs',
 			_ => null,
 		} ?? switch (path) {
+			'plex.yourServers' => 'Vos serveurs',
 			'plex.sharedWithYou' => 'Partagés avec vous',
 			'plex.connecting' => 'Connexion… cela peut prendre quelques secondes',
 			'plex.offline' => 'Hors ligne',
@@ -2638,6 +2647,9 @@ extension on TranslationsFr {
 			'xtream.kinds.entertainment' => 'Divertissement',
 			'xtream.watch.title' => 'Que regardez-vous ?',
 			'xtream.watch.sub' => 'Choisissez les pays voulus. Tout le reste est écarté, et vous pourrez changer à tout moment.',
+			'xtream.watch.languages' => 'Vos langues',
+			'xtream.watch.languagesHint' => 'Les catégories qui indiquent une autre langue sont écartées. Celles qui n\'en indiquent aucune restent.',
+			'xtream.watch.languagesHintNone' => 'Choisissez les langues que vous regardez : les catégories dans d\'autres langues sont écartées. S\'applique à la TV en direct, aux Films et aux Séries.',
 			'xtream.watch.regions' => 'Pays et langues',
 			'xtream.watch.kinds' => 'Types de chaîne',
 			'xtream.watch.more' => ({required Object n}) => 'Tout afficher (${n})',
@@ -2652,6 +2664,7 @@ extension on TranslationsFr {
 			'xtream.watch.replace' => 'Remplacer',
 			'xtream.watch.keep' => 'Garder le mien',
 			'xtream.watch.next' => 'Continuer',
+			'xtream.watch.otherLanguage' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} catégorie dans une autre langue est écartée : retrouvez-la dans Ajuster, ou ajoutez sa langue ci-dessus.', other: '${n} catégories dans d\'autres langues sont écartées : retrouvez-les dans Ajuster, ou ajoutez leur langue ci-dessus.', ), 
 			'xtream.review.title' => 'Voici ce que vous verrez',
 			'xtream.review.live' => 'TV en direct',
 			'xtream.review.movies' => 'Films',

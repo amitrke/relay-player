@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/xtream/category_language.dart';
+import '../../data/xtream/live_channel_cache.dart';
 import '../../data/xtream/hidden_words.dart';
 import '../../data/xtream/xtream_account_store.dart';
 import '../../data/xtream/xtream_client.dart';
@@ -260,9 +263,29 @@ final xtreamChannelsProvider =
       retry: (_, _) => null,
       (ref, account) async {
       if (account.liveCategoryIds.isEmpty) return const [];
-      final client = await ref.watch(xtreamClientProvider(account).future);
       // Watched, so adding a word takes effect without a restart.
       final hidden = HiddenWords(ref.watch(hiddenWordsProvider));
+
+      // The first build in a process opens on the list kept from last time
+      // (live_channel_cache.dart) and, when that is old, fetches again behind
+      // it: the next build skips this and goes to the panel, and the tab keeps
+      // showing what it has until the new list arrives. Later builds (Refresh,
+      // a changed hidden word) always go to the panel.
+      if (ref.read(_liveCacheTriedProvider).add(account.id)) {
+        try {
+          final cache = await ref.read(libraryCacheProvider.future);
+          final kept = await readLiveChannels(cache, account);
+          if (kept != null) {
+            xtreamChannelsFetchedAt[account.id] = kept.at;
+            if (DateTime.now().difference(kept.at) >= liveChannelsFreshFor) {
+              Future.microtask(ref.invalidateSelf);
+            }
+            return withoutHidden(kept.channels, hidden);
+          }
+        } catch (_) {}
+      }
+
+      final client = await ref.watch(xtreamClientProvider(account).future);
 
       Object? firstError;
       var failed = 0;
@@ -287,9 +310,32 @@ final xtreamChannelsProvider =
       // refreshed, it would have replaced a good list with an empty one.
       // Thrown, the tab keeps what it had and says the refresh failed.
       if (failed == account.liveCategoryIds.length) throw firstError!;
-      xtreamChannelsFetchedAt[account.id] = DateTime.now();
-      return withoutHidden(pages.expand((page) => page).toList(), hidden);
+      final fetchedAt = DateTime.now();
+      xtreamChannelsFetchedAt[account.id] = fetchedAt;
+      final all = pages.expand((page) => page).toList();
+      // Before the hidden words are applied, so changing them needs no refetch
+      // of what is kept. Not waited for: the list is ready now.
+      unawaited(() async {
+        try {
+          await writeLiveChannels(
+            await ref.read(libraryCacheProvider.future),
+            account,
+            all,
+            fetchedAt,
+          );
+        } catch (_) {}
+      }());
+      return withoutHidden(all, hidden);
     });
+
+/// The accounts whose kept channel list this process has already tried, so
+/// only the first build of [xtreamChannelsProvider] reads it. Per container.
+final _liveCacheTriedProvider = Provider<Set<String>>((ref) => <String>{});
+
+/// How old a kept channel list may be and still stand without a fetch behind
+/// it. The same guess as the tab's `staleAfter`: panels change their line-ups
+/// rarely.
+const liveChannelsFreshFor = Duration(hours: 6);
 
 /// When each line's channel list was last fetched whole, for the Live TV tab
 /// to refetch one that has gone stale (live_tv_tab.dart).

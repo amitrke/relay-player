@@ -116,4 +116,27 @@ void main() {
       expect(both.liveCategoryNames, {'10': 'News'});
     });
   });
+
+  group('regionsOfGroups', () {
+    ChannelGroup g(String id, String name, int n) => ChannelGroup(
+      id: id,
+      name: name,
+      channels: [for (var i = 0; i < n; i++) _ch('$id-$i', id)],
+    );
+
+    test('by channels, largest first, with no place last', () {
+      final regions = regionsOfGroups([
+        g(favouritesGroupId, 'Favourites', 3),
+        g('1', 'CA | Sport', 2),
+        g('2', 'US | News', 5),
+        g('3', 'US | Sport', 4),
+        g('4', 'Bits and pieces', 50),
+      ]);
+      expect(regions, [('us', 9), ('ca', 2), (otherRegionId, 50)]);
+    });
+
+    test('favourites belong to no region', () {
+      expect(regionOfGroup(g(favouritesGroupId, 'US | Favourites', 1)), '');
+    });
+  });
 }

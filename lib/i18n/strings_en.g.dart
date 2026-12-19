@@ -526,6 +526,9 @@ class Translations$liveTv$en {
 	/// en: 'All'
 	String get all => 'All';
 
+	/// en: 'Other'
+	String get regionOther => 'Other';
+
 	late final Translations$liveTv$guide$en guide = Translations$liveTv$guide$en.internal(_root);
 }
 
@@ -3101,6 +3104,15 @@ class Translations$xtream$watch$en {
 	/// en: 'Pick the countries you want. Everything else is left out, and you can change it any time.'
 	String get sub => 'Pick the countries you want. Everything else is left out, and you can change it any time.';
 
+	/// en: 'Your languages'
+	String get languages => 'Your languages';
+
+	/// en: 'Categories that name another language are left out. Ones that name none stay in.'
+	String get languagesHint => 'Categories that name another language are left out. Ones that name none stay in.';
+
+	/// en: 'Pick the languages you watch in and categories in other languages are left out. Applies to Live TV, Movies and Series.'
+	String get languagesHintNone => 'Pick the languages you watch in and categories in other languages are left out. Applies to Live TV, Movies and Series.';
+
 	/// en: 'Countries and languages'
 	String get regions => 'Countries and languages';
 
@@ -3148,6 +3160,12 @@ class Translations$xtream$watch$en {
 
 	/// en: 'Continue'
 	String get next => 'Continue';
+
+	/// en: '(one) {{n} category in another language is left out: find it in Fine-tune, or add its language above.} (other) {{n} categories in other languages are left out: find them in Fine-tune, or add their language above.}'
+	String otherLanguage({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} category in another language is left out: find it in Fine-tune, or add its language above.',
+		other: '${n} categories in other languages are left out: find them in Fine-tune, or add their language above.',
+	);
 }
 
 // Path: xtream.review
@@ -3873,6 +3891,7 @@ extension on Translations {
 			'liveTv.noMatch' => ({required Object query}) => 'No channel matching "${query}".',
 			'liveTv.searchHint' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Search ${n} channel', other: 'Search ${n} channels', ), 
 			'liveTv.all' => 'All',
+			'liveTv.regionOther' => 'Other',
 			'liveTv.guide.open' => 'TV guide',
 			'liveTv.guide.channel' => 'Channel guide',
 			'liveTv.guide.failed' => 'Couldn\'t load this channel\'s guide.',
@@ -4188,9 +4207,9 @@ extension on Translations {
 			'plex.copyCode' => 'Copy code',
 			'plex.chooseServer' => 'Choose a server',
 			'plex.allConnected' => 'Every server on this account is already connected.',
-			'plex.yourServers' => 'Your servers',
 			_ => null,
 		} ?? switch (path) {
+			'plex.yourServers' => 'Your servers',
 			'plex.sharedWithYou' => 'Shared with you',
 			'plex.connecting' => 'Connecting… this can take a few seconds',
 			'plex.offline' => 'Offline',
@@ -4406,6 +4425,9 @@ extension on Translations {
 			'xtream.kinds.entertainment' => 'Entertainment',
 			'xtream.watch.title' => 'What do you watch?',
 			'xtream.watch.sub' => 'Pick the countries you want. Everything else is left out, and you can change it any time.',
+			'xtream.watch.languages' => 'Your languages',
+			'xtream.watch.languagesHint' => 'Categories that name another language are left out. Ones that name none stay in.',
+			'xtream.watch.languagesHintNone' => 'Pick the languages you watch in and categories in other languages are left out. Applies to Live TV, Movies and Series.',
 			'xtream.watch.regions' => 'Countries and languages',
 			'xtream.watch.kinds' => 'Kinds of channel',
 			'xtream.watch.more' => ({required Object n}) => 'Show all ${n}',
@@ -4420,6 +4442,7 @@ extension on Translations {
 			'xtream.watch.replace' => 'Replace',
 			'xtream.watch.keep' => 'Keep mine',
 			'xtream.watch.next' => 'Continue',
+			'xtream.watch.otherLanguage' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} category in another language is left out: find it in Fine-tune, or add its language above.', other: '${n} categories in other languages are left out: find them in Fine-tune, or add their language above.', ), 
 			'xtream.review.title' => 'Here\'s what you\'ll see',
 			'xtream.review.live' => 'Live TV',
 			'xtream.review.movies' => 'Movies',

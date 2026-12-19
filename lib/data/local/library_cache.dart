@@ -35,6 +35,12 @@ const libraryCacheMaxAge = Duration(days: 30);
 abstract class LibraryCache {
   Future<CachedSource?> read(String key);
   Future<void> write(String key, CachedSource value);
+
+  /// A JSON document kept as it is, for what is not a list of titles (Live
+  /// TV's channels). Must begin `{"at":"<iso time>"`, which [prune] reads
+  /// without decoding the rest.
+  Future<String?> readBlob(String key);
+  Future<void> writeBlob(String key, String json);
   Future<void> clear();
 
   /// Deletes every entry whose key starts with [prefix].
@@ -53,12 +59,25 @@ class MemoryLibraryCache implements LibraryCache {
   @override
   Future<void> write(String key, CachedSource value) async => map[key] = value;
 
-  @override
-  Future<void> clear() async => map.clear();
+  final blobs = <String, String>{};
 
   @override
-  Future<void> deletePrefix(String prefix) async =>
-      map.removeWhere((k, _) => k.startsWith(prefix));
+  Future<String?> readBlob(String key) async => blobs[key];
+
+  @override
+  Future<void> writeBlob(String key, String json) async => blobs[key] = json;
+
+  @override
+  Future<void> clear() async {
+    map.clear();
+    blobs.clear();
+  }
+
+  @override
+  Future<void> deletePrefix(String prefix) async {
+    map.removeWhere((k, _) => k.startsWith(prefix));
+    blobs.removeWhere((k, _) => k.startsWith(prefix));
+  }
 
   @override
   Future<void> prune(Duration age, {DateTime? now}) async {
@@ -126,6 +145,15 @@ class HiveLibraryCache implements LibraryCache {
       'items': [for (final i in value.items) catalogItemToJson(i)],
     }),
   );
+
+  @override
+  Future<String?> readBlob(String key) async {
+    final raw = _box.get(key);
+    return raw is String ? raw : null;
+  }
+
+  @override
+  Future<void> writeBlob(String key, String json) => _box.put(key, json);
 
   @override
   Future<void> clear() async {
