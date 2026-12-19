@@ -356,6 +356,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           ratingKey: state.pathParameters['ratingKey']!,
           // Other copies of the title, from a merged tile (source_line.dart).
           alsoOn: CatalogCopy.fromQuery(state.uri, CatalogKind.show),
+          // `?resume=<episode>`: Continue watching's tile, which names the
+          // episode this page offers to resume.
+          resumeEpisodeId: state.uri.queryParameters['resume'],
         ),
       ),
       GoRoute(

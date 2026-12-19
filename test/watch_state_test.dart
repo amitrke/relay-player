@@ -43,6 +43,9 @@ PlexMetadata _deck(
       'parentIndex': 2,
       'index': episode,
       'duration': 100 * 60000,
+      'thumb': '/library/metadata/$id/thumb/1',
+      'grandparentThumb': '/library/metadata/show-$id/thumb/1',
+      'grandparentRatingKey': 'show-$id',
       'viewOffset': ?(offsetMin == null ? null : offsetMin * 60000),
       'lastViewedAt': ?(viewed == null
           ? null
@@ -211,6 +214,41 @@ void main() {
   // Films resume above Movies and episodes above Series. Until 2026-09-28 the
   // row was one list above Movies, and a show in progress appeared there.
   group('episode or film', () {
+    test('an episode wears its show\'s poster and opens the show page', () {
+      final ep = _entry(_deck('b', type: PlexMetadataType.episode));
+      expect(ep.posterPath, '/library/metadata/show-b/thumb/1',
+          reason: 'the episode\'s own thumb is a still, not a poster');
+      expect(ep.route, '/show/server/show-b?resume=b');
+    });
+
+    test('a film keeps its own poster and still plays from its tile', () {
+      final film = _entry(_deck('a', offsetMin: 10, viewed: later));
+      expect(film.posterPath, '/library/metadata/a/thumb/1');
+      expect(film.route, '/play/server/a');
+    });
+
+    test('a record with no show recorded still plays directly', () {
+      final ep = ResumeEntry.fromHistory(
+          _local('e', positionMin: 10, at: later, episode: true));
+      expect(ep.route, '/play/server/e');
+    });
+
+    test('the show a record names survives storage and opens its page', () {
+      final stored = HistoryItem.fromJson(HistoryItem(
+        kind: PlaybackKind.server,
+        sourceId: 'server',
+        itemId: 'e',
+        title: 't',
+        episode: true,
+        showId: 's1',
+        position: const Duration(minutes: 10),
+        duration: const Duration(minutes: 100),
+        lastWatchedAt: later,
+      ).toJson())!;
+      expect(ResumeEntry.fromHistory(stored).route,
+          '/show/server/s1?resume=e');
+    });
+
     test('Plex On Deck says which from the metadata type', () {
       expect(_entry(_deck('a', offsetMin: 10, viewed: later)).episode, isFalse);
       expect(

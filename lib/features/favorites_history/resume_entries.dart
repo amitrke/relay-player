@@ -32,6 +32,7 @@ class ResumeEntry {
     this.signature = '',
     this.episode = false,
     this.sameAs,
+    this.showId,
   });
 
   final PlaybackKind kind;
@@ -64,6 +65,12 @@ class ResumeEntry {
   /// Null when there is not enough to tell, and for this device's history.
   final String? sameAs;
 
+  /// Plex only: the show an episode belongs to. With it, a tap opens the
+  /// show's page, where Resume is a button, instead of starting playback
+  /// (2026-12-18). Without it (a film, a panel title, history from before the
+  /// show was recorded) the tap plays, as it always did.
+  final String? showId;
+
   ResumeEntry _asEpisode(bool value) => ResumeEntry(
         kind: kind,
         sourceId: sourceId,
@@ -76,12 +83,15 @@ class ResumeEntry {
         signature: signature,
         episode: value,
         sameAs: sameAs,
+        showId: showId,
       );
 
   String get key => '${kind.wire}:$sourceId:$itemId';
 
   String get route => switch (kind) {
-        PlaybackKind.server => '/play/$sourceId/$itemId',
+        PlaybackKind.server => episode && showId != null
+            ? '/show/$sourceId/$showId?resume=$itemId'
+            : '/play/$sourceId/$itemId',
         PlaybackKind.xtreamVod => '/vod/$sourceId/$itemId',
         PlaybackKind.xtreamEpisode => '/episode/$sourceId/$itemId',
       };
@@ -97,6 +107,7 @@ class ResumeEntry {
         lastActivity: item.lastWatchedAt,
         signature: 'local:${item.position.inSeconds}',
         episode: item.isEpisode,
+        showId: item.showId,
       );
 
   /// Null for anything that is not a film or an episode.
@@ -128,7 +139,9 @@ class ResumeEntry {
             ].join(' · ')
           : (left ?? tr.resume.upNext),
       progress: started ? offset / total : null,
-      posterPath: m.posterPath,
+      // An episode wears its show's poster, as in Plex's own row.
+      posterPath: (episode ? m.showPosterPath : null) ?? m.posterPath,
+      showId: episode ? m.showId : null,
       lastActivity: m.lastViewedAt,
       signature: 'plex:$offset:${m.lastViewedAt?.millisecondsSinceEpoch}',
       episode: episode,

@@ -1,0 +1,3 @@
+Continue watching now shows a show's poster instead of a still from the episode.
+
+Tapping an episode there opens the show's page, with a Resume button and the right season already chosen.

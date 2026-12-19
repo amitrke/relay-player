@@ -10,7 +10,7 @@ import '../../data/local/history_store.dart';
 import '../favorites_history/history_controller.dart';
 import '../favorites_history/watch_actions.dart';
 import '../favorites_history/watch_state.dart';
-import '../library/film_detail_screen.dart' show TitlePillButton;
+import '../library/film_detail_screen.dart' show TitlePillButton, resumeLabel;
 import '../../domain/models/catalog_item.dart';
 import '../library/poster_grid.dart';
 import '../library/source_line.dart';
@@ -31,6 +31,15 @@ MediaServer _serviceOf(Ref ref, String serverId) {
 }
 
 final _showProvider = FutureProvider.family<MediaItem?, _Ref>((ref, arg) {
+  return _serviceOf(ref, arg.$1).item(arg.$2);
+});
+
+/// The episode Continue watching named, for the Resume button.
+///
+/// autoDispose for the same reason as the lists below: its resume point is
+/// the server's, and must be read afresh each time the page opens.
+final _resumeEpisodeProvider =
+    FutureProvider.autoDispose.family<MediaItem?, _Ref>((ref, arg) {
   return _serviceOf(ref, arg.$1).item(arg.$2);
 });
 
@@ -57,10 +66,16 @@ class ShowDetailScreen extends ConsumerStatefulWidget {
     required this.serverId,
     required this.ratingKey,
     this.alsoOn = const [],
+    this.resumeEpisodeId,
   });
 
   final String serverId;
   final String ratingKey;
+
+  /// The episode to offer Resume (or Play, if not started) on, when the page
+  /// was opened from Continue watching. Tapping a tile there used to start the
+  /// player at once; Plex opens the show, and so does this (2026-12-18).
+  final String? resumeEpisodeId;
 
   /// Other copies of this show, from a merged tile (source_line.dart).
   final List<CatalogCopy> alsoOn;
@@ -110,7 +125,12 @@ class _ShowDetailScreenState extends ConsumerState<ShowDetailScreen> {
             return ListView(
               padding: RelayLayout.pagePadding(f).copyWith(bottom: 32),
               children: [
-                _ShowHeader(show: show.value, serverId: widget.serverId, alsoOn: widget.alsoOn),
+                _ShowHeader(
+                  show: show.value,
+                  serverId: widget.serverId,
+                  alsoOn: widget.alsoOn,
+                  resumeEpisodeId: widget.resumeEpisodeId,
+                ),
                 const SizedBox(height: 18),
                 for (final episode in list)
                   _EpisodeRow(serverId: widget.serverId, episode: episode),
@@ -118,14 +138,31 @@ class _ShowDetailScreenState extends ConsumerState<ShowDetailScreen> {
             );
           }
 
+          // A season picked by hand wins; else the one holding the episode
+          // Resume will start, so the list below shows where you are rather
+          // than Specials, which sorts first (2026-12-18); else the first.
+          final resumeId = widget.resumeEpisodeId;
+          final resumeSeason = resumeId == null
+              ? null
+              : ref
+                    .watch(_resumeEpisodeProvider((widget.serverId, resumeId)))
+                    .value
+                    ?.parentId;
           final selected = list.any((s) => s.id == _selectedSeason)
               ? _selectedSeason!
-              : list.first.id;
+              : list.any((s) => s.id == resumeSeason)
+                  ? resumeSeason!
+                  : list.first.id;
 
           return ListView(
             padding: RelayLayout.pagePadding(f).copyWith(bottom: 32),
             children: [
-              _ShowHeader(show: show.value, serverId: widget.serverId, alsoOn: widget.alsoOn),
+              _ShowHeader(
+                  show: show.value,
+                  serverId: widget.serverId,
+                  alsoOn: widget.alsoOn,
+                  resumeEpisodeId: widget.resumeEpisodeId,
+                ),
               const SizedBox(height: 18),
               _SeasonChips(
                 seasons: list,
@@ -147,11 +184,13 @@ class _ShowHeader extends ConsumerWidget {
     required this.show,
     required this.serverId,
     required this.alsoOn,
+    this.resumeEpisodeId,
   });
 
   final MediaItem? show;
   final String serverId;
   final List<CatalogCopy> alsoOn;
+  final String? resumeEpisodeId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -233,6 +272,8 @@ class _ShowHeader extends ConsumerWidget {
                   ),
                 ),
               ],
+              if (resumeEpisodeId case final id?)
+                _ResumeButton(serverId: serverId, episodeId: id),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 10,
@@ -271,6 +312,71 @@ class _ShowHeader extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Resume (or Play) for the episode Continue watching pointed at, with its
+/// number and title beside it so the button says what it will start.
+///
+/// Draws nothing until the episode is known, and nothing if it cannot be read:
+/// the page is still the show, and the episode list below plays as before.
+class _ResumeButton extends ConsumerWidget {
+  const _ResumeButton({required this.serverId, required this.episodeId});
+
+  final String serverId;
+  final String episodeId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = RelayTheme.of(context);
+    final episode =
+        ref.watch(_resumeEpisodeProvider((serverId, episodeId))).value;
+    if (episode == null) return const SizedBox.shrink();
+
+    final key = '${PlaybackKind.server.wire}:$serverId:$episodeId';
+    final local = ref.watch(historyProvider
+        .select((all) => all.where((h) => h.key == key).firstOrNull));
+    // Plex's own point first: another app may have watched on since.
+    final at = episode.viewOffset ??
+        ((local?.isResumable ?? false) ? local!.position : null);
+    final numbering = [
+      if (episode.parentIndex != null) 'S${episode.parentIndex}',
+      if (episode.index != null) 'E${episode.index}',
+    ].join(' ');
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          TitlePillButton(
+            primary: true,
+            autofocus: true,
+            icon: Icons.play_arrow_rounded,
+            label: at == null
+                ? tr.film.play
+                : tr.film.resume(time: resumeLabel(at)),
+            onTap: () => context.push('/play/$serverId/$episodeId'),
+          ),
+          if (at != null)
+            TitlePillButton(
+              icon: Icons.replay,
+              label: tr.film.fromStart,
+              onTap: () => context.push('/play/$serverId/$episodeId?start=0'),
+            ),
+          Text(
+            [if (numbering.isNotEmpty) numbering, episode.title].join(' · '),
+            style: TextStyle(
+              color: t.ink,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

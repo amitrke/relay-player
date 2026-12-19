@@ -903,8 +903,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             sourceId: _sourceIdOf(playable),
             itemId: playable.historyId!,
             title: playable.title,
-            poster: playable.posterRef,
+            // An episode is remembered by its show's poster and page, as
+            // Plex's own Continue watching does, not by a still from it.
+            poster: (playable.episode == true
+                    ? playable.item?.showPosterPath
+                    : null) ??
+                playable.posterRef,
             episode: playable.episode,
+            showId: playable.episode == true ? playable.item?.showId : null,
             position: position,
             duration: duration,
             lastWatchedAt: DateTime.now(),
