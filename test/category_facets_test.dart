@@ -110,4 +110,48 @@ void main() {
       expect(pick({}, {'sport'}), ['DE | Sport', 'UK | Sport']);
     });
   });
+
+  group('languages the person watches in', () {
+    // The shapes one real line used for India, with made-up neighbours.
+    const names = [
+      '|IN| HINDI MOVIES 4K',
+      '|IN| HINDI ENGLISH DUBBED',
+      '|IN| BANGLA MOVIES',
+      '|IN| TAMIL MOVIES',
+      '|IN| GUJARATI MOVIES',
+      '|IN| KIDS',
+      'DESI MOVIES',
+      'BOLLYWOOD',
+      '|EN| COMEDY',
+    ];
+
+    List<String> reach(Set<String> languages) => categoriesForFacets<String>(
+      names,
+      (n) => n,
+      regionCodes: {'in'},
+      kindCodes: const {},
+      languages: languages,
+    );
+
+    test('with none chosen India reaches every Indian language', () {
+      expect(reach(const {}), hasLength(7));
+    });
+
+    test('Hindi and English leave the other Indian languages out', () {
+      expect(reach({'English', 'Hindi'}), [
+        '|IN| HINDI MOVIES 4K',
+        '|IN| HINDI ENGLISH DUBBED',
+        // No language stated, so not hidden on a guess.
+        '|IN| KIDS',
+        'BOLLYWOOD',
+      ]);
+    });
+
+    test('a name that states no language is never left out', () {
+      expect(leftOutByLanguage('DESI MOVIES', {'English'}), isFalse);
+      expect(leftOutByLanguage('|IN| KIDS', {'English'}), isFalse);
+      expect(leftOutByLanguage('|IN| BANGLA MOVIES', {'English'}), isTrue);
+      expect(leftOutByLanguage('|IN| BANGLA MOVIES', const {}), isFalse);
+    });
+  });
 }

@@ -42,6 +42,7 @@ class HistoryItem {
     required this.lastWatchedAt,
     this.poster,
     this.episode,
+    this.showId,
   });
 
   final PlaybackKind kind;
@@ -80,6 +81,12 @@ class HistoryItem {
   /// until then it is treated as a film. Read [isEpisode], not this.
   final bool? episode;
 
+  /// Plex only: the show an episode belongs to, so Continue watching can open
+  /// the show's page (with a Resume button) rather than start the player.
+  /// Null for a film, for a panel item, and for every record written before
+  /// 2026-12-18, which keep opening the player directly.
+  final String? showId;
+
   bool get isEpisode => switch (kind) {
         PlaybackKind.xtreamEpisode => true,
         PlaybackKind.xtreamVod => false,
@@ -114,6 +121,7 @@ class HistoryItem {
         title: title,
         poster: poster,
         episode: episode,
+        showId: showId,
         position: position ?? this.position,
         duration: duration,
         lastWatchedAt: lastWatchedAt ?? this.lastWatchedAt,
@@ -126,6 +134,7 @@ class HistoryItem {
         'title': title,
         'poster': _withoutSecrets(poster),
         if (episode != null) 'episode': episode,
+        if (showId != null) 'show': showId,
         'position': position.inSeconds,
         'duration': duration.inSeconds,
         'at': lastWatchedAt.millisecondsSinceEpoch,
@@ -157,6 +166,7 @@ class HistoryItem {
         raw['poster'] is String ? raw['poster'] as String : null,
       ),
       episode: raw['episode'] is bool ? raw['episode'] as bool : null,
+      showId: raw['show'] is String ? raw['show'] as String : null,
       position: Duration(seconds: (raw['position'] as num?)?.toInt() ?? 0),
       duration: Duration(seconds: (raw['duration'] as num?)?.toInt() ?? 0),
       lastWatchedAt: DateTime.fromMillisecondsSinceEpoch(

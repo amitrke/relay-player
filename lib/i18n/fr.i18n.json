@@ -20,6 +20,7 @@
     "released": "Arrêté pendant que l'appli était en arrière-plan, pour libérer la connexion pour d'autres appareils.",
     "rejoin": "Reprendre",
     "live": "EN DIRECT",
+    "nextAt": "Ensuite : {title} à {time}",
     "skipBack": "Reculer de {seconds} secondes",
     "skipForward": "Avancer de {seconds} secondes",
     "pause": "Pause",
@@ -272,7 +273,21 @@
       "one": "Rechercher parmi {n} chaîne",
       "other": "Rechercher parmi {n} chaînes"
     },
-    "all": "Toutes"
+    "all": "Toutes",
+    "regionOther": "Autres",
+    "guide": {
+      "open": "Guide TV",
+      "channel": "Guide de la chaîne",
+      "failed": "Impossible de charger le guide de cette chaîne.",
+      "watchLive": "Regarder en direct",
+      "catchUpDays": "Votre fournisseur conserve {n} jours de cette chaîne : les programmes passés marqués se regardent depuis le début.",
+      "none": "Votre fournisseur n'a pas de guide pour cette chaîne.",
+      "noneShort": "Pas de guide",
+      "onNow": "En ce moment",
+      "watchFromStart": "Depuis le début",
+      "earlier": "Plus tôt",
+      "later": "Plus tard"
+    }
   },
   "ai": {
     "picks": {
@@ -423,7 +438,10 @@
         "unreachable": "Impossible d'atteindre cette adresse. Vérifiez-la et votre connexion.",
         "status": "Cette adresse a répondu par une erreur (HTTP {status}).",
         "notAGuide": "Cette adresse ne ressemble pas à un guide XMLTV."
-      }
+      },
+      "fromAccount": "{name} a son propre guide TV",
+      "fromAccountNote": "Il peut être lourd : celui d'un fournisseur dépassait 250 Mo, téléchargé à la première recherche de À l'antenne et gardé sur cet appareil. À ajouter de préférence en Wi-Fi.",
+      "useAccount": "Utiliser ce guide"
     },
     "chooseChannel": "Ouvrir sur quelle chaîne ?",
     "noChannelOfYours": "Aucune de vos chaînes ne le diffuse. Vérifiez que la catégorie de cette chaîne est sélectionnée dans TV en direct.",
@@ -899,6 +917,9 @@
     "watch": {
       "title": "Que regardez-vous ?",
       "sub": "Choisissez les pays voulus. Tout le reste est écarté, et vous pourrez changer à tout moment.",
+      "languages": "Vos langues",
+      "languagesHint": "Les catégories qui indiquent une autre langue sont écartées. Celles qui n'en indiquent aucune restent.",
+      "languagesHintNone": "Choisissez les langues que vous regardez : les catégories dans d'autres langues sont écartées. S'applique à la TV en direct, aux Films et aux Séries.",
       "regions": "Pays et langues",
       "kinds": "Types de chaîne",
       "more": "Tout afficher ({n})",
@@ -918,7 +939,11 @@
       "replaceBody": "Vous avez modifié le choix à la main dans Affiner. Ceci le remplace par ce que couvrent ces choix.",
       "replace": "Remplacer",
       "keep": "Garder le mien",
-      "next": "Continuer"
+      "next": "Continuer",
+      "otherLanguage": {
+        "one": "{n} catégorie dans une autre langue est écartée : retrouvez-la dans Ajuster, ou ajoutez sa langue ci-dessus.",
+        "other": "{n} catégories dans d'autres langues sont écartées : retrouvez-les dans Ajuster, ou ajoutez leur langue ci-dessus."
+      }
     },
     "review": {
       "title": "Voici ce que vous verrez",

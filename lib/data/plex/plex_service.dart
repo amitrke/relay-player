@@ -439,6 +439,10 @@ class PlexService extends MediaServer {
         summary: m.summary,
         genres: m.genres,
         posterPath: posterPathOf(m),
+        showPosterPath: m.type == PlexMetadataType.episode &&
+                (m.grandparentThumb ?? '').isNotEmpty
+            ? m.grandparentThumb
+            : null,
         artPath: artPathOf(m),
         duration: _ms(m.durationMs),
         viewCount: m.viewCount,

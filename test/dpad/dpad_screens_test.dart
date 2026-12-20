@@ -14,6 +14,7 @@ import 'package:relay_player/features/live_tv/live_tv_tab.dart';
 import 'package:relay_player/core/theme/theme_controller.dart';
 import 'package:relay_player/features/accounts/plex_session.dart';
 import 'package:relay_player/features/player/playback_prefs.dart';
+import 'package:relay_player/features/settings/settings_controller.dart';
 import 'package:relay_player/features/settings/settings_screen.dart';
 
 import 'dpad_audit.dart';
@@ -33,6 +34,18 @@ class _SignedOut extends PlexSessionController {
 class _Prefs extends PlaybackPrefsController {
   @override
   PlaybackPrefs build() => const PlaybackPrefs();
+}
+
+class _NoLanguages extends ViewingLanguagesController {
+  @override
+  Set<String> build() => const {};
+
+  @override
+  Future<void> toggle(String language) async {
+    state = state.contains(language)
+        ? ({...state}..remove(language))
+        : {...state, language};
+  }
 }
 
 class _NoHiddenWords extends HiddenWordsController {
@@ -138,7 +151,10 @@ void main() {
               XtreamCategory(id: '10', name: 'DE | News'),
               XtreamCategory(id: '20', name: 'DE | Sport'),
               XtreamCategory(id: '30', name: 'UK | Sport'),
+              // A second language, so the language chips are on screen too.
+              XtreamCategory(id: '40', name: 'EN | Films'),
             ]),
+        viewingLanguagesProvider.overrideWith(_NoLanguages.new),
         hiddenWordsProvider.overrideWith(_NoHiddenWords.new),
       ],
     ),

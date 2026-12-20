@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../domain/models/catalog_item.dart';
 import '../../features/_debug/debug_menu_screen.dart';
+import '../../features/live_tv/channel_guide_screen.dart';
+import '../../features/live_tv/guide_grid_screen.dart';
 import '../../features/_gallery/design_gallery.dart';
 import '../../features/_spike/spike_app.dart';
 import '../../features/accounts/plex_link_screen.dart';
@@ -228,6 +230,47 @@ final routerProvider = Provider<GoRouter>((ref) {
           streamId: state.pathParameters['episodeId']!,
         ),
       ),
+      // The guide grid and a channel's guide (architecture.md §5, 2026-12-08).
+      // Before '/live/:accountId/:streamId' so "guide" is never read as a
+      // stream id.
+      GoRoute(
+        path: '/live/:accountId/guide',
+        builder: (_, state) => GuideGridScreen(
+          accountId: state.pathParameters['accountId']!,
+          categoryId: state.uri.queryParameters['category'],
+          favourites: state.uri.queryParameters['favourites'] == '1',
+        ),
+      ),
+      GoRoute(
+        path: '/live/:accountId/:streamId/guide',
+        builder: (_, state) => ChannelGuideScreen(
+          accountId: state.pathParameters['accountId']!,
+          streamId: state.pathParameters['streamId']!,
+        ),
+      ),
+      // A past airing. Start and length in the query, as numbers; the
+      // programme's title for the player's title bar. Nothing here holds the
+      // line's login, which is joined in at play time as for live (§4).
+      GoRoute(
+        path: '/catchup/:accountId/:streamId',
+        builder: (_, state) {
+          final q = state.uri.queryParameters;
+          final start = int.tryParse(q['start'] ?? '') ?? 0;
+          final minutes = int.tryParse(q['minutes'] ?? '') ?? 0;
+          return PlayerScreen.catchUp(
+            accountId: state.pathParameters['accountId']!,
+            streamId: state.pathParameters['streamId']!,
+            catchUp: (
+              start: DateTime.fromMillisecondsSinceEpoch(
+                start * 1000,
+                isUtc: true,
+              ),
+              length: Duration(minutes: minutes),
+            ),
+            title: q['title'],
+          );
+        },
+      ),
       GoRoute(
         path: '/live/:accountId/:streamId',
         builder: (_, state) => PlayerScreen.live(
@@ -313,6 +356,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           ratingKey: state.pathParameters['ratingKey']!,
           // Other copies of the title, from a merged tile (source_line.dart).
           alsoOn: CatalogCopy.fromQuery(state.uri, CatalogKind.show),
+          // `?resume=<episode>`: Continue watching's tile, which names the
+          // episode this page offers to resume.
+          resumeEpisodeId: state.uri.queryParameters['resume'],
         ),
       ),
       GoRoute(

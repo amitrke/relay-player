@@ -137,6 +137,7 @@ class _Translations$player$es extends Translations$player$en {
 	@override String get released => 'Se detuvo mientras la app estaba en segundo plano, así que la conexión queda libre para otros dispositivos.';
 	@override String get rejoin => 'Volver a entrar';
 	@override String get live => 'EN DIRECTO';
+	@override String nextAt({required Object title, required Object time}) => 'Después: ${title} a las ${time}';
 	@override String skipBack({required Object seconds}) => 'Atrás ${seconds} segundos';
 	@override String skipForward({required Object seconds}) => 'Adelante ${seconds} segundos';
 	@override String get pause => 'Pausa';
@@ -318,6 +319,8 @@ class _Translations$liveTv$es extends Translations$liveTv$en {
 		other: 'Buscar en ${n} canales',
 	);
 	@override String get all => 'Todos';
+	@override String get regionOther => 'Otros';
+	@override late final _Translations$liveTv$guide$es guide = _Translations$liveTv$guide$es._(_root);
 }
 
 // Path: ai
@@ -950,6 +953,26 @@ class _Translations$liveTv$group$es extends Translations$liveTv$group$en {
 	@override String get other => 'Otros';
 }
 
+// Path: liveTv.guide
+class _Translations$liveTv$guide$es extends Translations$liveTv$guide$en {
+	_Translations$liveTv$guide$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get open => 'Guía de TV';
+	@override String get channel => 'Guía del canal';
+	@override String get failed => 'No se pudo cargar la guía de este canal.';
+	@override String get watchLive => 'Ver en directo';
+	@override String catchUpDays({required Object n}) => 'Tu proveedor guarda ${n} días de este canal: los programas pasados marcados se pueden ver desde el principio.';
+	@override String get none => 'Tu proveedor no tiene guía para este canal.';
+	@override String get noneShort => 'Sin guía';
+	@override String get onNow => 'Ahora';
+	@override String get watchFromStart => 'Ver desde el inicio';
+	@override String get earlier => 'Antes';
+	@override String get later => 'Después';
+}
+
 // Path: ai.picks
 class _Translations$ai$picks$es extends Translations$ai$picks$en {
 	_Translations$ai$picks$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -1107,6 +1130,9 @@ class _Translations$whatsOn$guide$es extends Translations$whatsOn$guide$en {
 	@override String lookedUp({required Object time}) => 'Leído de tu guía de TV a las ${time}. Las guías cambian; comprueba una hora antes de fiarte de ella.';
 	@override String get onYourChannelsAi => 'EN TUS CANALES (ELEGIDOS POR IA)';
 	@override late final _Translations$whatsOn$guide$errors$es errors = _Translations$whatsOn$guide$errors$es._(_root);
+	@override String fromAccount({required Object name}) => '${name} tiene su propia guía de TV';
+	@override String get fromAccountNote => 'Puede ser grande: la de un proveedor superaba los 250 MB, se descarga en la primera búsqueda de Qué dan y se guarda en este dispositivo. Mejor añadirla con wifi.';
+	@override String get useAccount => 'Usar esta guía';
 }
 
 // Path: settings.about
@@ -1585,6 +1611,9 @@ class _Translations$xtream$watch$es extends Translations$xtream$watch$en {
 	// Translations
 	@override String get title => '¿Qué ves?';
 	@override String get sub => 'Elige los países que quieres. Todo lo demás se queda fuera, y puedes cambiarlo cuando quieras.';
+	@override String get languages => 'Tus idiomas';
+	@override String get languagesHint => 'Se omiten las categorías que indican otro idioma. Las que no indican ninguno se mantienen.';
+	@override String get languagesHintNone => 'Elige los idiomas en los que ves contenido y se omiten las categorías en otros idiomas. Se aplica a TV en directo, Películas y Series.';
 	@override String get regions => 'Países e idiomas';
 	@override String get kinds => 'Tipos de canal';
 	@override String more({required Object n}) => 'Ver los ${n}';
@@ -1605,6 +1634,10 @@ class _Translations$xtream$watch$es extends Translations$xtream$watch$en {
 	@override String get replace => 'Sustituir';
 	@override String get keep => 'Mantener la mía';
 	@override String get next => 'Continuar';
+	@override String otherLanguage({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: 'Se omite ${n} categoría en otro idioma: búscala en Ajuste fino o añade su idioma arriba.',
+		other: 'Se omiten ${n} categorías en otros idiomas: búscalas en Ajuste fino o añade su idioma arriba.',
+	);
 }
 
 // Path: xtream.review
@@ -1902,6 +1935,7 @@ extension on TranslationsEs {
 			'player.released' => 'Se detuvo mientras la app estaba en segundo plano, así que la conexión queda libre para otros dispositivos.',
 			'player.rejoin' => 'Volver a entrar',
 			'player.live' => 'EN DIRECTO',
+			'player.nextAt' => ({required Object title, required Object time}) => 'Después: ${title} a las ${time}',
 			'player.skipBack' => ({required Object seconds}) => 'Atrás ${seconds} segundos',
 			'player.skipForward' => ({required Object seconds}) => 'Adelante ${seconds} segundos',
 			'player.pause' => 'Pausa',
@@ -2079,6 +2113,18 @@ extension on TranslationsEs {
 			'liveTv.noMatch' => ({required Object query}) => 'Ningún canal coincide con «${query}».',
 			'liveTv.searchHint' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Buscar en ${n} canal', other: 'Buscar en ${n} canales', ), 
 			'liveTv.all' => 'Todos',
+			'liveTv.regionOther' => 'Otros',
+			'liveTv.guide.open' => 'Guía de TV',
+			'liveTv.guide.channel' => 'Guía del canal',
+			'liveTv.guide.failed' => 'No se pudo cargar la guía de este canal.',
+			'liveTv.guide.watchLive' => 'Ver en directo',
+			'liveTv.guide.catchUpDays' => ({required Object n}) => 'Tu proveedor guarda ${n} días de este canal: los programas pasados marcados se pueden ver desde el principio.',
+			'liveTv.guide.none' => 'Tu proveedor no tiene guía para este canal.',
+			'liveTv.guide.noneShort' => 'Sin guía',
+			'liveTv.guide.onNow' => 'Ahora',
+			'liveTv.guide.watchFromStart' => 'Ver desde el inicio',
+			'liveTv.guide.earlier' => 'Antes',
+			'liveTv.guide.later' => 'Después',
 			'ai.picks.yourProvider' => 'tu proveedor',
 			'ai.picks.ask' => '¿Qué veo?',
 			'ai.picks.askExplain' => ({required Object provider}) => 'Pide a ${provider} que elija de tu propia biblioteca.',
@@ -2204,6 +2250,9 @@ extension on TranslationsEs {
 			'whatsOn.guide.errors.unreachable' => 'No se pudo acceder a esa dirección. Revísala y tu conexión.',
 			'whatsOn.guide.errors.status' => ({required Object status}) => 'Esa dirección respondió con un error (HTTP ${status}).',
 			'whatsOn.guide.errors.notAGuide' => 'Esa dirección no parece una guía XMLTV.',
+			'whatsOn.guide.fromAccount' => ({required Object name}) => '${name} tiene su propia guía de TV',
+			'whatsOn.guide.fromAccountNote' => 'Puede ser grande: la de un proveedor superaba los 250 MB, se descarga en la primera búsqueda de Qué dan y se guarda en este dispositivo. Mejor añadirla con wifi.',
+			'whatsOn.guide.useAccount' => 'Usar esta guía',
 			'whatsOn.chooseChannel' => '¿En qué canal abrirlo?',
 			'whatsOn.noChannelOfYours' => 'Ninguno de tus canales lo emite. Comprueba que la categoría de ese canal esté seleccionada en TV en directo.',
 			'whatsOn.stillMatching' => 'Aún se está relacionando con tus canales…',
@@ -2380,6 +2429,8 @@ extension on TranslationsEs {
 			'plex.copyCode' => 'Copiar código',
 			'plex.chooseServer' => 'Elige un servidor',
 			'plex.allConnected' => 'Todos los servidores de esta cuenta ya están conectados.',
+			_ => null,
+		} ?? switch (path) {
 			'plex.yourServers' => 'Tus servidores',
 			'plex.sharedWithYou' => 'Compartidos contigo',
 			'plex.connecting' => 'Conectando… puede tardar unos segundos',
@@ -2396,8 +2447,6 @@ extension on TranslationsEs {
 			'local.settingsAndroid' => 'los ajustes de Android',
 			'local.intro' => 'Reproduce vídeos guardados en este dispositivo.\nSubnext Player solo pide acceso a los vídeos, nunca a todos los archivos.',
 			'local.allowAccess' => 'Permitir acceso a los vídeos',
-			_ => null,
-		} ?? switch (path) {
 			'local.pickFolderInstead' => 'O elige una carpeta',
 			'local.addShare' => 'Añadir un recurso de red',
 			'local.shares' => 'Recursos de red',
@@ -2598,6 +2647,9 @@ extension on TranslationsEs {
 			'xtream.kinds.entertainment' => 'Entretenimiento',
 			'xtream.watch.title' => '¿Qué ves?',
 			'xtream.watch.sub' => 'Elige los países que quieres. Todo lo demás se queda fuera, y puedes cambiarlo cuando quieras.',
+			'xtream.watch.languages' => 'Tus idiomas',
+			'xtream.watch.languagesHint' => 'Se omiten las categorías que indican otro idioma. Las que no indican ninguno se mantienen.',
+			'xtream.watch.languagesHintNone' => 'Elige los idiomas en los que ves contenido y se omiten las categorías en otros idiomas. Se aplica a TV en directo, Películas y Series.',
 			'xtream.watch.regions' => 'Países e idiomas',
 			'xtream.watch.kinds' => 'Tipos de canal',
 			'xtream.watch.more' => ({required Object n}) => 'Ver los ${n}',
@@ -2612,6 +2664,7 @@ extension on TranslationsEs {
 			'xtream.watch.replace' => 'Sustituir',
 			'xtream.watch.keep' => 'Mantener la mía',
 			'xtream.watch.next' => 'Continuar',
+			'xtream.watch.otherLanguage' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Se omite ${n} categoría en otro idioma: búscala en Ajuste fino o añade su idioma arriba.', other: 'Se omiten ${n} categorías en otros idiomas: búscalas en Ajuste fino o añade su idioma arriba.', ), 
 			'xtream.review.title' => 'Esto es lo que verás',
 			'xtream.review.live' => 'TV en directo',
 			'xtream.review.movies' => 'Películas',

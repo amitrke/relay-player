@@ -78,10 +78,20 @@ List<String> guideQueryWords(String query) {
 final _radio = RegExp(r'\b(sxm|siriusxm|radio)\b', caseSensitive: false);
 
 /// A title that is a placeholder, not a programme ("No Game Today").
+///
+/// Widened 2026-12-08 from a panel's own guide, where a sample of 15 channels
+/// gave "No EVENT Today", "Signing Off" and German "Sendepause" (off air) as
+/// the programme on now. Anchored at the start, so a real title that merely
+/// contains one of these words is kept.
 final _placeholder = RegExp(
-  r'^(no game|off air|paid program|to be announced|tba$)',
+  r'^(no game|no event|off air|sign(ing)? off|sendepause|paid program|'
+  r'to be announced|tba$)',
   caseSensitive: false,
 );
+
+/// Whether [title] is filler rather than a programme: shown nowhere, and not
+/// a search result. One rule for What's on, Live TV and the player.
+bool isPlaceholderTitle(String title) => _placeholder.hasMatch(title.trim());
 
 bool _hasWord(String haystack, String word) =>
     RegExp('\\b${RegExp.escape(word)}\\b').hasMatch(haystack);

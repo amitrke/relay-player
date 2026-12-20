@@ -137,6 +137,7 @@ class _Translations$player$de extends Translations$player$en {
 	@override String get released => 'Angehalten, während die App im Hintergrund war, damit die Verbindung für andere Geräte frei ist.';
 	@override String get rejoin => 'Wieder einsteigen';
 	@override String get live => 'LIVE';
+	@override String nextAt({required Object title, required Object time}) => 'Danach: ${title} um ${time}';
 	@override String skipBack({required Object seconds}) => '${seconds} Sekunden zurück';
 	@override String skipForward({required Object seconds}) => '${seconds} Sekunden vor';
 	@override String get pause => 'Pause';
@@ -318,6 +319,8 @@ class _Translations$liveTv$de extends Translations$liveTv$en {
 		other: '${n} Sender durchsuchen',
 	);
 	@override String get all => 'Alle';
+	@override String get regionOther => 'Andere';
+	@override late final _Translations$liveTv$guide$de guide = _Translations$liveTv$guide$de._(_root);
 }
 
 // Path: ai
@@ -950,6 +953,26 @@ class _Translations$liveTv$group$de extends Translations$liveTv$group$en {
 	@override String get other => 'Sonstige';
 }
 
+// Path: liveTv.guide
+class _Translations$liveTv$guide$de extends Translations$liveTv$guide$en {
+	_Translations$liveTv$guide$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get open => 'TV-Programm';
+	@override String get channel => 'Programm des Senders';
+	@override String get failed => 'Das Programm dieses Senders konnte nicht geladen werden.';
+	@override String get watchLive => 'Live ansehen';
+	@override String catchUpDays({required Object n}) => 'Dein Anbieter speichert ${n} Tage dieses Senders: vergangene Sendungen mit Markierung lassen sich von Anfang an ansehen.';
+	@override String get none => 'Dein Anbieter hat für diesen Sender kein Programm.';
+	@override String get noneShort => 'Kein Programm';
+	@override String get onNow => 'Läuft jetzt';
+	@override String get watchFromStart => 'Von Anfang an';
+	@override String get earlier => 'Früher';
+	@override String get later => 'Später';
+}
+
 // Path: ai.picks
 class _Translations$ai$picks$de extends Translations$ai$picks$en {
 	_Translations$ai$picks$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -1107,6 +1130,9 @@ class _Translations$whatsOn$guide$de extends Translations$whatsOn$guide$en {
 	@override String lookedUp({required Object time}) => 'Um ${time} aus deinem TV-Guide gelesen. Guides ändern sich; prüfe eine Zeit, bevor du dich darauf verlässt.';
 	@override String get onYourChannelsAi => 'AUF DEINEN SENDERN (VON KI GEWÄHLT)';
 	@override late final _Translations$whatsOn$guide$errors$de errors = _Translations$whatsOn$guide$errors$de._(_root);
+	@override String fromAccount({required Object name}) => '${name} hat ein eigenes TV-Programm';
+	@override String get fromAccountNote => 'Es kann groß sein: bei einem Anbieter über 250 MB, geladen bei der ersten Suche in Was läuft und auf diesem Gerät gespeichert. Am besten im WLAN hinzufügen.';
+	@override String get useAccount => 'Dieses Programm verwenden';
 }
 
 // Path: settings.about
@@ -1585,6 +1611,9 @@ class _Translations$xtream$watch$de extends Translations$xtream$watch$en {
 	// Translations
 	@override String get title => 'Was schaust du?';
 	@override String get sub => 'Wähle die Länder, die du willst. Alles andere bleibt draußen, und du kannst es jederzeit ändern.';
+	@override String get languages => 'Deine Sprachen';
+	@override String get languagesHint => 'Kategorien, die eine andere Sprache nennen, werden weggelassen. Solche ohne Angabe bleiben.';
+	@override String get languagesHintNone => 'Wähle die Sprachen, in denen du schaust, und Kategorien in anderen Sprachen werden weggelassen. Gilt für Live-TV, Filme und Serien.';
 	@override String get regions => 'Länder und Sprachen';
 	@override String get kinds => 'Arten von Sendern';
 	@override String more({required Object n}) => 'Alle ${n} anzeigen';
@@ -1605,6 +1634,10 @@ class _Translations$xtream$watch$de extends Translations$xtream$watch$en {
 	@override String get replace => 'Ersetzen';
 	@override String get keep => 'Meine behalten';
 	@override String get next => 'Weiter';
+	@override String otherLanguage({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
+		one: '${n} Kategorie in einer anderen Sprache wird weggelassen: Du findest sie unter Feinabstimmung, oder füge oben ihre Sprache hinzu.',
+		other: '${n} Kategorien in anderen Sprachen werden weggelassen: Du findest sie unter Feinabstimmung, oder füge oben ihre Sprache hinzu.',
+	);
 }
 
 // Path: xtream.review
@@ -1902,6 +1935,7 @@ extension on TranslationsDe {
 			'player.released' => 'Angehalten, während die App im Hintergrund war, damit die Verbindung für andere Geräte frei ist.',
 			'player.rejoin' => 'Wieder einsteigen',
 			'player.live' => 'LIVE',
+			'player.nextAt' => ({required Object title, required Object time}) => 'Danach: ${title} um ${time}',
 			'player.skipBack' => ({required Object seconds}) => '${seconds} Sekunden zurück',
 			'player.skipForward' => ({required Object seconds}) => '${seconds} Sekunden vor',
 			'player.pause' => 'Pause',
@@ -2079,6 +2113,18 @@ extension on TranslationsDe {
 			'liveTv.noMatch' => ({required Object query}) => 'Kein Sender passt zu „${query}“.',
 			'liveTv.searchHint' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Sender durchsuchen', other: '${n} Sender durchsuchen', ), 
 			'liveTv.all' => 'Alle',
+			'liveTv.regionOther' => 'Andere',
+			'liveTv.guide.open' => 'TV-Programm',
+			'liveTv.guide.channel' => 'Programm des Senders',
+			'liveTv.guide.failed' => 'Das Programm dieses Senders konnte nicht geladen werden.',
+			'liveTv.guide.watchLive' => 'Live ansehen',
+			'liveTv.guide.catchUpDays' => ({required Object n}) => 'Dein Anbieter speichert ${n} Tage dieses Senders: vergangene Sendungen mit Markierung lassen sich von Anfang an ansehen.',
+			'liveTv.guide.none' => 'Dein Anbieter hat für diesen Sender kein Programm.',
+			'liveTv.guide.noneShort' => 'Kein Programm',
+			'liveTv.guide.onNow' => 'Läuft jetzt',
+			'liveTv.guide.watchFromStart' => 'Von Anfang an',
+			'liveTv.guide.earlier' => 'Früher',
+			'liveTv.guide.later' => 'Später',
 			'ai.picks.yourProvider' => 'deinen Anbieter',
 			'ai.picks.ask' => 'Was soll ich schauen?',
 			'ai.picks.askExplain' => ({required Object provider}) => 'Lass ${provider} aus deiner eigenen Mediathek auswählen.',
@@ -2204,6 +2250,9 @@ extension on TranslationsDe {
 			'whatsOn.guide.errors.unreachable' => 'Diese Adresse ist nicht erreichbar. Prüfe sie und deine Verbindung.',
 			'whatsOn.guide.errors.status' => ({required Object status}) => 'Die Adresse hat mit einem Fehler geantwortet (HTTP ${status}).',
 			'whatsOn.guide.errors.notAGuide' => 'Diese Adresse sieht nicht nach einem XMLTV-Guide aus.',
+			'whatsOn.guide.fromAccount' => ({required Object name}) => '${name} hat ein eigenes TV-Programm',
+			'whatsOn.guide.fromAccountNote' => 'Es kann groß sein: bei einem Anbieter über 250 MB, geladen bei der ersten Suche in Was läuft und auf diesem Gerät gespeichert. Am besten im WLAN hinzufügen.',
+			'whatsOn.guide.useAccount' => 'Dieses Programm verwenden',
 			'whatsOn.chooseChannel' => 'Auf welchem Sender öffnen?',
 			'whatsOn.noChannelOfYours' => 'Keiner deiner Sender zeigt das. Prüfe, ob die Kategorie dieses Senders in Live-TV ausgewählt ist.',
 			'whatsOn.stillMatching' => 'Wird noch mit deinen Sendern abgeglichen…',
@@ -2380,6 +2429,8 @@ extension on TranslationsDe {
 			'plex.copyCode' => 'Code kopieren',
 			'plex.chooseServer' => 'Server auswählen',
 			'plex.allConnected' => 'Alle Server dieses Kontos sind bereits verbunden.',
+			_ => null,
+		} ?? switch (path) {
 			'plex.yourServers' => 'Deine Server',
 			'plex.sharedWithYou' => 'Mit dir geteilt',
 			'plex.connecting' => 'Wird verbunden… das kann ein paar Sekunden dauern',
@@ -2396,8 +2447,6 @@ extension on TranslationsDe {
 			'local.settingsAndroid' => 'den Android-Einstellungen',
 			'local.intro' => 'Spiel Videos ab, die auf diesem Gerät gespeichert sind.\nSubnext Player fragt nur nach Zugriff auf Videos, nie auf alle Dateien.',
 			'local.allowAccess' => 'Zugriff auf Videos erlauben',
-			_ => null,
-		} ?? switch (path) {
 			'local.pickFolderInstead' => 'Oder stattdessen einen Ordner wählen',
 			'local.addShare' => 'Netzwerkfreigabe hinzufügen',
 			'local.shares' => 'Netzwerkfreigaben',
@@ -2598,6 +2647,9 @@ extension on TranslationsDe {
 			'xtream.kinds.entertainment' => 'Unterhaltung',
 			'xtream.watch.title' => 'Was schaust du?',
 			'xtream.watch.sub' => 'Wähle die Länder, die du willst. Alles andere bleibt draußen, und du kannst es jederzeit ändern.',
+			'xtream.watch.languages' => 'Deine Sprachen',
+			'xtream.watch.languagesHint' => 'Kategorien, die eine andere Sprache nennen, werden weggelassen. Solche ohne Angabe bleiben.',
+			'xtream.watch.languagesHintNone' => 'Wähle die Sprachen, in denen du schaust, und Kategorien in anderen Sprachen werden weggelassen. Gilt für Live-TV, Filme und Serien.',
 			'xtream.watch.regions' => 'Länder und Sprachen',
 			'xtream.watch.kinds' => 'Arten von Sendern',
 			'xtream.watch.more' => ({required Object n}) => 'Alle ${n} anzeigen',
@@ -2612,6 +2664,7 @@ extension on TranslationsDe {
 			'xtream.watch.replace' => 'Ersetzen',
 			'xtream.watch.keep' => 'Meine behalten',
 			'xtream.watch.next' => 'Weiter',
+			'xtream.watch.otherLanguage' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Kategorie in einer anderen Sprache wird weggelassen: Du findest sie unter Feinabstimmung, oder füge oben ihre Sprache hinzu.', other: '${n} Kategorien in anderen Sprachen werden weggelassen: Du findest sie unter Feinabstimmung, oder füge oben ihre Sprache hinzu.', ), 
 			'xtream.review.title' => 'Das wirst du sehen',
 			'xtream.review.live' => 'Live-TV',
 			'xtream.review.movies' => 'Filme',

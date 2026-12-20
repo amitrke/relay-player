@@ -5,11 +5,13 @@ import 'package:go_router/go_router.dart';
 import 'package:relay_player/core/platform/device_kind.dart';
 import 'package:relay_player/core/theme/relay_theme.dart';
 import 'package:relay_player/core/theme/relay_tokens.dart';
+import 'package:relay_player/data/xtream/category_language.dart';
 import 'package:relay_player/data/xtream/xtream_account_store.dart';
 import 'package:relay_player/data/xtream/xtream_client.dart';
 import 'package:relay_player/features/advanced_sources/category_picker_screen.dart';
 import 'package:relay_player/features/advanced_sources/hidden_words_controller.dart';
 import 'package:relay_player/features/advanced_sources/xtream_controller.dart';
+import 'package:relay_player/features/settings/settings_controller.dart';
 import 'package:relay_player/i18n/strings.g.dart';
 
 /// "What do you watch?" (category_picker_screen.dart, 2026-11-03): the chips
@@ -27,7 +29,12 @@ void main() {
 
   late List<XtreamAccount> saved;
 
-  Future<void> pump(WidgetTester tester, {List<String> chosen = const []}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    List<String> chosen = const [],
+    List<XtreamCategory> catalogue = categories,
+    Set<String> languages = const {},
+  }) async {
     DeviceKind.debugSetTelevision(false);
     // Wide enough for the picker's top row in the test font, which draws every
     // letter as a square and so runs far wider than a real one.
@@ -67,7 +74,8 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         xtreamAccountsProvider.overrideWith(() => _Saving(account, saved)),
-        xtreamCategoriesProvider.overrideWith((ref, _) async => categories),
+        xtreamCategoriesProvider.overrideWith((ref, _) async => catalogue),
+        viewingLanguagesProvider.overrideWith(() => _Languages(languages)),
         hiddenWordsProvider.overrideWith(_NoHiddenWords.new),
       ],
       child: MaterialApp.router(
@@ -87,6 +95,52 @@ void main() {
         of: find.text(label),
         matching: find.byWidgetPredicate((w) => w is Semantics),
       ).first;
+
+  testWidgets('a language chosen once narrows what a country chip reaches, '
+      'and what it leaves out is said', (tester) async {
+    const india = [
+      XtreamCategory(id: '1', name: '|IN| HINDI MOVIES'),
+      XtreamCategory(id: '2', name: '|IN| BANGLA MOVIES'),
+      XtreamCategory(id: '3', name: '|IN| TAMIL MOVIES'),
+      XtreamCategory(id: '4', name: '|IN| KIDS'),
+    ];
+    await pump(tester, catalogue: india);
+
+    // Nothing said yet: India reaches all four.
+    await tester.tap(chip(tr.xtream.regions['in']!));
+    await tester.pumpAndSettle();
+    expect(find.text(tr.xtream.watch.count(n: 4)), findsOneWidget);
+
+    // Hindi is one of the person's languages; Bengali and Tamil drop out, and
+    // the category that names no language stays.
+    await tester.tap(chip('Hindi'));
+    await tester.pumpAndSettle();
+    expect(find.text(tr.xtream.watch.count(n: 2)), findsOneWidget);
+    expect(find.text(tr.xtream.watch.otherLanguage(n: 2)), findsOneWidget);
+
+    await tester.tap(find.text(tr.xtream.watch.next));
+    await tester.pumpAndSettle();
+    expect(saved.single.liveCategoryIds, ['1', '4']);
+  });
+
+  testWidgets('a language no category here names can still be chosen, and '
+      'stays shown once it is', (tester) async {
+    const live = [
+      XtreamCategory(id: '1', name: 'EN | News'),
+      XtreamCategory(id: '2', name: 'FRENCH | Sport'),
+    ];
+    await pump(tester, catalogue: live);
+    expect(find.text('Hindi'), findsNothing);
+
+    await tester.tap(find.text(tr.xtream.watch.more(n: knownLanguages.length)));
+    await tester.pumpAndSettle();
+    await tester.tap(chip('Hindi'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(tr.xtream.watch.fewer));
+    await tester.pumpAndSettle();
+    expect(find.text('Hindi'), findsOneWidget, reason: 'a chosen one stays');
+  });
 
   testWidgets('nothing is chosen until a chip is tapped, and a place and a '
       'kind together choose what fits both', (tester) async {
@@ -208,6 +262,23 @@ class _Saving extends XtreamAccountsController {
   Future<void> save(XtreamAccount account, {String? password}) async {
     saved.add(account);
     state = [account];
+  }
+}
+
+/// The languages setting without the settings box, which a widget test has no
+/// platform storage for.
+class _Languages extends ViewingLanguagesController {
+  _Languages(this._initial);
+  final Set<String> _initial;
+
+  @override
+  Set<String> build() => _initial;
+
+  @override
+  Future<void> toggle(String language) async {
+    final next = {...state};
+    if (!next.add(language)) next.remove(language);
+    state = next;
   }
 }
 

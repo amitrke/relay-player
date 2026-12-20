@@ -23,6 +23,7 @@
 library;
 
 import 'category_groups.dart';
+import 'category_language.dart';
 
 /// A region code from [regions], or null when the name gives none.
 String? regionOf(String name) {
@@ -48,21 +49,37 @@ Set<String> kindsOf(String name) {
   return found;
 }
 
+/// Whether [name] is left out by the languages the person watches in.
+///
+/// Only a category whose language the name *states* can be left out: one that
+/// says nothing ("DESI MOVIES", "|IN| KIDS") is kept, because the guess is not
+/// good enough to hide something on, and a title wrongly shown costs a glance
+/// where a title wrongly hidden is never found. An empty [languages] leaves
+/// nothing out, which is the state before anyone has said what they speak.
+bool leftOutByLanguage(String name, Set<String> languages) {
+  if (languages.isEmpty) return false;
+  final language = languageOfCategory(name);
+  return language != null && !languages.contains(language);
+}
+
 /// The categories a set of chips reaches: in one of [regionCodes] (any, if
-/// none is chosen) and, when [kindCodes] is not empty, of one of those kinds.
-/// Nothing chosen reaches nothing, which keeps §4.1's opt-in.
+/// none is chosen) and, when [kindCodes] is not empty, of one of those kinds,
+/// less those [leftOutByLanguage] for [languages]. Nothing chosen reaches
+/// nothing, which keeps §4.1's opt-in.
 List<T> categoriesForFacets<T>(
   Iterable<T> categories,
   String Function(T) nameOf, {
   required Set<String> regionCodes,
   required Set<String> kindCodes,
+  Set<String> languages = const {},
 }) {
   if (regionCodes.isEmpty && kindCodes.isEmpty) return const [];
   return [
     for (final c in categories)
       if ((regionCodes.isEmpty || regionCodes.contains(regionOf(nameOf(c)))) &&
           (kindCodes.isEmpty ||
-              kindsOf(nameOf(c)).any(kindCodes.contains)))
+              kindsOf(nameOf(c)).any(kindCodes.contains)) &&
+          !leftOutByLanguage(nameOf(c), languages))
         c,
   ];
 }

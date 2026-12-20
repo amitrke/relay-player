@@ -176,6 +176,9 @@ class Translations$player$en {
 	/// en: 'LIVE'
 	String get live => 'LIVE';
 
+	/// en: 'Next: {title} at {time}'
+	String nextAt({required Object title, required Object time}) => 'Next: ${title} at ${time}';
+
 	/// en: 'Back {seconds} seconds'
 	String skipBack({required Object seconds}) => 'Back ${seconds} seconds';
 
@@ -522,6 +525,11 @@ class Translations$liveTv$en {
 
 	/// en: 'All'
 	String get all => 'All';
+
+	/// en: 'Other'
+	String get regionOther => 'Other';
+
+	late final Translations$liveTv$guide$en guide = Translations$liveTv$guide$en.internal(_root);
 }
 
 // Path: ai
@@ -1727,6 +1735,48 @@ class Translations$liveTv$group$en {
 	String get other => 'Other';
 }
 
+// Path: liveTv.guide
+class Translations$liveTv$guide$en {
+	Translations$liveTv$guide$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'TV guide'
+	String get open => 'TV guide';
+
+	/// en: 'Channel guide'
+	String get channel => 'Channel guide';
+
+	/// en: 'Couldn't load this channel's guide.'
+	String get failed => 'Couldn\'t load this channel\'s guide.';
+
+	/// en: 'Watch live'
+	String get watchLive => 'Watch live';
+
+	/// en: 'Your provider keeps {n} days of this channel: past programmes marked to watch from the start can be played.'
+	String catchUpDays({required Object n}) => 'Your provider keeps ${n} days of this channel: past programmes marked to watch from the start can be played.';
+
+	/// en: 'Your provider has no guide for this channel.'
+	String get none => 'Your provider has no guide for this channel.';
+
+	/// en: 'No guide'
+	String get noneShort => 'No guide';
+
+	/// en: 'On now'
+	String get onNow => 'On now';
+
+	/// en: 'Watch from start'
+	String get watchFromStart => 'Watch from start';
+
+	/// en: 'Earlier'
+	String get earlier => 'Earlier';
+
+	/// en: 'Later'
+	String get later => 'Later';
+}
+
 // Path: ai.picks
 class Translations$ai$picks$en {
 	Translations$ai$picks$en.internal(this._root);
@@ -2057,6 +2107,15 @@ class Translations$whatsOn$guide$en {
 	String get onYourChannelsAi => 'ON YOUR CHANNELS (CHOSEN BY AI)';
 
 	late final Translations$whatsOn$guide$errors$en errors = Translations$whatsOn$guide$errors$en.internal(_root);
+
+	/// en: '{name} has its own TV guide'
+	String fromAccount({required Object name}) => '${name} has its own TV guide';
+
+	/// en: 'It can be large: one provider's was over 250 MB, downloaded when What's on first searches and kept on this device. Best added on Wi-Fi.'
+	String get fromAccountNote => 'It can be large: one provider\'s was over 250 MB, downloaded when What\'s on first searches and kept on this device. Best added on Wi-Fi.';
+
+	/// en: 'Use this guide'
+	String get useAccount => 'Use this guide';
 }
 
 // Path: settings.about
@@ -3045,6 +3104,15 @@ class Translations$xtream$watch$en {
 	/// en: 'Pick the countries you want. Everything else is left out, and you can change it any time.'
 	String get sub => 'Pick the countries you want. Everything else is left out, and you can change it any time.';
 
+	/// en: 'Your languages'
+	String get languages => 'Your languages';
+
+	/// en: 'Categories that name another language are left out. Ones that name none stay in.'
+	String get languagesHint => 'Categories that name another language are left out. Ones that name none stay in.';
+
+	/// en: 'Pick the languages you watch in and categories in other languages are left out. Applies to Live TV, Movies and Series.'
+	String get languagesHintNone => 'Pick the languages you watch in and categories in other languages are left out. Applies to Live TV, Movies and Series.';
+
 	/// en: 'Countries and languages'
 	String get regions => 'Countries and languages';
 
@@ -3092,6 +3160,12 @@ class Translations$xtream$watch$en {
 
 	/// en: 'Continue'
 	String get next => 'Continue';
+
+	/// en: '(one) {{n} category in another language is left out: find it in Fine-tune, or add its language above.} (other) {{n} categories in other languages are left out: find them in Fine-tune, or add their language above.}'
+	String otherLanguage({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} category in another language is left out: find it in Fine-tune, or add its language above.',
+		other: '${n} categories in other languages are left out: find them in Fine-tune, or add their language above.',
+	);
 }
 
 // Path: xtream.review
@@ -3639,6 +3713,7 @@ extension on Translations {
 			'player.released' => 'Stopped while the app was in the background, so the connection is free for other devices.',
 			'player.rejoin' => 'Rejoin',
 			'player.live' => 'LIVE',
+			'player.nextAt' => ({required Object title, required Object time}) => 'Next: ${title} at ${time}',
 			'player.skipBack' => ({required Object seconds}) => 'Back ${seconds} seconds',
 			'player.skipForward' => ({required Object seconds}) => 'Forward ${seconds} seconds',
 			'player.pause' => 'Pause',
@@ -3816,6 +3891,18 @@ extension on Translations {
 			'liveTv.noMatch' => ({required Object query}) => 'No channel matching "${query}".',
 			'liveTv.searchHint' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Search ${n} channel', other: 'Search ${n} channels', ), 
 			'liveTv.all' => 'All',
+			'liveTv.regionOther' => 'Other',
+			'liveTv.guide.open' => 'TV guide',
+			'liveTv.guide.channel' => 'Channel guide',
+			'liveTv.guide.failed' => 'Couldn\'t load this channel\'s guide.',
+			'liveTv.guide.watchLive' => 'Watch live',
+			'liveTv.guide.catchUpDays' => ({required Object n}) => 'Your provider keeps ${n} days of this channel: past programmes marked to watch from the start can be played.',
+			'liveTv.guide.none' => 'Your provider has no guide for this channel.',
+			'liveTv.guide.noneShort' => 'No guide',
+			'liveTv.guide.onNow' => 'On now',
+			'liveTv.guide.watchFromStart' => 'Watch from start',
+			'liveTv.guide.earlier' => 'Earlier',
+			'liveTv.guide.later' => 'Later',
 			'ai.picks.yourProvider' => 'your provider',
 			'ai.picks.ask' => 'What should I watch?',
 			'ai.picks.askExplain' => ({required Object provider}) => 'Ask ${provider} to pick from your own library.',
@@ -3941,6 +4028,9 @@ extension on Translations {
 			'whatsOn.guide.errors.unreachable' => 'Couldn\'t reach that address. Check it and your connection.',
 			'whatsOn.guide.errors.status' => ({required Object status}) => 'That address answered with an error (HTTP ${status}).',
 			'whatsOn.guide.errors.notAGuide' => 'That address does not look like an XMLTV guide.',
+			'whatsOn.guide.fromAccount' => ({required Object name}) => '${name} has its own TV guide',
+			'whatsOn.guide.fromAccountNote' => 'It can be large: one provider\'s was over 250 MB, downloaded when What\'s on first searches and kept on this device. Best added on Wi-Fi.',
+			'whatsOn.guide.useAccount' => 'Use this guide',
 			'whatsOn.chooseChannel' => 'Open on which channel?',
 			'whatsOn.noChannelOfYours' => 'None of your channels carries this. Check that Live TV has this channel\'s category selected.',
 			'whatsOn.stillMatching' => 'Still matching this to your channels…',
@@ -4117,6 +4207,8 @@ extension on Translations {
 			'plex.copyCode' => 'Copy code',
 			'plex.chooseServer' => 'Choose a server',
 			'plex.allConnected' => 'Every server on this account is already connected.',
+			_ => null,
+		} ?? switch (path) {
 			'plex.yourServers' => 'Your servers',
 			'plex.sharedWithYou' => 'Shared with you',
 			'plex.connecting' => 'Connecting… this can take a few seconds',
@@ -4133,8 +4225,6 @@ extension on Translations {
 			'local.settingsAndroid' => 'Android settings',
 			'local.intro' => 'Play videos stored on this device.\nSubnext Player only asks for video access, never full file access.',
 			'local.allowAccess' => 'Allow video access',
-			_ => null,
-		} ?? switch (path) {
 			'local.pickFolderInstead' => 'Or pick a folder instead',
 			'local.addShare' => 'Add a network share',
 			'local.shares' => 'Network shares',
@@ -4335,6 +4425,9 @@ extension on Translations {
 			'xtream.kinds.entertainment' => 'Entertainment',
 			'xtream.watch.title' => 'What do you watch?',
 			'xtream.watch.sub' => 'Pick the countries you want. Everything else is left out, and you can change it any time.',
+			'xtream.watch.languages' => 'Your languages',
+			'xtream.watch.languagesHint' => 'Categories that name another language are left out. Ones that name none stay in.',
+			'xtream.watch.languagesHintNone' => 'Pick the languages you watch in and categories in other languages are left out. Applies to Live TV, Movies and Series.',
 			'xtream.watch.regions' => 'Countries and languages',
 			'xtream.watch.kinds' => 'Kinds of channel',
 			'xtream.watch.more' => ({required Object n}) => 'Show all ${n}',
@@ -4349,6 +4442,7 @@ extension on Translations {
 			'xtream.watch.replace' => 'Replace',
 			'xtream.watch.keep' => 'Keep mine',
 			'xtream.watch.next' => 'Continue',
+			'xtream.watch.otherLanguage' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} category in another language is left out: find it in Fine-tune, or add its language above.', other: '${n} categories in other languages are left out: find them in Fine-tune, or add their language above.', ), 
 			'xtream.review.title' => 'Here\'s what you\'ll see',
 			'xtream.review.live' => 'Live TV',
 			'xtream.review.movies' => 'Movies',

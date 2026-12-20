@@ -56,7 +56,7 @@ void main() {
     var current = state;
     await tester.pumpWidget(
       ProviderScope(
-        overrides: overrides,
+        overrides: [_noAdvancedSources, ...overrides],
         child: MaterialApp(
           home: RelayTheme(
             tokens: RelayPalettes.midnight,
@@ -158,7 +158,10 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [aiSetupProvider.overrideWith(_NoAi.new)],
+        overrides: [
+          _noAdvancedSources,
+          aiSetupProvider.overrideWith(_NoAi.new),
+        ],
         child: MaterialApp(
           home: RelayTheme(
             tokens: RelayPalettes.midnight,
@@ -196,6 +199,7 @@ void main() {
         // The phone layout renders Sources inline, and the real controller
         // would reach for secure storage.
         overrides: [
+          _noAdvancedSources,
           plexSessionProvider.overrideWith(_SignedOut.new),
           playbackPrefsProvider.overrideWith(_Prefs.new),
           localNetworkTabProvider.overrideWith(_LocalTab.new),
@@ -235,6 +239,7 @@ void main() {
 
     final container = ProviderContainer(
       overrides: [
+        _noAdvancedSources,
         plexSessionProvider.overrideWith(_SignedOut.new),
         playbackPrefsProvider.overrideWith(_Prefs.new),
         localNetworkTabProvider.overrideWith(_LocalTab.new),
@@ -313,3 +318,11 @@ class _NoTrackers extends TrackersController {
   @override
   TrackersState build() => const TrackersState();
 }
+
+/// Settings reads the IPTV accounts since 2026-12-08 (the TV guide section
+/// offers an account's own guide). These screens take their settings as a
+/// parameter and have no settings store, so Advanced Sources is off here,
+/// which leaves no accounts to read, as on a fresh install.
+final _noAdvancedSources = advancedSourcesEnabledProvider.overrideWithValue(
+  false,
+);

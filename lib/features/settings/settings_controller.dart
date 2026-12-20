@@ -18,6 +18,7 @@ const _kCrashReporting = 'crashReportingEnabled';
 const _kLibraryMapping = 'plex.libraryMapping';
 const _kOnboardingSeen = 'onboardingSeen';
 const _kLocalNetworkTab = 'library.localNetworkTab';
+const _kViewingLanguages = 'iptv.viewingLanguages';
 
 final settingsProvider = NotifierProvider<SettingsController, SettingsState>(
   SettingsController.new,
@@ -141,5 +142,42 @@ class LibraryMappingController extends Notifier<LibraryMapping> {
     final next = state.withPlacement(serverId, section, placement);
     state = next;
     await _store.setStringMap(_kLibraryMapping, next.toStorage());
+  }
+}
+
+/// The languages the person watches IPTV in, as `languageOfCategory` names
+/// ("English", "Hindi"). One answer for Live TV, Movies and Series, so it is
+/// said once and not at the top of three category screens.
+///
+/// It only narrows what the "What do you watch?" chips reach, and only by
+/// categories whose name states another language (`leftOutByLanguage`). Empty
+/// means nobody has said, and leaves everything in. Stored as one
+/// comma-separated string: language names have no commas, and the store has no
+/// list type.
+final viewingLanguagesProvider =
+    NotifierProvider<ViewingLanguagesController, Set<String>>(
+      ViewingLanguagesController.new,
+    );
+
+class ViewingLanguagesController extends Notifier<Set<String>> {
+  AppSettingsStore get _store => ref.read(appSettingsStoreProvider);
+
+  @override
+  Set<String> build() {
+    final raw = _store.getString(_kViewingLanguages) ?? '';
+    return {
+      for (final part in raw.split(','))
+        if (part.trim().isNotEmpty) part.trim(),
+    };
+  }
+
+  Future<void> toggle(String language) async {
+    final next = {...state};
+    if (!next.add(language)) next.remove(language);
+    state = next;
+    await _store.setString(
+      _kViewingLanguages,
+      (next.toList()..sort()).join(','),
+    );
   }
 }

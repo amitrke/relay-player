@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:relay_player/core/platform/device_kind.dart';
+import 'package:relay_player/data/local/app_settings_store.dart';
+import 'package:relay_player/features/settings/settings_controller.dart';
 import 'package:relay_player/core/theme/relay_theme.dart';
 import 'package:relay_player/core/theme/relay_tokens.dart';
 import 'package:relay_player/core/theme/relay_widgets.dart';
@@ -18,6 +21,26 @@ class _Accounts extends XtreamAccountsController {
   final List<XtreamAccount> _accounts;
   @override
   List<XtreamAccount> build() => _accounts;
+}
+
+/// Just enough of a Hive box for the settings store to read and write strings,
+/// so a widget test needs no files (Hive's own I/O does not run under the
+/// fake clock).
+class _MemoryBox implements Box<dynamic> {
+  final _values = <dynamic, dynamic>{};
+
+  @override
+  dynamic get(dynamic key, {dynamic defaultValue}) =>
+      _values.containsKey(key) ? _values[key] : defaultValue;
+
+  @override
+  Future<void> put(dynamic key, dynamic value) async => _values[key] = value;
+
+  @override
+  bool containsKey(dynamic key) => _values.containsKey(key);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Favourites extends FavoritesController {
@@ -55,6 +78,7 @@ void main() {
     XtreamAccount account = named,
     Set<String> favourites = const {},
     Size size = const Size(390, 844),
+    AppSettingsStore? store,
   }) async {
     categoryFetches = 0;
     tester.view.physicalSize = size;
@@ -63,6 +87,7 @@ void main() {
 
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        if (store != null) appSettingsStoreProvider.overrideWithValue(store),
         xtreamAccountsProvider.overrideWith(() => _Accounts([account])),
         xtreamChannelsProvider.overrideWith((ref, _) async => channels),
         xtreamCategoriesProvider.overrideWith((ref, _) async {
@@ -86,6 +111,67 @@ void main() {
   }
 
   group('phone', () {
+    testWidgets('regions row narrows the category chips and the list, and only '
+        'shows when there is more than one place', (tester) async {
+      const placed = XtreamAccount(
+        id: 'a',
+        name: 'Line',
+        host: 'http://panel-host.example.invalid',
+        username: 'user',
+        liveCategoryIds: ['10', '20'],
+        liveCategoryNames: {'10': 'CA | News', '20': 'US | Sport'},
+      );
+      await pump(tester, account: placed);
+      // Channel counts, largest first: Canada has two, the US one.
+      expect(find.text('Canada 2'), findsOneWidget);
+      expect(find.text('USA 1'), findsOneWidget);
+      expect(find.text('CA | Sport'), findsNothing);
+
+      await tester.tap(find.text('Canada 2'));
+      await tester.pumpAndSettle();
+      expect(find.text('CA | News'), findsOneWidget);
+      expect(find.text('US | Sport'), findsNothing, reason: 'its chip is gone');
+      expect(find.text('Channel One'), findsOneWidget);
+      expect(find.text('Channel Three'), findsNothing);
+
+      // A search ignores the region, as it ignores the category.
+      await tester.enterText(find.byType(TextField), 'Three');
+      await tester.pumpAndSettle();
+      expect(find.text('Channel Three'), findsOneWidget);
+    });
+
+    testWidgets('the region and category last chosen are there on return',
+        (tester) async {
+      const placed = XtreamAccount(
+        id: 'a',
+        name: 'Line',
+        host: 'http://panel-host.example.invalid',
+        username: 'user',
+        liveCategoryIds: ['10', '20'],
+        liveCategoryNames: {'10': 'CA | News', '20': 'US | Sport'},
+      );
+      final store = AppSettingsStore.withBox(_MemoryBox());
+
+      await pump(tester, account: placed, store: store);
+      expect(find.text('Channel Three'), findsOneWidget, reason: 'opens on All');
+      await tester.tap(find.text('Canada 2'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('CA | News'));
+      await tester.pumpAndSettle();
+
+      // Leave the tab and come back: a new screen, the same store.
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, account: placed, store: store);
+      expect(find.text('Channel One'), findsOneWidget);
+      expect(find.text('Channel Three'), findsNothing,
+          reason: 'back on Canada, not on All');
+    });
+
+    testWidgets('one place is no region row', (tester) async {
+      await pump(tester);
+      expect(find.text('Other 3'), findsNothing);
+    });
+
     testWidgets('a chip per chosen category, and choosing one filters',
         (tester) async {
       await pump(tester);

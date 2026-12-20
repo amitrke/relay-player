@@ -182,10 +182,14 @@ class _ResumeTile extends ConsumerWidget {
               : null,
           title: item.title,
           resume: item,
-          // A film's page; an entry does not know an episode's show.
-          details: item.kind == PlaybackKind.server && item.episode == false
-              ? '/film/${item.sourceId}/${item.itemId}'
-              : null,
+          // A film's page, or an episode's show when the entry knows it.
+          details: item.kind != PlaybackKind.server
+              ? null
+              : item.episode == false
+                  ? '/film/${item.sourceId}/${item.itemId}'
+                  : item.showId != null
+                      ? '/show/${item.sourceId}/${item.showId}'
+                      : null,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

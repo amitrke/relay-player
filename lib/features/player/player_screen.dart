@@ -10,7 +10,10 @@ import '../../core/redact.dart';
 import '../../core/theme/relay_widgets.dart';
 import '../../domain/models/media_server.dart';
 import '../../data/local/history_store.dart';
+import '../../data/guide/guide_now.dart';
+import '../../data/guide/xmltv_guide.dart' show isPlaceholderTitle;
 import '../../data/xtream/xtream_account_store.dart';
+import '../../data/xtream/xtream_client.dart' show XtreamProgramme;
 import '../advanced_sources/xtream_controller.dart';
 import '../../data/filesystem/loopback_bridge.dart';
 import '../../data/filesystem/saf_folder_source.dart';
@@ -31,6 +34,26 @@ import '../../i18n/strings.g.dart';
 import '../accounts/media_servers.dart';
 import '../trackers/trackers_controller.dart';
 
+/// The programme on now and the next one, at [at], from a panel's guide.
+///
+/// Placeholders ("No Game Today", [isPlaceholderTitle]) are never shown: one
+/// on now leaves now empty rather than claiming the channel is showing it.
+/// Null when there is nothing worth a line.
+GuideNowNext? guideNowNextOf(List<XtreamProgramme> list, DateTime at) {
+  GuideNow? now;
+  GuideNow? next;
+  for (final p in list) {
+    if (!p.stop.isAfter(at) || isPlaceholderTitle(p.title)) continue;
+    final g = GuideNow(title: p.title, start: p.start, stop: p.stop);
+    if (!p.start.isAfter(at)) {
+      now ??= g;
+    } else {
+      next ??= g;
+    }
+  }
+  return now == null && next == null ? null : GuideNowNext(now: now, next: next);
+}
+
 /// Which §4 stream path a panel item uses — live, movie, or series.
 enum XtreamStreamKind { live, vod, episode }
 
@@ -47,6 +70,7 @@ class _Playable {
     this.episode,
     this.savedCopy = false,
     this.item,
+    this.guide,
   });
 
   final String url;
@@ -77,6 +101,11 @@ class _Playable {
   /// it (§12.5). Null for anything not from a media server, and for a saved
   /// copy played while the server could not be asked.
   final MediaItem? item;
+
+  /// Live from a panel only: asks the panel's own guide what is on this
+  /// channel (see [_PlayerScreenState._refreshGuide]). A closure so the
+  /// client, which holds the line's password, stays out of the state.
+  final Future<List<XtreamProgramme>> Function()? guide;
 }
 
 /// Playback surface (§6, §10).
@@ -105,7 +134,8 @@ class PlayerScreen extends ConsumerStatefulWidget {
         safSize = 0,
         smbShareId = null,
         smbPath = null,
-        liveName = null;
+        liveName = null,
+        catchUp = null;
 
   /// A live channel is addressed by account and stream id, never by URL.
   ///
@@ -118,6 +148,32 @@ class PlayerScreen extends ConsumerStatefulWidget {
     required String this.streamId,
     this.liveName,
   })  : serverId = null,
+        ratingKey = null,
+        fromStart = false,
+        trailer = false,
+        kind = XtreamStreamKind.live,
+        assetId = null,
+        safUri = null,
+        safName = null,
+        safSize = 0,
+        smbShareId = null,
+        smbPath = null,
+        catchUp = null;
+
+  /// A past airing from the panel's catch-up (architecture.md §5, 2026-12-08),
+  /// addressed like a live channel by account and stream id, plus when it
+  /// started and how long it ran. Not live: it has an end, and libmpv may be
+  /// able to seek in it, so it gets the seek bar if a duration arrives. No
+  /// history: the panel keeps an airing for only a few days, so a resume
+  /// point would soon point at nothing.
+  const PlayerScreen.catchUp({
+    super.key,
+    required String this.accountId,
+    required String this.streamId,
+    required ({DateTime start, Duration length}) this.catchUp,
+    String? title,
+  })  : liveName = title,
+        serverId = null,
         ratingKey = null,
         fromStart = false,
         trailer = false,
@@ -146,7 +202,8 @@ class PlayerScreen extends ConsumerStatefulWidget {
         safSize = 0,
         smbShareId = null,
         smbPath = null,
-        liveName = null;
+        liveName = null,
+        catchUp = null;
 
   /// A panel series episode. §4 streams these from `/series/...`, a different
   /// path from films, so the two cannot share one route.
@@ -165,7 +222,8 @@ class PlayerScreen extends ConsumerStatefulWidget {
         safSize = 0,
         smbShareId = null,
         smbPath = null,
-        liveName = null;
+        liveName = null,
+        catchUp = null;
 
   /// A video on this device, addressed by its MediaStore id.
   ///
@@ -185,7 +243,8 @@ class PlayerScreen extends ConsumerStatefulWidget {
         smbShareId = null,
         smbPath = null,
         kind = XtreamStreamKind.live,
-        liveName = null;
+        liveName = null,
+        catchUp = null;
 
   /// A file inside a folder the user granted through SAF.
   /// A file on a network share. Like live TV, addressed by id and path rather
@@ -205,7 +264,8 @@ class PlayerScreen extends ConsumerStatefulWidget {
         safName = null,
         safSize = 0,
         kind = XtreamStreamKind.live,
-        liveName = null;
+        liveName = null,
+        catchUp = null;
 
   const PlayerScreen.saf({
     super.key,
@@ -224,7 +284,8 @@ class PlayerScreen extends ConsumerStatefulWidget {
         streamId = null,
         assetId = null,
         kind = XtreamStreamKind.live,
-        liveName = null;
+        liveName = null,
+        catchUp = null;
 
   final String? serverId;
   final String? ratingKey;
@@ -261,6 +322,9 @@ class PlayerScreen extends ConsumerStatefulWidget {
   /// categories: the channel picker's play button (#48), where the channel
   /// may not be kept yet and so is not in the list the title is read from.
   final String? liveName;
+
+  /// Set for [PlayerScreen.catchUp] only: the airing to play back.
+  final ({DateTime start, Duration length})? catchUp;
 
   @override
   ConsumerState<PlayerScreen> createState() => _PlayerScreenState();
@@ -312,10 +376,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   Duration _lastPosition = Duration.zero;
   int _reconnects = 0;
 
+  /// The one retry a live channel's first open gets has been spent.
+  bool _openRetried = false;
+
   String? _title;
   String? _error;
   bool _started = false;
   bool _live = false;
+
+  /// What is on now and next, from the panel's own guide; null when it has
+  /// none for this channel, which is the usual case (§5).
+  GuideNowNext? _guide;
+  Timer? _guideTimer;
 
   /// A live stream stopped because the app was hidden or lost audio focus
   /// (§10). Shown as its own state with *Rejoin*, not as an error: nothing
@@ -433,8 +505,50 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     unawaited(_engine.setSubtitleTrack(choice.subtitle));
   }
 
+  /// Now and next for a live channel, from the panel's own guide
+  /// (architecture.md §5, "A panel with its own guide", 2026-12-08).
+  ///
+  /// **Few calls, on purpose.** One when the channel opens, then one when the
+  /// programme on now ends, and none while the stream is released. A line
+  /// allows few connections (§4), and whether a guide call counts against
+  /// them on a panel that enforces its limit is not known: on the one panel
+  /// measured, calls made during playback did not disturb the stream, but
+  /// that panel let a second stream open too, so the test proves nothing
+  /// either way (PHASE0_FINDINGS.md). An empty answer ends the asking for this
+  /// channel, since a panel with no guide will not grow one mid-programme.
+  ///
+  /// **Silent.** Any failure leaves the title bar as it always was: the guide
+  /// is extra, and playback must never show an error for it.
+  Future<void> _refreshGuide() async {
+    _guideTimer?.cancel();
+    final fetch = _playable?.guide;
+    if (fetch == null || _released) return;
+    List<XtreamProgramme> list;
+    try {
+      list = await fetch().timeout(const Duration(seconds: 10));
+    } catch (_) {
+      return;
+    }
+    if (!mounted || _released) return;
+    final at = DateTime.now().toUtc();
+    setState(() => _guide = guideNowNextOf(list, at));
+
+    // Ask again when the schedule next changes: the earliest start or end
+    // still ahead, counting placeholders, since one ending is a change too.
+    // A little after it, so the panel has moved on; never sooner than a
+    // minute, so a clock that disagrees with the panel cannot spin this.
+    final ahead = [
+      for (final p in list) ...[p.start, p.stop],
+    ].where((t) => t.isAfter(at)).toList()..sort();
+    if (ahead.isEmpty) return;
+    var wait = ahead.first.difference(at) + const Duration(seconds: 20);
+    if (wait < const Duration(minutes: 1)) wait = const Duration(minutes: 1);
+    _guideTimer = Timer(wait, () => unawaited(_refreshGuide()));
+  }
+
   void _releaseLive() {
     if (_released || !mounted) return;
+    _guideTimer?.cancel();
     _stallTimer?.cancel();
     _progressTimer?.cancel();
     _freezeWatch?.cancel();
@@ -448,6 +562,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
   void _rejoin() {
     _reconnects = 0;
+    _openRetried = false;
     setState(() {
       _released = false;
       _error = null;
@@ -463,6 +578,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     _freezeWatch?.cancel();
     _reconnectTimer?.cancel();
     _progressTimer?.cancel();
+    _guideTimer?.cancel();
     // Record where they actually got to before tearing down. Without this the
     // last up-to-ten-seconds is lost on every exit, which is exactly the moment
     // the position matters most. Not again once the end has been reported.
@@ -589,10 +705,30 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       final channel =
           channels.where((c) => c.streamId == widget.streamId).firstOrNull;
       final format = await ref.read(xtreamLiveFormatProvider(account).future);
+
+      final catchUp = widget.catchUp;
+      if (catchUp != null) {
+        // The panel writes catch-up start times in its own clock (see
+        // XtreamClient.catchUpUrl); the offset comes from the same session's
+        // answer that gave the format, so this costs no extra call.
+        final info = await ref.read(xtreamLineInfoProvider(account).future);
+        return _Playable(
+          url: client.catchUpUrl(
+            widget.streamId!,
+            start: catchUp.start,
+            length: catchUp.length,
+            serverOffset: info?.serverOffset,
+            ext: format,
+          ),
+          title: widget.liveName ?? channel?.name ?? tr.player.untitledLive,
+          live: false,
+        );
+      }
       return _Playable(
         url: client.liveStreamUrl(widget.streamId!, ext: format),
         title: channel?.name ?? widget.liveName ?? tr.player.untitledLive,
         live: true,
+        guide: () => client.shortEpg(widget.streamId!),
       );
     }
 
@@ -690,6 +826,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         _title = playable.title;
         _live = playable.live;
       });
+      // Beside the stream, never before it: the picture must not wait on a
+      // guide, and most panels have none.
+      if (playable.guide != null) unawaited(_refreshGuide());
 
       // Arm the stall guard before opening: a source that never yields a frame
       // must reach a stated failure, not an indefinite spinner.
@@ -764,8 +903,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             sourceId: _sourceIdOf(playable),
             itemId: playable.historyId!,
             title: playable.title,
-            poster: playable.posterRef,
+            // An episode is remembered by its show's poster and page, as
+            // Plex's own Continue watching does, not by a still from it.
+            poster: (playable.episode == true
+                    ? playable.item?.showPosterPath
+                    : null) ??
+                playable.posterRef,
             episode: playable.episode,
+            showId: playable.episode == true ? playable.item?.showId : null,
             position: position,
             duration: duration,
             lastWatchedAt: DateTime.now(),
@@ -883,10 +1028,15 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   /// pause, so the picture sat still under a play button for good.
   ///
   /// Like a fatal error, this reconnects for a stream that has played or a
-  /// reconnect still trying. A first open that ends before its first frame is
-  /// left to the startup guard, which fails it as a dead channel.
+  /// reconnect still trying. A first open that ends before its first frame
+  /// gets its one retry ([_retryFirstOpen]); after that it is left to the
+  /// startup guard, which fails it as a dead channel.
   void _onLiveEnded() {
-    if (_released || _error != null || !(_started || _reconnects > 0)) return;
+    if (_released || _error != null) return;
+    if (!(_started || _reconnects > 0)) {
+      _retryFirstOpen();
+      return;
+    }
     _reconnect(tr.player.channelFroze, why: 'end of file');
   }
 
@@ -982,23 +1132,47 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     _reconnects++;
     debugPrint('Player: live stream $why, reconnect $_reconnects of '
         '$_maxReconnects');
+    _reopenAfter(Duration(seconds: 2 * _reconnects));
+    return true;
+  }
+
+  /// One more go for a live channel that failed before its first frame.
+  /// Returns false when there is none to be had, and the failure stands.
+  ///
+  /// A panel can hand each request to a different stream server, some of them
+  /// dead: 8 of 40 requests on one line measured 2026-12-13, where asking
+  /// again usually reached a working one (PHASE0_FINDINGS.md, Q9). Once, not
+  /// [_maxReconnects] times, so a channel that is really dead still says so.
+  bool _retryFirstOpen() {
+    if (!_live || _released || _error != null) return false;
+    if (_started || _reconnects > 0) return false;
+    // One failure can arrive twice, as an error and as an end of file.
+    if (_reconnectTimer?.isActive ?? false) return true;
+    if (_openRetried) return false;
+    _openRetried = true;
+    debugPrint('Player: live stream did not open, trying once more');
+    _reopenAfter(const Duration(seconds: 2));
+    return true;
+  }
+
+  void _reopenAfter(Duration wait) {
     _freezeWatch?.cancel();
     _stallTimer?.cancel();
     _progressTimer?.cancel();
     unawaited(_engine.stop());
     _lastPosition = Duration.zero;
     if (mounted) setState(() => _started = false);
-    _reconnectTimer = Timer(Duration(seconds: 2 * _reconnects), () {
+    _reconnectTimer = Timer(wait, () {
       if (mounted && !_released && _error == null) unawaited(_load());
     });
-    return true;
   }
 
   void _onStalled() {
     if (_started) return;
     // A reconnect that itself yields nothing tries again rather than giving up
-    // on the first miss. A first-ever open still fails straight away: a dead
-    // listing should say so in 15s, not after three more attempts.
+    // on the first miss. A first-ever open gets one more go and no more: a
+    // dead listing should say so promptly, not after three more attempts.
+    if (_retryFirstOpen()) return;
     if (_live && _reconnects > 0) {
       _reconnect(tr.player.channelNotResponding);
       return;
@@ -1021,6 +1195,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         _reconnect(message);
         return;
       }
+      if (_retryFirstOpen()) return;
       // On the direct path, failing before the first frame gets one retry on
       // the compatible one: a decoder or output that would not start there is
       // exactly what the direct path adds. A source that is really broken fails
@@ -1069,6 +1244,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               transport: _engine,
               title: _title,
               live: _live,
+              guide: _guide,
               enabled: _started && _error == null,
               onBack: () => Navigator.of(context).maybePop(),
               skip: prefs.skip,

@@ -136,6 +136,7 @@ class MediaItem {
     this.summary,
     this.genres = const [],
     this.posterPath,
+    this.showPosterPath,
     this.artPath,
     this.duration,
     this.viewCount,
@@ -165,6 +166,13 @@ class MediaItem {
   /// Server-relative artwork reference, safe to persist (§3). Signed or made
   /// absolute by `MediaServer.posterUrlForPath` when shown.
   final String? posterPath;
+
+  /// An episode's show's poster, where the server says which. An episode's own
+  /// [posterPath] is a still from the episode, which reads as a frame of video
+  /// in a row of posters (Continue watching, 2026-12-18); Plex's own rows draw
+  /// the show's poster there. Null for anything that is not an episode, and
+  /// for a server that does not say.
+  final String? showPosterPath;
 
   /// Server-relative landscape artwork (Plex `art`, a Jellyfin backdrop), for
   /// the TV library's backdrop (§12.4). Safe to persist for the same reason

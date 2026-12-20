@@ -20,6 +20,7 @@
     "released": "Angehalten, während die App im Hintergrund war, damit die Verbindung für andere Geräte frei ist.",
     "rejoin": "Wieder einsteigen",
     "live": "LIVE",
+    "nextAt": "Danach: {title} um {time}",
     "skipBack": "{seconds} Sekunden zurück",
     "skipForward": "{seconds} Sekunden vor",
     "pause": "Pause",
@@ -272,7 +273,21 @@
       "one": "{n} Sender durchsuchen",
       "other": "{n} Sender durchsuchen"
     },
-    "all": "Alle"
+    "all": "Alle",
+    "regionOther": "Andere",
+    "guide": {
+      "open": "TV-Programm",
+      "channel": "Programm des Senders",
+      "failed": "Das Programm dieses Senders konnte nicht geladen werden.",
+      "watchLive": "Live ansehen",
+      "catchUpDays": "Dein Anbieter speichert {n} Tage dieses Senders: vergangene Sendungen mit Markierung lassen sich von Anfang an ansehen.",
+      "none": "Dein Anbieter hat für diesen Sender kein Programm.",
+      "noneShort": "Kein Programm",
+      "onNow": "Läuft jetzt",
+      "watchFromStart": "Von Anfang an",
+      "earlier": "Früher",
+      "later": "Später"
+    }
   },
   "ai": {
     "picks": {
@@ -423,7 +438,10 @@
         "unreachable": "Diese Adresse ist nicht erreichbar. Prüfe sie und deine Verbindung.",
         "status": "Die Adresse hat mit einem Fehler geantwortet (HTTP {status}).",
         "notAGuide": "Diese Adresse sieht nicht nach einem XMLTV-Guide aus."
-      }
+      },
+      "fromAccount": "{name} hat ein eigenes TV-Programm",
+      "fromAccountNote": "Es kann groß sein: bei einem Anbieter über 250 MB, geladen bei der ersten Suche in Was läuft und auf diesem Gerät gespeichert. Am besten im WLAN hinzufügen.",
+      "useAccount": "Dieses Programm verwenden"
     },
     "chooseChannel": "Auf welchem Sender öffnen?",
     "noChannelOfYours": "Keiner deiner Sender zeigt das. Prüfe, ob die Kategorie dieses Senders in Live-TV ausgewählt ist.",
@@ -899,6 +917,9 @@
     "watch": {
       "title": "Was schaust du?",
       "sub": "Wähle die Länder, die du willst. Alles andere bleibt draußen, und du kannst es jederzeit ändern.",
+      "languages": "Deine Sprachen",
+      "languagesHint": "Kategorien, die eine andere Sprache nennen, werden weggelassen. Solche ohne Angabe bleiben.",
+      "languagesHintNone": "Wähle die Sprachen, in denen du schaust, und Kategorien in anderen Sprachen werden weggelassen. Gilt für Live-TV, Filme und Serien.",
       "regions": "Länder und Sprachen",
       "kinds": "Arten von Sendern",
       "more": "Alle {n} anzeigen",
@@ -918,7 +939,11 @@
       "replaceBody": "Du hast die Auswahl in der Feinabstimmung von Hand geändert. Das ersetzt sie durch das, was diese Auswahl erfasst.",
       "replace": "Ersetzen",
       "keep": "Meine behalten",
-      "next": "Weiter"
+      "next": "Weiter",
+      "otherLanguage": {
+        "one": "{n} Kategorie in einer anderen Sprache wird weggelassen: Du findest sie unter Feinabstimmung, oder füge oben ihre Sprache hinzu.",
+        "other": "{n} Kategorien in anderen Sprachen werden weggelassen: Du findest sie unter Feinabstimmung, oder füge oben ihre Sprache hinzu."
+      }
     },
     "review": {
       "title": "Das wirst du sehen",

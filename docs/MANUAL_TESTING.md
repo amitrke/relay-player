@@ -119,6 +119,8 @@ this code.
 | ⬜ | A full episode without the connection dropping | Phase 0 listed this explicitly and it is still open |
 | ⬜ | **Live channel freezes mid-watch, then recovers** | Written 2026-10-06 (§10 "Live reconnect"): 10s of no position movement stops and reopens, 3 tries at 2/4/6s. Untested. Needs a real freeze, e.g. Wi-Fi off for 15s mid-channel, then on. Check the spinner shows, picture returns, and that a one-connection line is not refused on reopen. **2026-10-31: that watch missed the commonest freeze**, see the next row |
 | 🟡 | **Live channel stops after a few minutes, play button showing** (reported on every device tried; found and fixed 2026-10-31, §10 "Live end of file"). Cause: when a panel closes the connection, or sends nothing for ~5s, mpv reaches end of file and pauses on the last frame, and the player took that for the viewer's pause. **Reproduced on Windows against real libmpv** with a local server that closes or stalls a paced TS stream, and the fix seen working there (stop, wait, reopen, one connection at a time); pinned against a fake engine in `player_screen_engine_test.dart`, which fails without the fix. **Not seen on a device or a real panel.** Check on the Chromecast or a phone, on a channel that froze before: leave it playing 20 to 30 minutes. Each former freeze should now be a spinner for a few seconds, then the picture back. `adb logcat \| grep "Player:"` should show `live stream end of file, reconnect 1 of 3` at that moment; if it shows nothing while the picture is frozen with the play button up, this was not the cause on that panel. Also check the panel's connection count stays at one across a reconnect, and how often it happens: frequent drops (every few minutes) would make the spinner the next problem (§10 says what would close it) |
+| ⬜ | **Live channel that fails to open the first time** | Written 2026-12-13 (§10 "Live reconnect"): one retry, 2s after the failure. Unit-tested with a fake engine only. Needs a panel with dead stream servers (PHASE0_FINDINGS.md, Q9): the spinner stays, the picture arrives on the second try, and a dead channel still ends in an error. |
+| ⬜ | **A panel that refuses IPv4 signs in and browses** | Written 2026-12-13 (Q9). The app's client was run against one from a test on Windows; the add screen, Android and TV were not. |
 | 🟡 | **Live channels over HLS** (§10 "Live over HLS", 2026-10-31). The end-of-file fix ran against the real panel on the TV emulator: over `.ts` a news channel dropped every 75 to 90s and all three quick reconnects stalled, while opening it again by hand a minute later worked. Live now opens as `.m3u8` when the line allows it; on the emulator the same channel then ran 10 minutes with no drop (audio playing, data arriving). **2026-10-31, iPad, 1.0.7 (45) from TestFlight:** the user watched the channel that froze and reported it "perfect"; how long, start time and delay behind live were not noted. Still to check on Android (phone, Chromecast), where the freeze was first reported. Check on a phone and the Chromecast, on the channel that froze: (1) it plays 20 to 30 minutes with no spinner; `adb logcat \| grep "Player:"` should show no `reconnect` lines; (2) how long it takes to start compared with before; (3) how far behind live it is, against another app on the same channel; (4) zapping between channels still works on a one-connection line. If it still drops, note how often, and whether a hand reopen a minute later works |
 
 ## 6. Not started at all
@@ -232,6 +234,47 @@ Gemini** as the provider, which now searches Google itself and needs no
 Brave key; check that each result's "Found on" site is one Gemini's
 searches really returned, and whether the empty-result reasons point at a
 check or at the model.
+
+## 6e. Now and next in the live player, built 2026-12-08: tests only
+
+architecture.md §5, "A panel with its own guide". Covered by
+`test/panel_guide_test.dart` and `test/player_controls_test.dart` against
+made-up listings. **Not yet seen in the running app.** To run on Windows and
+then a TV, with a line whose panel has a guide: open a channel and check the
+title bar shows what is on and what is next, and that the times match the
+channel; leave it across a programme change and check the line moves on by
+itself; open a channel with no guide and check the title bar is as before;
+hide the app (release) and rejoin. With a line whose panel has **no** guide,
+check nothing changes and nothing is reported as an error. Worth watching on
+a one-stream line that **enforces** its limit: does a guide call while
+playing ever cost the stream (PHASE0_FINDINGS.md, Q8: not settled).
+
+**Windows, 2026-12-08, debug build, the Q8 trial line: the first check
+passes.** On a Canadian sports channel, the title bar showed the game on
+screen "until 8:30 PM" and the next programme "at 8:30 PM". Both match the
+panel's own `get_short_epg` for that stream read separately at the same
+moment, converted to local time (UTC-5), so the timestamps are read and
+shown in the right zone. **Seen while doing it:** over a bright frame (white
+ice) the two guide lines, in dimmed white near the bottom of the top scrim
+where it is most transparent, were hard to read. Given a shadow in the
+stage colour the same day; re-checked on the same channel and readable, but
+over a darker crowd shot, not the bright ice, so not a like-for-like check.
+**Not yet done:** waiting
+across a programme change for the line to move on by itself; a channel with
+no guide; release and rejoin; a line whose panel has no guide; any TV.
+
+**Windows, later 2026-12-08, the rest of architecture.md §5's list, same
+line.** Live TV rows showed the panel's programme and end time (sports and a
+general channel); the grid laid out a group's channels over six hours with a
+now line, and untagged channels said "No guide"; a channel's guide opened at
+the programme on now with past ones greyed; on a catch-up channel past
+airings offered "Watch from start", and an hour-long news programme played
+from its opening titles with a 1:00:00 seek bar and seeked to its middle;
+Settings offered the account's own guide with the size warning (not
+pressed). **Not yet done for these:** a TV and a remote (focus in the grid
+and the guide list, Left and Right in the grid); catch-up on a panel not on
+UTC; pressing the What's on offer and a search over a 257 MB guide; Live TV
+on a panel with no guide.
 
 ## 6a. iOS simulator, first run, 2026-09-23
 

@@ -7,6 +7,9 @@ import 'package:relay_player/core/platform/device_kind.dart';
 import 'package:relay_player/core/theme/relay_theme.dart';
 import 'package:relay_player/core/theme/relay_tokens.dart';
 import 'package:relay_player/core/theme/relay_widgets.dart';
+import 'package:relay_player/data/local/library_cache.dart';
+import 'package:relay_player/data/xtream/live_channel_cache.dart';
+import 'package:relay_player/features/library/library_cache_provider.dart';
 import 'package:relay_player/data/xtream/xtream_account_store.dart';
 import 'package:relay_player/data/xtream/xtream_client.dart';
 import 'package:relay_player/features/advanced_sources/hidden_words_controller.dart';
@@ -89,6 +92,105 @@ void main() {
   setUp(() {
     panel = _Panel();
     xtreamChannelsFetchedAt.clear();
+  });
+
+  // Opening on the last list instead of waiting for a call per category
+  // (2026-12-18). Placeholder channels only.
+  group('the kept channel list', () {
+    late MemoryLibraryCache cache;
+
+    setUp(() => cache = MemoryLibraryCache());
+
+    ProviderContainer app() {
+      final c = ProviderContainer(
+        overrides: [
+          ...overrides(),
+          libraryCacheProvider.overrideWith((ref) async => cache),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.listen(xtreamChannelsProvider(_account), (_, _) {});
+      return c;
+    }
+
+    Future<void> keep(DateTime at, List<String> names) => writeLiveChannels(
+      cache,
+      _account,
+      [
+        for (final (i, n) in names.indexed)
+          XtreamChannel(streamId: 'k$i', name: n, categoryId: '10'),
+      ],
+      at,
+    );
+
+    test('a recent one is shown without asking the panel', () async {
+      await keep(DateTime.now(), ['Kept One']);
+      final list = await app().read(xtreamChannelsProvider(_account).future);
+      expect(list.map((c) => c.name), ['Kept One']);
+      expect(panel.fetches, 0);
+      expect(xtreamChannelsFetchedAt, contains('a'));
+    });
+
+    test('an old one is shown first, then replaced from the panel', () async {
+      await keep(DateTime.now().subtract(const Duration(days: 2)), ['Old']);
+      final c = app();
+      final first = await c.read(xtreamChannelsProvider(_account).future);
+      expect(first.map((x) => x.name), ['Old']);
+      await pumpEventQueue();
+      final next = await c.read(xtreamChannelsProvider(_account).future);
+      expect(next.map((x) => x.name), ['Channel One', 'Channel Two']);
+      expect(panel.fetches, 2, reason: 'one call per category');
+    });
+
+    test('with none, the panel is asked, and the answer is kept', () async {
+      final list = await app().read(xtreamChannelsProvider(_account).future);
+      expect(list, hasLength(2));
+      await pumpEventQueue();
+      final kept = await readLiveChannels(cache, _account);
+      expect(kept!.channels.map((c) => c.name), ['Channel One', 'Channel Two']);
+    });
+
+    test('one kept for other categories is not used', () async {
+      await keep(DateTime.now(), ['Kept One']);
+      const changed = XtreamAccount(
+        id: 'a',
+        name: 'Line',
+        host: 'http://panel-host.example.invalid',
+        username: 'user',
+        liveCategoryIds: ['10'],
+        liveCategoryNames: {'10': 'News'},
+      );
+      expect(await readLiveChannels(cache, changed), isNull);
+    });
+
+    test('a damaged one is a miss, not an error', () async {
+      await cache.writeBlob(liveChannelsKey('a'), '{"at":"nope"');
+      final list = await app().read(xtreamChannelsProvider(_account).future);
+      expect(list, hasLength(2));
+    });
+
+    test('a logo, a guide id and catch-up days survive being kept', () async {
+      await writeLiveChannels(
+        cache,
+        _account,
+        const [
+          XtreamChannel(
+            streamId: '1',
+            name: 'N',
+            categoryId: '10',
+            logoUrl: 'http://panel-host.example.invalid/l.png',
+            epgChannelId: 'n.example',
+            archiveDays: 3,
+          ),
+        ],
+        DateTime.utc(2026, 12, 18),
+      );
+      final c = (await readLiveChannels(cache, _account))!.channels.single;
+      expect(
+        (c.logoUrl, c.epgChannelId, c.archiveDays),
+        ('http://panel-host.example.invalid/l.png', 'n.example', 3),
+      );
+    });
   });
 
   group('the channel list', () {

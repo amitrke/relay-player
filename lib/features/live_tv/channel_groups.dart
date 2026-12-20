@@ -1,3 +1,4 @@
+import '../../data/xtream/category_facets.dart';
 import '../../data/xtream/xtream_client.dart';
 import '../../i18n/strings.g.dart';
 
@@ -84,4 +85,35 @@ List<ChannelGroup> groupChannels({
     if (other.isNotEmpty)
       ChannelGroup(id: '', name: tr.liveTv.group.other, channels: other),
   ];
+}
+
+/// Not a region code: the bucket for categories whose name gives no place.
+const otherRegionId = 'other';
+
+/// The region a group sits under, from its category name (`regionOf`), or
+/// [otherRegionId]. Favourites is not under one: it is a way across them.
+String regionOfGroup(ChannelGroup group) =>
+    group.id == favouritesGroupId ? '' : regionOf(group.name) ?? otherRegionId;
+
+/// The regions present among [groups], with their channel counts, largest
+/// first and [otherRegionId] last.
+///
+/// A channel count and not a category count: this row is for finding where the
+/// channels are, and "US 4" over a thousand-channel group would mislead. Order
+/// by size so that the places a line is mostly made of come first in a row too
+/// long to see whole.
+List<(String, int)> regionsOfGroups(List<ChannelGroup> groups) {
+  final counts = <String, int>{};
+  for (final g in groups) {
+    final region = regionOfGroup(g);
+    if (region.isEmpty) continue;
+    counts[region] = (counts[region] ?? 0) + g.channels.length;
+  }
+  final ordered = counts.entries.toList()
+    ..sort((a, b) {
+      if (a.key == otherRegionId) return 1;
+      if (b.key == otherRegionId) return -1;
+      return b.value.compareTo(a.value);
+    });
+  return [for (final e in ordered) (e.key, e.value)];
 }
